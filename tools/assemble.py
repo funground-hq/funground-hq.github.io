@@ -52,6 +52,7 @@ FOLDERS = [
     ("docs/guide", "guide"),
     ("docs/course", "course"),
     ("docs/reference/images", "reference/images"),
+    ("docs/reference/api", "reference/api"),       # the API reference's pages (S-348); API.md is their index
     ("docs/gallery/images", "gallery/images"),
 ]
 # (file in funground, page on the site)
