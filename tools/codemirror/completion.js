@@ -13,6 +13,8 @@
 //                            `f.path().rect(0, 0, 9, 9).`, or `p.` after `p = f.path()` (see typeBefore); also
 //                            `cam.` after `cam = camera.open()`
 //   6. after a library's dot `camera.`, `ml.`: the library's functions, after `from funground import camera` (S-278)
+//
+// In places 1, 2, 5 and 6 the most-used names come first (S-361, see boostsByRank); the rest stay alphabetical.
 import { autocompletion } from "@codemirror/autocomplete";
 import { EditorState, StateEffect, StateField } from "@codemirror/state";
 import { EditorView, hoverTooltip, keymap, showTooltip } from "@codemirror/view";
@@ -69,16 +71,31 @@ function namespaceOptions(entry) {
   return found;
 }
 
+// CodeMirror orders the names that match equally well by label, so without a boost they come alphabetically, and the
+// name a learner wants is rarely near the top (subeditor spike 04: 2.7 % in the first three after a dot, against about
+// 22 % in the most-used order). Each entry's `rank` is how many programs use it. The most-used name of a list gets a
+// boost of 99, the next 98, and so on; names no program uses get none. A boost under 100 only orders equal matches:
+// CodeMirror's smallest penalty is 100, so a better match (`fill` for "fi") still beats a more-used weaker one.
+const MOST_BOOST = 99;
+
+export function boostsByRank(entries) {
+  const used = entries.filter((entry) => entry.rank > 0)
+    .sort((a, b) => b.rank - a.rank || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  return new Map(used.slice(0, MOST_BOOST).map((entry, place) => [entry.name, MOST_BOOST - place]));
+}
+
 // The suggestions after a dot for each class funground gives back, and its members by name (for the hint and the hover).
 // A member knows its class (`owner`), so the hint can tell `PathBuilder.rect` from the function `rect`.
 function classOptions(classes) {
   const found = new Map();
   for (const [className, cls] of Object.entries(classes)) {
     const members = cls.members.map((member) => ({ ...member, owner: className }));
+    const boosts = boostsByRank(members);
     found.set(className, {
       byName: new Map(members.map((member) => [member.name, member])),
       options: members.map((member) => ({
         label: member.name, detail: member.detail, type: member.kind === "method" ? "method" : "property", info: () => infoNode(member),
+        boost: boosts.get(member.name) ?? 0,
       })),
     });
   }
@@ -89,10 +106,12 @@ function classOptions(classes) {
 function libraryOptions(libraries) {
   const found = new Map();
   for (const [name, entries] of Object.entries(libraries)) {
+    const boosts = boostsByRank(entries);
     found.set(name, {
       byName: new Map(entries.map((entry) => [entry.name, entry])),
       options: entries.map((entry) => ({
         label: entry.name, detail: entry.detail, type: KIND_TYPE[entry.kind] ?? "variable", info: () => infoNode(entry),
+        boost: boosts.get(entry.name) ?? 0,
       })),
     });
   }
@@ -103,9 +122,11 @@ export function prepare(data) {
   const stars = [];
   const inside = new Map();
   for (const entry of data.names) if (entry.kind === "namespace") for (const [k, v] of namespaceOptions(entry)) inside.set(k, v);
+  const boosts = boostsByRank(data.names);
   const all = data.names.map((entry) => {
     const completion = {
       label: entry.name, detail: entry.detail, type: KIND_TYPE[entry.kind] ?? "variable", info: () => infoNode(entry),
+      boost: boosts.get(entry.name) ?? 0,
     };
     if (entry.star) stars.push(completion);
     return completion;

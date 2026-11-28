@@ -656,6 +656,21 @@ try {
     await page.close();
   });
 
+  await check(130, "after a dot the most-used names come first (S-361): f. starts size, fill, background; f.fi still starts fill; p. after p = f.path() starts circle", async () => {
+    const page = await openEditor();
+    const startsWith = async (typed, expected) => {
+      await typeSlowly(page, typed);
+      await waitForOption(page, expected[0]);
+      const labels = (await popupLabels(page)).slice(0, expected.length);
+      assert(labels.join() === expected.join(), `after ${JSON.stringify(typed)} the popup starts [${labels}]`);
+      await page.keyboard.press("Escape");
+    };
+    await startsWith("f.", ["size", "fill", "background"]);
+    await startsWith("f.fi", ["fill"]);                       // the better match still wins over more-used names
+    await startsWith("p = f.path()\np.", ["circle"]);
+    await page.close();
+  });
+
   await check(14, "inside f.fill(\" the popup offers colour names with swatches, and accepting keeps the quote", async () => {
     const page = await openEditor();
     await typeSlowly(page, 'f.fill("tom');
