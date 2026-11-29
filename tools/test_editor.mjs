@@ -2931,7 +2931,7 @@ print("written")
     const page = await openEditor("&blocks=1");
     await clearDrafts(page);
     const sketch = "import funground as f\nfrom funground import camera, ml\n\ncam = camera.open()\n\n\ndef draw():\n"
-      + "    f.rotate(-30)\n    f.fill(\"gold\")\n    body = ml.pose(cam)\n    f.circle(body.nose.x, body.nose.y, 40)\n\n\nf.run()\n";
+      + "    f.rotate(-30)\n    f.scale(2)\n    f.fill(\"gold\")\n    body = ml.pose(cam)\n    f.circle(body.nose.x, body.nose.y, 40)\n\n\nf.run()\n";
     await typeCode(page, sketch);
     await page.getByRole("button", { name: "Blocks", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".fg-play__blocks").blocksEditor?.workspace
@@ -2962,11 +2962,11 @@ print("written")
       })));
     };
 
-    // f.rotate is a general call block: its list is f's names; "circ" finds circle, which has its own block
+    // f.scale is a general call block (f.rotate has its own turn block since blockly-fun BF-18): its list is f's names; "circ" finds circle, which has its own block
     const known = await page.evaluate(() => !!document.querySelector(".fg-play__blocks").blocksEditor.workspace.getBlocksByType("bf_method")[0].bfCatalogue);
     assert(known, "the call block has no catalogue: completions.json did not reach the blocks");
-    const found = await openList("b.type === 'bf_method' && b.getFieldValue('NAME') === 'rotate'", "circ");
-    await sleep(1000);   // a learner pauses while typing: the Python has "circ" by now, and Escape must still bring "rotate" back to both
+    const found = await openList("b.type === 'bf_method' && b.getFieldValue('NAME') === 'scale'", "circ");
+    await sleep(1000);   // a learner pauses while typing: the Python has "circ" by now, and Escape must still bring "scale" back to both
     const circle = found.find((row) => row.name === "circle");
     assert(circle && circle.kit, `searching "circ" gave ${JSON.stringify(found)}`);
     await page.keyboard.press("ArrowDown");
@@ -2974,7 +2974,7 @@ print("written")
     assert(/\/reference\/API\/#fn-/.test(help) && !help.includes(".md"), `Help links to ${help}`);
     await page.keyboard.press("Escape");
     await page.locator(".bf-cat-row").first().waitFor({ state: "detached", timeout: 5000 });
-    await page.waitForFunction(() => [...document.querySelectorAll(".cm-line")].some((l) => l.textContent.includes("f.rotate(-30)")), null, { timeout: 5000 })
+    await page.waitForFunction(() => [...document.querySelectorAll(".cm-line")].some((l) => l.textContent.includes("f.scale(2)")), null, { timeout: 5000 })
       .catch(async () => { throw new Error(`Escape did not leave the name as it was: ${await editorText(page)}`); });
 
     // body = ml.pose(cam): the attribute block on body lists what a Body has, and not f's names
@@ -3019,8 +3019,8 @@ print("written")
     await page.keyboard.press("Escape");
     await page.locator(".blocklyDropDownDiv .blocklyColourSwatch").first().waitFor({ state: "detached", timeout: 5000 });
 
-    // the number in f.rotate(...) (degrees, an angle) opens a dial
-    await clickField("b.type === 'bf_number' && b.getParent()?.getFieldValue?.('NAME') === 'rotate'", "NUM");
+    // the number in f.rotate(...), the turn block's degrees (an angle), opens a dial
+    await clickField("b.type === 'bf_number' && b.getParent()?.type === 'bf_turn'", "NUM");
     // (Blockly leaves a removed field's click listener on the block: the dial needs the old one taken off, editors/index.js)
     await page.locator(".blocklyAngleCircle").waitFor({ timeout: 5000 });
     await page.keyboard.press("Escape");
@@ -4751,7 +4751,30 @@ print("written")
     }
     return seen.join("; ");
   });
-  await check(126, "An example's helper file opens as a tab: the example runs with it, an edit of it is a draft that survives a reload, and Reset brings it back (S-242)", async () => {
+  await check(130, "Blocks on a phone: + Below puts the blocks the gallery most often has next first (S-314: next_blocks.json, made by assemble.py)", async () => {
+    const table = JSON.parse(readFileSync(path.join(docs, "play", "next_blocks.json"), "utf8"));
+    const after = table.counts.L5["sketch_frame.DO|background|^"];
+    assert(after, "the table has nothing on what follows a background in every frame");
+    const where = await phoneContext(SIZES[1]);
+    try {
+      const page = await openPhone(where);
+      await clearDrafts(page);
+      await typeCode(page, "import funground as f\n\n\ndef draw():\n    f.background(\"white\")\n\n\nf.run()\n");
+      await page.getByRole("button", { name: "Blocks", exact: true }).tap();
+      await showsBlocks(page);
+      await page.locator(".fg-play__blocks .bfl-row", { hasText: "background" }).first().tap({ position: { x: 6, y: 6 } });   // not on its value
+      await page.locator('[data-bf="below"]').tap();
+      await page.waitForSelector('[data-bf^="block-"]', { timeout: 5000 });
+      const first = await page.evaluate(() => [...document.querySelectorAll('[data-bf^="block-"]')].slice(0, 3).map((row) => row.dataset.bf.slice(6)));
+      const likeliest = Object.entries(after).sort((a, b) => b[1] - a[1])[0][0];
+      assert(first[0] === likeliest, `the add list starts ${first.join(", ")}, not ${likeliest} (the gallery's most common after a background)`);
+      await page.close();
+      return `after a background: ${first.join(", ")}`;
+    } finally {
+      await where.close();
+    }
+  });
+  await check(126,"An example's helper file opens as a tab: the example runs with it, an edit of it is a draft that survives a reload, and Reset brings it back (S-242)", async () => {
     const EXAMPLE = "models-17_replay_on_any_drawing";      // imports puppet.py; needs no model
     const index = JSON.parse(readFileSync(path.join(RUNNER, "runtime", "examples", "index.json"), "utf8"));
     const listed = index.find((example) => example.id === EXAMPLE);

@@ -23,7 +23,9 @@ changes nothing in the funground checkout. Three jobs, and a fourth with ``--run
    It also writes ``play/stdlib_modules.json``, Python's module names (S-242): a file of a sketch may not use one.
 5. Copy funground's ``funground/completions.json`` (the editor's suggestions, S-196) to ``play/completions.json``,
    if the checkout has it.
-6. With ``--runner`` and funground's ``examples/course/play.json`` (S-216): list the course's experiments on the Play
+6. Count, over the gallery's sketches, which block follows which, for the phone's add list (S-314): blockly-fun's
+   ``next_blocks``, vendored in ``site_src/play/vendor/blockly-fun/``, writes ``play/next_blocks.json``.
+7. With ``--runner`` and funground's ``examples/course/play.json`` (S-216): list the course's experiments on the Play
    page, each with its lesson, and put an "Open in Play" link beside the lesson's link to the sketch.
 
 Standard library only, Python 3.11 or newer.
@@ -126,6 +128,31 @@ def copy_completions(funground: Path, docs: Path) -> bool:
     (docs / "play").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, docs / "play" / "completions.json")
     return True
+
+
+def write_next_blocks(funground: Path, docs: Path) -> int:
+    """Write ``play/next_blocks.json``: which block follows which in the gallery's sketches (S-314, D-182).
+
+    blockly-fun's own code makes it (the vendored ``blockly_fun.next_blocks``), so the table and the editor that reads it
+    come from the same commit. Gives the number of sketches counted.
+    """
+    sys.path.insert(0, str(SITE_SRC / "play" / "vendor" / "blockly-fun"))
+    try:
+        from blockly_fun.next_blocks import build_table
+        from blockly_fun.to_blocks import convert
+    finally:
+        sys.path.pop(0)
+    workspaces = []
+    for path in sorted((funground / "examples" / "gallery").glob("*/[0-9][0-9]_*.py")):
+        answer = convert(path.read_text(encoding="utf-8"))
+        if answer["ok"]:
+            workspaces.append(answer["workspace"])
+        else:
+            print(f"note: {path.relative_to(funground).as_posix()} has no blocks, so it is not counted for the add list")
+    (docs / "play").mkdir(parents=True, exist_ok=True)
+    table = json.dumps(build_table(workspaces), separators=(",", ":"), ensure_ascii=False)
+    (docs / "play" / "next_blocks.json").write_text(table, encoding="utf-8", newline="\n")
+    return len(workspaces)
 
 
 # ---- fixing one page
@@ -723,10 +750,12 @@ def main(argv: list[str]) -> int:
     entries = read_runner(runner) if runner else []
     copy_pages(funground, docs, copies, link_map, course_playable(read_course_play(funground), entries))
     copy_completions(funground, docs)
+    counted = write_next_blocks(funground, docs)
     count = write_gallery(funground, docs, frozenset(entry["id"] for entry in entries))
     playable = write_play(runner, docs, entries, funground) if runner else 0
 
-    print(f"copied {len(copies)} files, wrote {count} gallery pages, {playable} examples on the Play page -> {docs}")
+    print(f"copied {len(copies)} files, wrote {count} gallery pages, {playable} examples on the Play page, "
+          f"{counted} sketches counted for the add list -> {docs}")
     return 0
 
 
