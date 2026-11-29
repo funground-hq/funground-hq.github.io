@@ -598,7 +598,10 @@ const megabytes = (size) => Math.max(1, Math.round(size / 1e6));
 function showModel({ task, word, state, done, total, reason }) {
   if (!runGoing) return;
   beforeModel ??= { text: latestStatus.text, kind: statusKind };
-  if (state === "downloading") {
+  if (state === "asking") {
+    asking.set(task, { word: typeof word === "string" && word ? word : task, total: Number(total) || 0 });
+    showAsk();
+  } else if (state === "downloading") {
     setStatus(`Downloading the ${word} model: ${megabytes(done)} of ${megabytes(total)} MB. Only this once: after that the browser keeps a copy.`, "loading", `model:${task}`);
   } else if (state === "starting") {
     setStatus(`Starting the ${word} model...`, "loading", `model:${task}`);
@@ -610,9 +613,72 @@ function showModel({ task, word, state, done, total, reason }) {
 }
 /** Forget the model status. With `restore`, the line from before it comes back (a model became ready, the run goes on). */
 function clearModel(restore = false) {
-  if (restore && beforeModel) setStatus(beforeModel.text, beforeModel.kind);
-  beforeModel = null;
+  if (restore && beforeModel && asking.size === 0) setStatus(beforeModel.text, beforeModel.kind);
+  if (!restore) {                    // the run ended or a new one starts: its asks go with it (the next run asks again)
+    asking.clear();
+    askDeclined = false;
+    showAsk();
+  }
+  if (asking.size === 0) beforeModel = null;
 }
+
+// ---- asking before a model downloads (S-364, D-184 b)
+//
+// The preview does not download a model the browser has not stored: it tells us its name and size ("asking"), and the model gives
+// the sketch None until the learner presses Download here, which answers "allow-model". The ask sits over the picture, at the
+// page's own size (the preview inside the frame is scaled with the sketch). Not now folds it into a bar on the picture saying the
+// sketch cannot run without the model, with Download still in it. A stored model is never asked about; the next run asks again.
+const asking = new Map();              // task -> {word, total}: the models this run is waiting to be allowed to download
+let askDeclined = false;               // the learner pressed Not now (in this run)
+const askTitle = element("strong", { class: "fg-play__asktitle" });
+const askText = element("span", { class: "fg-play__asktext" });
+const askDownload = element("button", { class: "fg-btn fg-play__askdownload", type: "button" }, "Download");
+const askLater = element("button", { class: "fg-btn", type: "button" }, "Not now");
+const askBox = element("div", { class: "fg-play__ask", role: "group", "aria-labelledby": "fg-play-asktitle", hidden: "" },
+  askTitle, askText, element("span", { class: "fg-play__askbuttons" }, askDownload, askLater));
+askTitle.id = "fg-play-asktitle";
+picture.append(askBox);
+
+/** "the pose model" or "the pose and hand models", and their megabytes together. */
+function askedModels() {
+  const words = [...asking.values()].map((model) => model.word);
+  const named = words.length === 1 ? `the ${words[0]} model` : `the ${words.slice(0, -1).join(", ")} and ${words.at(-1)} models`;
+  const size = megabytes([...asking.values()].reduce((sum, model) => sum + model.total, 0));
+  return { named, size };
+}
+
+function showAsk() {
+  const show = asking.size > 0;
+  askBox.hidden = !show;
+  picture.classList.toggle("is-asking", show && !askDeclined);
+  if (!show) return;
+  const { named, size } = askedModels();
+  askBox.classList.toggle("is-declined", askDeclined);
+  if (askDeclined) {
+    askTitle.textContent = `This sketch can't run without ${named}.`;
+    askText.textContent = "";
+    askDownload.textContent = `Download (${size} MB)`;
+    setStatus(`Not downloaded: the sketch can't run without ${named}. Press Download on the picture when you want it.`, "warn", "model:ask");
+  } else {
+    askTitle.textContent = `This sketch needs ${named} to run.`;
+    askText.textContent = `It is ${size} MB. Download it once and this browser keeps a copy, so you are not asked again.`;
+    askDownload.textContent = "Download";
+    setStatus(`Waiting for you: the sketch needs ${named} (${size} MB). Download it, or choose Not now.`, "warn", "model:ask");
+  }
+  askLater.hidden = askDeclined;
+}
+
+askDownload.addEventListener("click", () => {
+  for (const task of asking.keys()) tell({ type: "allow-model", task });
+  asking.clear();
+  askDeclined = false;
+  showAsk();                           // the download's own lines follow in the status
+});
+askLater.addEventListener("click", () => {
+  askDeclined = true;
+  showAsk();
+  askDownload.focus();
+});
 const isDark = () => document.body.getAttribute("data-md-color-scheme") === "slate";
 
 // CodeMirror keeps a file's cursor and undo history in its editor, so each file of the open sketch has an editor of its own, made when

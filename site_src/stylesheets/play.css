@@ -505,3 +505,18 @@ html.fg-editing { overflow: hidden; }
 .fg-play.fg-phone .fg-phone-only { display: list-item; }
 /* The Read mode hint is pinned to the foot of the screen, over the code: the editor ends there, whatever the sketch's length (BF-D-050). */
 .fg-play.fg-phone .fg-play__readhint { bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+
+/* Asking before a model downloads (S-364, D-184 b): a card over the picture, at the page's size (the sketch inside the frame is
+   scaled). The picture is at least tall enough for the card while it asks; Not now folds it into a bar across the sketch. Both sit over the middle of the sketch. */
+.fg-play__picture.is-asking { min-height: 12rem; }
+.fg-play__ask { position: absolute; z-index: 3; left: 8px; right: 8px; top: 50%; transform: translateY(-50%); max-width: 30rem; margin: 0 auto; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; font: 400 14px/1.4 var(--font-body); color: var(--ink);
+  background: var(--paper-raised); border: var(--outline-width) solid var(--ink); border-radius: var(--radius-md); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+.fg-play__ask[hidden] { display: none; }
+.fg-play__asktitle { font-weight: 700; }
+.fg-play__askbuttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.fg-play__ask .fg-btn { padding: 6px 14px; font-size: 14px; box-shadow: none; min-height: 40px; }
+.fg-play__askdownload { background: var(--teal); color: var(--on-teal); }
+.fg-play__ask.is-declined { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 6px 10px; background: var(--gold); color: #191970; }
+.fg-play__ask.is-declined .fg-play__asktitle { flex: 1 1 12rem; }
+.fg-play__ask.is-declined .fg-play__asktext { display: none; }

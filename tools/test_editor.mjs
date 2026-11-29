@@ -3232,6 +3232,7 @@ print("written")
 
       await typeCode(page, sketch("hand"));
       await runButton(page).click();
+      await page.locator(".fg-play__ask").getByRole("button", { name: "Download", exact: true }).click();   // the ask first (S-364, check 132)
       await waitForStatus('text.startsWith("Downloading the hand model: ") && text.includes(" of 3 MB. Only this once")');
       const title = await page.locator(".play-status").getAttribute("title");
       assert(title === await status(page), `the title is "${title}"`);
@@ -3265,12 +3266,81 @@ print("written")
       // A file that is not there (the 404 has no CORS header, so the browser says "Failed to fetch", as in the real report): an error that says why.
       await typeCode(page, sketch("pose"));
       await runButton(page).click();
+      await page.locator(".fg-play__ask").getByRole("button", { name: "Download", exact: true }).click();
       await waitForStatus('isError && text.startsWith("ml.pose()") && text.includes("could not download")');
       await page.close();
       return `lines: ${seen.length}, failed: ${failed.slice(0, 60)}`;
     } finally {
       release();
       delete gates[FAKE];
+      delete overrides[`${RUNTIME}models.json`];
+      delete overrides[FAKE];
+      await ctx.close();
+    }
+  });
+
+  await check(132, "a model the browser has not stored is asked about over the picture, with its name and size, and nothing is fetched until Download; Not now leaves a bar on the picture saying the sketch can't run without it; a stored model is not asked about after a reload (S-364, D-184 b)", async () => {
+    const RUNTIME = "/play/runner/runtime/";
+    const FAKE = "/play/fake-models/hand-ask.bin";
+    const bytes = Buffer.alloc(3_000_000, 7);
+    const table = JSON.parse(readFileSync(path.join(RUNNER, "runtime", "models.json"), "utf8"));
+    table.models.fake_hand = { url: `${EDITOR}${FAKE}`, file: "hand-ask.bin", size: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex"), licence: "test" };
+    table.tasks.hand = ["fake_hand"];
+    overrides[`${RUNTIME}models.json`] = Buffer.from(JSON.stringify(table));
+    overrides[FAKE] = bytes;
+    const ctx = await newContext({ viewport: { width: 1280, height: 900 } });
+    try {
+      const page = await openEditor("", "", ctx);
+      await clearDrafts(page);
+      const ask = page.locator(".fg-play__ask");
+      const fetched = () => served.filter((pathname) => pathname === FAKE).length;
+      const sketch = "import funground as f\nfrom funground import camera, ml\n\ncam = camera.open()\n\n\ndef setup():\n    f.size(160, 120)\n    cam.start(160, 120)\n\n\ndef draw():\n    f.background(\"black\")\n    f.image(cam, 0, 0)\n    ml.hand(cam)\n\n\nf.run()\n";
+      await typeCode(page, sketch);
+      await runButton(page).click();
+      await ask.waitFor({ state: "visible", timeout: 60000 });
+      const title = await ask.locator(".fg-play__asktitle").innerText();
+      const text = await ask.locator(".fg-play__asktext").innerText();
+      assert(title === "This sketch needs the hand model to run.", `the ask says "${title}"`);
+      assert(text.startsWith("It is 3 MB.") && text.includes("keeps a copy"), `the ask's text is "${text}"`);
+      assert((await status(page)).startsWith("Waiting for you: the sketch needs the hand model (3 MB)"), `the status is "${await status(page)}"`);
+      // the card is over the picture, inside it
+      const [card, area] = await Promise.all([ask.boundingBox(), page.locator(".fg-play__picture").boundingBox()]);
+      assert(card.y >= area.y && card.y + card.height <= area.y + area.height + 1, `the ask (${card.y}..${card.y + card.height}) is not inside the picture (${area.y}..${area.y + area.height})`);
+      await sleep(1500);
+      assert(fetched() === 0, `the model was fetched ${fetched()} times before Download`);
+
+      await ask.getByRole("button", { name: "Not now", exact: true }).click();
+      await page.waitForFunction(() => document.querySelector(".fg-play__ask")?.classList.contains("is-declined"), null, { timeout: 5000 });
+      const bar = await ask.locator(".fg-play__asktitle").innerText();
+      assert(bar === "This sketch can't run without the hand model.", `after Not now the picture says "${bar}"`);
+      assert(!(await ask.getByRole("button", { name: "Not now" }).isVisible()), "Not now is still shown");
+      assert((await status(page)).startsWith("Not downloaded: the sketch can't run without the hand model."), `the status is "${await status(page)}"`);
+      await sleep(1000);
+      assert(fetched() === 0, "Not now fetched the model");
+
+      await ask.getByRole("button", { name: "Download (3 MB)", exact: true }).click();
+      await ask.waitFor({ state: "hidden", timeout: 5000 });
+      for (let i = 0; i < 100 && fetched() === 0; i += 1) await sleep(100);
+      assert(fetched() === 1, `Download fetched the model ${fetched()} times`);
+      // the fake file is not a model, so it fails to start, but it passed its check and the browser kept it
+      await page.waitForFunction(() => document.querySelector(".play-status").textContent.startsWith("ml.hand()"), null, { timeout: 30000 })
+        .catch(async () => { throw new Error(`after Download the status is "${await status(page)}"`); });
+
+      await reloadEditor(page);
+      await page.evaluate(() => {
+        const element = document.querySelector(".play-status");
+        window.__asked = false;
+        new MutationObserver(() => { if (element.textContent.startsWith("Waiting for you")) window.__asked = true; })
+          .observe(element, { childList: true, characterData: true, subtree: true });
+      });
+      await runButton(page).click();
+      await page.waitForFunction(() => document.querySelector(".play-status").textContent.startsWith("ml.hand()"), null, { timeout: 60000 })
+        .catch(async () => { throw new Error(`after a reload the status is "${await status(page)}"`); });
+      assert(!(await page.evaluate(() => window.__asked)) && !(await ask.isVisible()), "a stored model was asked about again");
+      assert(fetched() === 1, `after a reload the model was fetched again (${fetched()} times)`);
+      await page.close();
+      return `asked "${title}", ${text.slice(0, 12)}...; Not now: "${bar}"`;
+    } finally {
       delete overrides[`${RUNTIME}models.json`];
       delete overrides[FAKE];
       await ctx.close();
@@ -4751,7 +4821,7 @@ print("written")
     }
     return seen.join("; ");
   });
-  await check(130, "Blocks on a phone: + Below puts the blocks the gallery most often has next first (S-314: next_blocks.json, made by assemble.py)", async () => {
+  await check(131, "Blocks on a phone: + Below puts the blocks the gallery most often has next first (S-314: next_blocks.json, made by assemble.py)", async () => {
     const table = JSON.parse(readFileSync(path.join(docs, "play", "next_blocks.json"), "utf8"));
     const after = table.counts.L5["sketch_frame.DO|background|^"];
     assert(after, "the table has nothing on what follows a background in every frame");
