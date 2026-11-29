@@ -48,6 +48,9 @@ extra_css:
   - stylesheets/gallery.css
   - stylesheets/play.css
 
+extra_javascript:
+  - javascripts/reference-index.js   # old API.md#name links go on to the name's page (S-348)
+
 markdown_extensions:
   - attr_list
   - md_in_html
@@ -59,7 +62,8 @@ markdown_extensions:
   - pymdownx.superfences
 
 plugins:
-  - search
+  - search:
+      separator: '[\s\-\.]+'   # f.circle is found by circle: the full stop splits words too (S-348, spike 32)
 
 extra:
   generator: false   # no "made with" line; no analytics, no tracking, no cookies
@@ -71,6 +75,7 @@ not_in_nav: |
   /about.md
   /notices.md
   /changelog.md
+  /reference/api/*.md
 
 # Five tabs (D-099): Learn holds Get started and the Guide; About and the Changelog are linked from the footer.
 nav:
