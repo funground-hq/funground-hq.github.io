@@ -1,0 +1,38 @@
+{#
+  Every page but the home page uses Material's main.html as it is, apart from the left sidebar below.
+
+  On a phone or a tablet that sidebar is the menu the burger opens. A page whose front matter hides the navigation
+  (the home page, Play, the camera check, each gallery example) had it marked hidden, so the burger opened an empty
+  drawer. Here such a page keeps the sidebar, inside <div class="fg-drawer-only">: funground.css hides that div where
+  the sidebar would sit beside the page (76.25em and wider, Material's breakpoint; the tabs are the menu there). Inside
+  the div the sidebar is not the content's sibling, so Material's margin for content beside a sidebar does not apply
+  and each page keeps its own. The rest is Material 9.7.7's own site_nav block, unchanged.
+#}
+{% extends "base.html" %}
+
+{% block site_nav %}
+  {% if nav %}
+    {% set drawer_only = page.meta and page.meta.hide and "navigation" in page.meta.hide %}
+    {% if drawer_only %}<div class="fg-drawer-only">{% endif %}
+    <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+      <div class="md-sidebar__scrollwrap">
+        <div class="md-sidebar__inner">
+          {% include "partials/nav.html" %}
+        </div>
+      </div>
+    </div>
+    {% if drawer_only %}</div>{% endif %}
+  {% endif %}
+  {% if "toc.integrate" not in features %}
+    {% if page.meta and page.meta.hide %}
+      {% set hidden = "hidden" if "toc" in page.meta.hide %}
+    {% endif %}
+    <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" {{ hidden }}>
+      <div class="md-sidebar__scrollwrap">
+        <div class="md-sidebar__inner">
+          {% include "partials/toc.html" %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

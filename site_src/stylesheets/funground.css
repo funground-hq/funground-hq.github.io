@@ -173,7 +173,8 @@ body { background-color: var(--paper); }
 body:has(.fg-playground) { background-image: radial-gradient(var(--dot) 1.4px, transparent 1.6px); background-size: var(--grid-pitch) var(--grid-pitch); }
 body:has(.fg-playground) .md-grid { max-width: none; }
 body:has(.fg-playground) .md-main__inner { margin-top: 0; }
-body:has(.fg-playground) .md-sidebar { display: none; }
+/* no side columns where they would sit beside the page; on a phone or a tablet the left one is the burger's drawer */
+@media screen and (min-width: 76.25em) { body:has(.fg-playground) .md-sidebar { display: none; } }
 .md-content__inner.fg-playground { margin: 0; padding: 0; }
 .md-content__inner.fg-playground::before { display: none; }
 [data-md-color-scheme="slate"] .md-header__button.md-logo img { content: url("../assets/logo/funground-mark-on-dark.svg"); }
@@ -385,4 +386,17 @@ body:has(.fg-playground) .md-sidebar { display: none; }
   display: inline-block; margin: 0 0 var(--space-2); padding: 1px var(--space-2);
   border-radius: var(--radius-pill); background: var(--gold); color: #191970;
   font-family: var(--font-body); font-size: 0.8em; font-weight: 700;
+}
+
+/* A page that hides the navigation keeps its sidebar for the burger's drawer on a phone or a tablet, in a div of its own
+   (overrides/main.html). Where the sidebar would sit beside the page (Material's 76.25em), the div is not shown. */
+@media screen and (min-width: 76.25em) {
+  .fg-drawer-only { display: none; }
+}
+}
+
+/* The drawer's link to the repository: Material draws it in --md-primary-bg-color on --md-primary-fg-color--dark, both
+   ink here (the header is paper), so its text could not be seen. Paper on ink, like the drawer's title bar. */
+@media screen and (max-width: 76.234375em) {
+  .md-nav__source { color: var(--paper); }
 }
