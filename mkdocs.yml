@@ -103,6 +103,8 @@ nav:
         - "17. Ragas and talas": guide/17_ragas_and_talas.md
         - "18. Projects": guide/18_projects.md
         - "19. Studios": guide/19_studios.md
+        - "20. Models: bodies, hands, words and sounds": guide/20_models.md
+        - "21. Converting with an AI assistant": guide/21_converting_with_an_ai_assistant.md
         - "When something goes wrong": guide/errors.md
         - Glossary: guide/glossary.md
         - Projects:
@@ -117,6 +119,8 @@ nav:
             - "9. Generative posters": guide/projects/09_generative_posters.md
             - "10. From pixels to marks": guide/projects/10_pixels_to_marks.md
             - "11. Moving the paper": guide/projects/11_moving_the_paper.md
+            - "12. A puppet that copies you": guide/projects/12_servo_puppet.md
+            - "13. A box from a laser cutter": guide/projects/13_finger_box.md
     - Creative practice with funground:
         - course/index.md
         - "1. Look, frame and compose": course/01_look_frame_compose.md

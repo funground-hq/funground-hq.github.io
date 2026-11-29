@@ -386,3 +386,12 @@ body:has(.fg-playground) .md-sidebar { display: none; }
   border-radius: var(--radius-pill); background: var(--gold); color: #191970;
   font-family: var(--font-body); font-size: 0.8em; font-weight: 700;
 }
+
+/* A page that hides the navigation keeps its sidebar for the burger's drawer on a phone or a tablet (overrides/main.html).
+   Where the sidebar would sit beside the page (Material's 76.25em), it is not shown, and the page keeps the margin it
+   has with no sidebar (Material gives 1.2rem beside one, 0.8rem without). */
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary.fg-nav--drawer-only { display: none; }
+  [dir=ltr] .md-sidebar--primary.fg-nav--drawer-only ~ .md-content > .md-content__inner { margin-left: 0.8rem; }
+  [dir=rtl] .md-sidebar--primary.fg-nav--drawer-only ~ .md-content > .md-content__inner { margin-right: 0.8rem; }
+}

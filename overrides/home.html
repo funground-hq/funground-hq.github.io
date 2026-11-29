@@ -115,26 +115,12 @@
 
       <section class="fg-band">
         <div class="fg-band__head"><h2>The guide</h2></div>
+        {#- The numbered chapters of the Guide section of mkdocs.yml's nav, so a new chapter shows here once it is in the nav. -#}
         <ol class="fg-chapters">
-          <li><a href="{{ 'guide/01_getting_started/' | url }}">Getting started</a></li>
-          <li><a href="{{ 'guide/02_the_sketch/' | url }}">The sketch</a></li>
-          <li><a href="{{ 'guide/03_shapes/' | url }}">Shapes</a></li>
-          <li><a href="{{ 'guide/04_colour/' | url }}">Colour</a></li>
-          <li><a href="{{ 'guide/05_fill_stroke_lines/' | url }}">Fill, stroke and lines</a></li>
-          <li><a href="{{ 'guide/06_text/' | url }}">Text</a></li>
-          <li><a href="{{ 'guide/07_animation_and_time/' | url }}">Animation and time</a></li>
-          <li><a href="{{ 'guide/08_transforms/' | url }}">Transforms</a></li>
-          <li><a href="{{ 'guide/09_paths_and_clipping/' | url }}">Paths, clipping and pictures</a></li>
-          <li><a href="{{ 'guide/10_interaction/' | url }}">Interaction</a></li>
-          <li><a href="{{ 'guide/11_randomness_and_noise/' | url }}">Randomness and noise</a></li>
-          <li><a href="{{ 'guide/12_useful_maths/' | url }}">Useful maths</a></li>
-          <li><a href="{{ 'guide/13_saving_your_work/' | url }}">Saving your work</a></li>
-          <li><a href="{{ 'guide/14_coming_from_p5_processing/' | url }}">Coming from p5.js and Processing</a></li>
-          <li><a href="{{ 'guide/15_coming_from_drawbot/' | url }}">Coming from DrawBot</a></li>
-          <li><a href="{{ 'guide/16_sound/' | url }}">Sound</a></li>
-          <li><a href="{{ 'guide/17_ragas_and_talas/' | url }}">Ragas and talas</a></li>
-          <li><a href="{{ 'guide/18_projects/' | url }}">Projects</a></li>
-          <li><a href="{{ 'guide/19_studios/' | url }}">Studios</a></li>
+          {%- for learn in nav if learn.title == "Learn" %}{% for guide in learn.children if guide.title == "Guide" %}
+          {%- for chapter in guide.children if chapter.is_page and chapter.title.split(". ", 1)[0].isdigit() %}
+          <li><a href="{{ chapter.url | url }}">{{ chapter.title.split(". ", 1)[1] }}</a></li>
+          {%- endfor %}{% endfor %}{% endfor %}
         </ol>
       </section>
 
