@@ -6,8 +6,8 @@ The blocks view of Play (`../../blocks.js`, story S-288). These files are `npm r
 | File | What |
 |---|---|
 | `blockly-fun.js` | The blocks editor as one ES module, with Blockly 13.4.0's core and English messages inside (929 KB). Loaded the first time a learner shows the blocks |
-| `blockly_fun/` | The converter (Python to blocks), sent to the preview's Python with each `check` |
+| `blockly_fun/` | The converter (Python to blocks), sent to the preview's Python with each `check`; and `next_blocks.py`, which `tools/assemble.py` runs to make `play/next_blocks.json` (S-314), never sent to a page |
 | `media/` | Blockly's icons and sounds |
 
-Built from blockly-fun commit 5496e1e (branch `bf16-phone-list`, BF-16: the layouts wide and phone, the phone being BF-D-053's list of rows; no switch over the rows, the host chooses the look). To update: build there and copy `dist/` here whole.
+Built from blockly-fun commit e47e594 (main: S-314 and S-360, the next-block guess with mode and scope; sprint 03, the wider forms and eight new blocks; BF-Q-16, eight blocks of each kind on the phone's list). To update: build there and copy `dist/` here whole.
 Licences: blockly-fun Apache-2.0, Blockly Apache-2.0.

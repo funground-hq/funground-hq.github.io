@@ -32,10 +32,12 @@ const referenceUrl = (url) => new URL(url.replace(/\.md(#|$)/, "/$1"), SITE).hre
  * @param {(text: string, kind?: string) => void} options.say  a line in Play's status
  * @param {() => void} options.onClose  the view closed itself (the text changed and does not read as blocks)
  * @param {() => Promise<object|null>} options.catalogue  funground's catalogue (completions.json), null if it did not load
+ * @param {() => Promise<object|null>} options.guess  the next-block table (next_blocks.json, S-314), null if it did not load:
+ *   the phone's add list puts the likeliest blocks first; without it the list is as it was
  * @param {() => boolean} options.phone  true on a phone (BF-15): the blocks editor is made with layout: "phone"
  * @param {() => void} options.onHistory  the blocks changed, so Undo and Redo may have too (BF-D-050)
  */
-export function createBlocksView({ box, getText, setText, send, say, onClose, catalogue = async () => null, pythonLine = () => true, phone = () => false, onHistory = () => {} }) {
+export function createBlocksView({ box, getText, setText, send, say, onClose, catalogue = async () => null, guess = async () => null, pythonLine = () => true, phone = () => false, onHistory = () => {} }) {
   let bf = null;
   let editor = null;
   let active = false;
@@ -63,12 +65,13 @@ export function createBlocksView({ box, getText, setText, send, say, onClose, ca
   async function load() {
     if (editor) return;
     bf = await import(new URL("blockly-fun.js", VENDOR).href);
-    const [files, names] = await Promise.all([bf.fetchConverter(VENDOR), catalogue()]);
+    const [files, names, table] = await Promise.all([bf.fetchConverter(VENDOR), catalogue(), guess()]);
     editor = bf.createBlocksEditor({
       element: box,
       media: new URL("media/", VENDOR).href,
       convert: bf.runnerConverter(preview, files),
       catalogue: names,
+      guess: table,
       helpBase: referenceUrl,
       pythonLine: pythonLine(),
       layout: phone() ? "phone" : "wide",         // BF-16: on a phone, the list of rows (BF-D-053 c)

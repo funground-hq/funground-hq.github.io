@@ -642,7 +642,7 @@ let editor = mainEditor.editor;        // always the editor on show
 const blocks = createBlocksView({
   box: blocksBox, getText: () => editor.getText(), setText: (text) => { editor.setText(text); edited(); },   // a block edit is the learner's: a draft, Reset, Auto-run
   send: (message) => tell(message), say: setStatus, onClose: showPythonView,
-  catalogue: () => catalogue, pythonLine: () => linesOption.checked, phone: () => isPhone, onHistory: () => showBlocksHistory(),
+  catalogue: () => catalogue, guess: () => nextBlocks(), pythonLine: () => linesOption.checked, phone: () => isPhone, onHistory: () => showBlocksHistory(),
 });
 // The line under each block is on at first on a laptop and off on a phone (BF-D-050: it doubles each block's height). What the learner
 // chose is kept, on or off, and wins: the saved word is a yes or a no, so a choice of "on" is told from no choice at all.
@@ -731,6 +731,22 @@ catalogue.then((data) => {
   suggestions = data;
   for (const { editor: each } of allEditors) each.setCompletions(data);
 });
+
+// Which block follows which in the gallery (assemble.py counts it, S-314). Only the blocks read it, so it is fetched the first
+// time they load; without it the phone's add list is in its usual order.
+let nextBlocksTable = null;
+function nextBlocks() {
+  nextBlocksTable ??= fetch("next_blocks.json")
+    .then((response) => {
+      if (!response.ok) throw new Error(`next_blocks.json: ${response.status}`);
+      return response.json();
+    })
+    .catch((error) => {
+      console.info("Play: the add list keeps its usual order.", error.message);
+      return null;
+    });
+  return nextBlocksTable;
+}
 
 new MutationObserver(() => { for (const { editor: each } of allEditors) each.setDark(isDark()); })
   .observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
