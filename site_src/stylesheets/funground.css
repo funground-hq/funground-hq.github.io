@@ -393,7 +393,6 @@ body:has(.fg-playground) .md-main__inner { margin-top: 0; }
 @media screen and (min-width: 76.25em) {
   .fg-drawer-only { display: none; }
 }
-}
 
 /* The drawer's link to the repository: Material draws it in --md-primary-bg-color on --md-primary-fg-color--dark, both
    ink here (the header is paper), so its text could not be seen. Paper on ink, like the drawer's title bar. */
