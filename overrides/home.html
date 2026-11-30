@@ -19,7 +19,7 @@
           <p class="fg-lead">Write a few lines, press Run, and the visual you designed appears. Installation is optional.</p>
           <div class="fg-hero__ctas">
             <a class="fg-btn fg-btn--primary" href="{{ 'play/' | url }}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Try it in your browser</a>
-            <a class="fg-btn fg-btn--secondary" href="{{ 'get-started/' | url }}">Get started</a>
+            <a class="fg-btn fg-btn--secondary" href="{{ 'play/' | url }}?guide=first-five">Start here, in five minutes</a>
           </div>
         </div>
 
@@ -70,6 +70,20 @@
             <span class="fg-door__what">From the screen to servos, sensors and laser-cut card.</span>
             <span class="fg-door__go">See what is there ›</span>
           </a>
+        </div>
+      </section>
+
+      <!-- Teach a computer (D-191): the machine-learning side, which the rest of the page does not show. A flat panel
+           with one button, as the page's rule says; the picture is the model's own output, not a link. -->
+      <section class="fg-band">
+        <div class="fg-split fg-teach">
+          <div class="fg-teacher">
+            <h2>Teach a computer</h2>
+            <p>Show your camera a thumbs up and a thumbs down, ten times each, and it learns to tell them apart. You write no rule: you give it examples with names.</p>
+            <p>A model does not see you. It gives back numbers, like the points of a body. Then build one yourself, with lemons and oranges, in nine small steps.</p>
+            <a class="fg-btn fg-btn--primary" href="{{ 'learn/ml/meet-a-model/' | url }}">Meet a model</a>
+          </div>
+          <img class="fg-teach__img" src="{{ 'gallery/images/models-01_stick_figure.png' | url }}" alt="A photograph of a man walking, and beside it the stick figure a pose model found in it">
         </div>
       </section>
 
