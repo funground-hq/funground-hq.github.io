@@ -23,6 +23,7 @@ import { createEditor } from "./vendor/codemirror.js";
 import { createBlocksView } from "./blocks.js";
 import { GUIDES } from "./guides.js";
 import * as myFiles from "./myfiles.js";
+import { createSketchbook } from "./sketchbook.js";
 import { makeZip, readZip, ZipError } from "./zip.js";
 
 const play = document.getElementById("funground-play");
@@ -283,6 +284,16 @@ const fileMenuItems = element("div", { class: "fg-play__menu", role: "group", "a
   newButton, newFileButton, openFileButton, keepButton, renameButton, duplicateButton, downloadButton, deleteButton,
   element("hr", { class: "fg-play__menusep" }), filesMenuItem);
 const fileMenu = element("span", { class: "fg-play__filemenu" }, fileMenuButton, fileMenuItems, openFileInput);
+// The sketchbook (S-239, sketchbook.js): sign in to GitHub, open a sketch from the learner's sketchbook, save it back. Its hooks use
+// functions further down, only when a button is pressed.
+const sketchbook = createSketchbook({
+  getText: () => mainText(),
+  getName: () => openTitle(),
+  setText: (text) => { replaceText(text); edited(); },
+  openSketch: async (name, text) => { const sketch = addSketch(name, text); await open(MINE + sketch.id); return sketch.name; },
+  say: (text) => say(text),
+});
+fileMenuItems.append(element("hr", { class: "fg-play__menusep" }), ...sketchbook.items);
 // The course lesson's panel (S-216): an example with a `lesson` (assemble.py reads it from funground's
 // examples/course/play.json) shows it. It is shown only while an example from a lesson is open. Before the first Run the
 // Predict line stands out; after it, the Compare line does (data-stage). On a phone the head is one line that opens the rest.
@@ -3055,3 +3066,4 @@ window.addEventListener("hashchange", () => { if (sharedCode()) openFromAddress(
 preview.src = address.href;
 await openFromAddress();
 fitPicture();
+sketchbook.finish();
