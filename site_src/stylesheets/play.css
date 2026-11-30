@@ -30,6 +30,8 @@ body:has(.fg-play) .md-main { overflow: hidden; }
 .fg-play__blocks[hidden] { display: none; }
 .fg-play__lines { margin-left: auto; font-size: .8em; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
 .fg-play__lines[hidden] { display: none; }
+.fg-play__kind select { font: inherit; }
+.fg-play__kind:not([hidden]) ~ .fg-play__lines { margin-left: .6rem; }
 .fg-play__views { margin-left: auto; display: inline-flex; border: 1.5px solid var(--dot); border-radius: 6px; overflow: hidden; }
 /* Undo and Redo of the blocks (BF-D-050): beside the switch while the blocks show. Whichever of the lines option, these and the switch
    comes first takes the free room (margin-left: auto); the ones after it keep close. */
