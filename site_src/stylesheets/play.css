@@ -30,6 +30,8 @@ body:has(.fg-play) .md-main { overflow: hidden; }
 .fg-play__blocks[hidden] { display: none; }
 .fg-play__lines { margin-left: auto; font-size: .8em; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
 .fg-play__lines[hidden] { display: none; }
+.fg-play__kind select { font: inherit; }
+.fg-play__kind:not([hidden]) ~ .fg-play__lines { margin-left: .6rem; }
 .fg-play__views { margin-left: auto; display: inline-flex; border: 1.5px solid var(--dot); border-radius: 6px; overflow: hidden; }
 /* Undo and Redo of the blocks (BF-D-050): beside the switch while the blocks show. Whichever of the lines option, these and the switch
    comes first takes the free room (margin-left: auto); the ones after it keep close. */
@@ -539,3 +541,11 @@ html.fg-editing { overflow: hidden; }
 .fg-play__ask.is-declined { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 6px 10px; background: var(--gold); color: #191970; }
 .fg-play__ask.is-declined .fg-play__asktitle { flex: 1 1 12rem; }
 .fg-play__ask.is-declined .fg-play__asktext { display: none; }
+
+/* The sketchbook (S-239): the list that "Open from sketchbook" shows, in a small dialog. */
+.fg-play__bookdialog { max-width: min(26rem, calc(100vw - 32px)); padding: 16px; background: var(--paper-raised); color: var(--ink);
+  border: var(--outline-width) solid var(--ink); border-radius: var(--radius-sm); box-shadow: 3px 3px 0 var(--ink); }
+.fg-play__bookdialog h2 { margin: 0 0 8px; font-size: 18px; }
+.fg-play__booklist { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; max-height: 50vh; overflow-y: auto; }
+.fg-play__booknote { margin: 8px 0; font-size: 14px; }
+.fg-play__bookrepo { display: block; margin: 4px 0; font-size: 14px; }

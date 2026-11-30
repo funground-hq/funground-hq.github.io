@@ -23,6 +23,7 @@ import { createEditor } from "./vendor/codemirror.js";
 import { createBlocksView } from "./blocks.js";
 import { GUIDES } from "./guides.js";
 import * as myFiles from "./myfiles.js";
+import { createSketchbook } from "./sketchbook.js";
 import { makeZip, readZip, ZipError } from "./zip.js";
 
 const play = document.getElementById("funground-play");
@@ -255,6 +256,12 @@ const linesOption = element("input", { type: "checkbox" });
 const linesWords = element("span", {}, " Python on blocks");
 const linesLabel = element("label", { class: "fg-play__lines", hidden: "", title: "Show the line of Python each block makes" },
   linesOption, linesWords);
+// The kind of blocks on a laptop (the maintainer, 30 Nov): Scratch's blocks, or the phone's rows (BF-16), as blocks or as their
+// Python. A phone always has the rows, its look chosen by "Show code". Remembered when changed; shown only with the blocks.
+const BLOCK_KINDS = { wide: "Scratch blocks", rows: "Rows of blocks", code: "Rows of Python" };
+const kindSelect = element("select", { "aria-label": "Kind of blocks" },
+  ...Object.entries(BLOCK_KINDS).map(([value, words]) => element("option", { value }, words)));
+const kindLabel = element("label", { class: "fg-play__lines fg-play__kind", hidden: "", title: "Choose how the blocks look" }, kindSelect);
 const blocksBox = element("div", { class: "fg-play__blocks", hidden: "" });
 // My sketches (S-213): the actions on the sketch that is open. New and Open are always there; the rest depend on the sketch.
 const mineButton = (text, title) => element("button", { class: "fg-play__minebtn", type: "button", title }, text);
@@ -283,6 +290,16 @@ const fileMenuItems = element("div", { class: "fg-play__menu", role: "group", "a
   newButton, newFileButton, openFileButton, keepButton, renameButton, duplicateButton, downloadButton, deleteButton,
   element("hr", { class: "fg-play__menusep" }), filesMenuItem);
 const fileMenu = element("span", { class: "fg-play__filemenu" }, fileMenuButton, fileMenuItems, openFileInput);
+// The sketchbook (S-239, sketchbook.js): sign in to GitHub, open a sketch from the learner's sketchbook, save it back. Its hooks use
+// functions further down, only when a button is pressed.
+const sketchbook = createSketchbook({
+  getText: () => mainText(),
+  getName: () => openTitle(),
+  setText: (text) => { replaceText(text); edited(); },
+  openSketch: async (name, text) => { const sketch = addSketch(name, text); await open(MINE + sketch.id); return sketch.name; },
+  say: (text) => say(text),
+});
+fileMenuItems.append(element("hr", { class: "fg-play__menusep" }), ...sketchbook.items);
 // The course lesson's panel (S-216): an example with a `lesson` (assemble.py reads it from funground's
 // examples/course/play.json) shows it. It is shown only while an example from a lesson is open. Before the first Run the
 // Predict line stands out; after it, the Compare line does (data-stage). On a phone the head is one line that opens the rest.
@@ -401,7 +418,7 @@ const symbolRow = element("div", { class: "fg-play__symbols fg-play__phoneonly",
 const blockUndo = element("button", { class: "fg-play__blockbtn", type: "button", "aria-label": "Undo blocks", title: "Take back the last change to the blocks" }, "↶");
 const blockRedo = element("button", { class: "fg-play__blockbtn", type: "button", "aria-label": "Redo blocks", title: "Bring back the change to the blocks that was taken back" }, "↷");
 const blockHistory = element("span", { class: "fg-play__blockhistory", role: "group", "aria-label": "Blocks history", hidden: "" }, blockUndo, blockRedo);
-const tab = element("div", { class: "fg-play__tab" }, fileName, nameInput, lineCount, fileMenu, linesLabel, blockHistory, viewSwitch);
+const tab = element("div", { class: "fg-play__tab" }, fileName, nameInput, lineCount, fileMenu, kindLabel, linesLabel, blockHistory, viewSwitch);
 // The files of the sketch (S-242): a strip of tabs, shown from the second file on. The main file's tab is named as the sketch.
 const fileTabs = element("div", { class: "fg-play__ftabs", role: "tablist", "aria-label": "Files of this sketch", hidden: "" });
 // New file and a file's Rename ask for its name here, under the tabs. The line beside the box says what the file will be called,
@@ -721,7 +738,7 @@ let editor = mainEditor.editor;        // always the editor on show
 const blocks = createBlocksView({
   box: blocksBox, getText: () => editor.getText(), setText: (text) => { editor.setText(text); edited(); },   // a block edit is the learner's: a draft, Reset, Auto-run
   send: (message) => tell(message), say: setStatus, onClose: showPythonView,
-  catalogue: () => catalogue, guess: () => nextBlocks(), pythonLine: () => linesOption.checked, phone: () => isPhone, onHistory: () => showBlocksHistory(),
+  catalogue: () => catalogue, guess: () => nextBlocks(), pythonLine: () => blocksPythonLine(), phone: () => rowsOfBlocks(), onHistory: () => showBlocksHistory(),
 });
 // The line under each block is on at first on a laptop and off on a phone (BF-D-050: it doubles each block's height). What the learner
 // chose is kept, on or off, and wins: the saved word is a yes or a no, so a choice of "on" is told from no choice at all.
@@ -732,6 +749,23 @@ linesOption.addEventListener("change", () => {
   remember(LINES_NAME, linesOption.checked);
   blocks.setPythonLine(linesOption.checked);
 });
+const KIND_NAME = "funground.play.blockkind";
+const savedKind = recall(KIND_NAME);
+kindSelect.value = savedKind in BLOCK_KINDS ? savedKind : "wide";
+const rowsOfBlocks = () => isPhone || kindSelect.value !== "wide";
+// The Python with the blocks: the line under each block, or the rows' look ("code" when on)
+const blocksPythonLine = () => (isPhone || kindSelect.value === "wide" ? linesOption.checked : kindSelect.value === "code");
+kindSelect.addEventListener("change", () => {
+  remember(KIND_NAME, kindSelect.value);
+  showBlockOptions();
+  blocks.setPhone(rowsOfBlocks());
+});
+// With the blocks: on a laptop the kind, and "Python on blocks" for Scratch's blocks; on a phone "Show code" (in the File menu)
+function showBlockOptions() {
+  const on = blocks.active;
+  kindLabel.hidden = !on || isPhone;
+  linesLabel.hidden = !on || (!isPhone && kindSelect.value !== "wide");
+}
 new ResizeObserver(() => blocks.resize()).observe(blocksBox);
 
 // The page replaces the text (another example, Reset). The editor tells onChange only of the learner's typing, so the
@@ -744,7 +778,7 @@ function replaceText(text) {
 function showPythonView() {
   blocks.hide();
   editorBox.hidden = false;
-  linesLabel.hidden = true;
+  showBlockOptions();
   if (foldedBeforeBlocks !== null) setCanvasFolded(foldedBeforeBlocks);       // Code again: the canvas as it was before the blocks
   foldedBeforeBlocks = null;
   showBlocksHistory();
@@ -780,7 +814,7 @@ async function showBlocksView() {
     return;
   }
   foldedBeforeBlocks = isPhone ? foldedBefore : null;
-  linesLabel.hidden = false;
+  showBlockOptions();
   pythonViewButton.setAttribute("aria-pressed", "false");
   blocksViewButton.setAttribute("aria-pressed", "true");
   showBlocksHistory();
@@ -2992,7 +3026,8 @@ function showPhone() {
   placeLinesOption();
   showMore(false);
   setReadMode(isPhone);
-  blocks.setPhone(isPhone);
+  showBlockOptions();
+  blocks.setPhone(rowsOfBlocks());
   fillWindow();
   fitPicture();
 }
@@ -3055,3 +3090,4 @@ window.addEventListener("hashchange", () => { if (sharedCode()) openFromAddress(
 preview.src = address.href;
 await openFromAddress();
 fitPicture();
+sketchbook.finish();
