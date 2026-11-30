@@ -12,6 +12,7 @@ const API = "https://api.github.com";
 const AUTH_KEY = "fg-play-github";                                  // sessionStorage: { token, refresh, expires, login }
 const PENDING_KEY = "fg-play-github-pending";                       // sessionStorage: { state, verifier } during the redirect
 const TEXT_KEY = "fg-play-github-sketch";                           // sessionStorage: the sketch's text across the redirect
+const QUERY_KEY = "fg-play-github-query";                           // sessionStorage: the page's own ?query across the redirect
 const REPO_KEY = "funground.play.sketchbook";                       // localStorage: "owner/name"
 
 const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -38,6 +39,20 @@ function fetchStored(area, name, parse = true) {
     return null;
   }
 }
+
+// GitHub sends the learner back to the callback address only, which has no ?query: put back the page's own (?example=,
+// ?guide=, ?preview= when testing), with GitHub's code and state. This runs when the module loads, before Play reads its address.
+function restoreQuery() {
+  const returned = new URLSearchParams(location.search);
+  if (!returned.has("code")) return;
+  const kept = fetchStored(sessionStorage, QUERY_KEY, false);
+  store(sessionStorage, QUERY_KEY, undefined);
+  if (!kept) return;
+  const params = new URLSearchParams(kept);
+  for (const [name, value] of returned) params.set(name, value);
+  history.replaceState(null, "", location.pathname + "?" + params + location.hash);
+}
+restoreQuery();
 
 function make(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -127,6 +142,7 @@ export function createSketchbook(hooks) {
     const challenge = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
     store(sessionStorage, PENDING_KEY, { state, verifier });
     store(sessionStorage, TEXT_KEY, hooks.getText());          // the page goes to GitHub and back: keep what the learner has typed
+    store(sessionStorage, QUERY_KEY, location.search || undefined);   // and the address's own settings
     const url = new URL("https://github.com/login/oauth/authorize");
     url.search = new URLSearchParams({
       client_id: CLIENT_ID, redirect_uri: redirectUri(), state, code_challenge: challenge, code_challenge_method: "S256",
