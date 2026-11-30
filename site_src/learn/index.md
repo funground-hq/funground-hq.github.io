@@ -35,6 +35,49 @@ install, and you can change path at any time.
   </a>
 </div>
 
+## Not sure? Follow the route
+
+This route goes through all four paths, in order. It starts with a picture that moves and ends with a board
+that uses a model you taught. Take one stop at a time; each one is a few sittings.
+
+<ol class="fg-route" markdown>
+<li class="fg-route__stop fg-route__stop--code" markdown="span">
+<span class="fg-route__path">Learn to code</span>
+[Make a picture move](code.md#1-your-first-five-minutes){ .fg-route__title }
+<span class="fg-route__what">Open Play, change three things and press Run. Nothing to install.</span>
+</li>
+<li class="fg-route__stop fg-route__stop--creative" markdown="span">
+<span class="fg-route__path">Creative coding</span>
+[Draw, animate, make it yours](creative.md#1-draw){ .fg-route__title }
+<span class="fg-route__what">Shapes, colour, movement and the mouse: a sketch that is your own.</span>
+</li>
+<li class="fg-route__stop fg-route__stop--creative" markdown="span">
+<span class="fg-route__path">Creative coding</span>
+[Keep your work](creative.md#3-print-and-save){ .fg-route__title }
+<span class="fg-route__what">Save pictures and code. From 13, keep them in a sketchbook of your own on GitHub.</span>
+</li>
+<li class="fg-route__stop fg-route__stop--ml" markdown="span">
+<span class="fg-route__path">How machines learn</span>
+[Teach a model your own problem](ml/meet-a-model.md#5-teach-by-example){ .fg-route__title }
+<span class="fg-route__what">Show the camera a few examples of two things, and watch it guess. Then see how it works inside.</span>
+</li>
+<li class="fg-route__stop fg-route__stop--make" markdown="span">
+<span class="fg-route__path">Make it physical</span>
+[From the screen to card](make.md#3-from-the-screen-to-card){ .fg-route__title }
+<span class="fg-route__what">A sketch draws a box that a laser cutter, or you with a craft knife, cuts from card.</span>
+</li>
+<li class="fg-route__stop fg-route__stop--make" markdown="span">
+<span class="fg-route__path">Make it physical</span>
+[From the screen to a board](make.md#4-from-the-screen-to-a-board){ .fg-route__title }
+<span class="fg-route__what">Your camera moves two servos on an ESP32. A board that uses the model you taught is coming.</span>
+</li>
+<li class="fg-route__stop fg-route__stop--make fg-route__stop--soon" markdown="span">
+<span class="fg-route__path">Make it physical</span>
+<span class="fg-route__title">Print it in 3D</span>
+<span class="fg-route__what">Coming: take the same sizes to a 3D printer.</span>
+</li>
+</ol>
+
 ## Where should I start?
 
 | If you... | Start with |
