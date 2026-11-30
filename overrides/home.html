@@ -21,7 +21,6 @@
             <a class="fg-btn fg-btn--primary" href="{{ 'play/' | url }}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Try it in your browser</a>
             <a class="fg-btn fg-btn--secondary" href="{{ 'get-started/' | url }}">Get started</a>
           </div>
-          <p class="fg-claims">In the spirit of Processing, p5.js and DrawBot · Runs in the browser · On Windows: try it now · Mac and Linux: coming soon · Free and open source · Coded mostly by AI under human guidance</p>
         </div>
 
         <div class="fg-sketch" id="first-sketch">
@@ -43,7 +42,38 @@
         </div>
       </section>
 
+      <!-- The four learning paths (learn/). Each door is a link, so it is a tile: site_src/stylesheets/learn.css. -->
       <section class="fg-band" style="padding-top: 24px;">
+        <div class="fg-band__head"><h2>Where do you want to start?</h2><a href="{{ 'learn/' | url }}">All four paths ›</a></div>
+        <div class="fg-doors">
+          <a class="fg-tile fg-door fg-door--code" href="{{ 'learn/code/' | url }}">
+            <span class="fg-door__title">Learn to code</span>
+            <span class="fg-door__who">New to coding, or you know Scratch</span>
+            <span class="fg-door__what">Make a picture move in five minutes, with blocks or with text.</span>
+            <span class="fg-door__go">Start here ›</span>
+          </a>
+          <a class="fg-tile fg-door fg-door--creative" href="{{ 'learn/creative/' | url }}">
+            <span class="fg-door__title">Creative coding</span>
+            <span class="fg-door__who">Artists, designers, and anyone who already codes</span>
+            <span class="fg-door__what">Posters, type, animation, print and sound. A short way in from p5.js, Processing or DrawBot.</span>
+            <span class="fg-door__go">Open the path ›</span>
+          </a>
+          <a class="fg-tile fg-door fg-door--ml" href="{{ 'learn/ml/' | url }}">
+            <span class="fg-door__title">How machines learn</span>
+            <span class="fg-door__who">Curious about AI</span>
+            <span class="fg-door__what">Teach your camera two things. Then build a learning machine in nine small steps.</span>
+            <span class="fg-door__go">Meet a model ›</span>
+          </a>
+          <a class="fg-tile fg-door fg-door--make" href="{{ 'learn/make/' | url }}">
+            <span class="fg-door__title">Make it physical</span>
+            <span class="fg-door__who">You like to build</span>
+            <span class="fg-door__what">From the screen to servos, sensors and laser-cut card.</span>
+            <span class="fg-door__go">See what is there ›</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="fg-band">
         <div class="fg-band__head"><h2>Made with funground</h2><a href="{{ 'gallery/' | url }}">All the examples ›</a></div>
         <div class="fg-tiles">
           <a class="fg-tile" href="{{ 'gallery/projects/02_rangoli/' | url }}"><img class="fg-tile__img" src="{{ 'gallery/images/projects-02_rangoli.png' | url }}" alt="Rangoli"><span class="fg-tile__cap"><span class="fg-tile__title">Rangoli</span><span class="fg-tile__run">See how ›</span></span></a>
@@ -111,6 +141,7 @@
             </div>
           </article>
         </div>
+        <p class="fg-claims">In the spirit of Processing, p5.js and DrawBot · Runs in the browser · On Windows: try it now · Mac and Linux: coming soon · Free and open source · Coded mostly by AI under human guidance</p>
       </section>
 
       <section class="fg-band">
@@ -171,7 +202,9 @@
             <p>funground was made to make learning and teaching Python engaging: a few lines draw a picture, play a
               tune or move on screen, so every lesson has something to look at and talk about.</p>
             <ul style="margin: 0; padding-left: 22px;">
-              <li><a href="{{ 'guide/' | url }}">The guide</a>: short chapters, each building on the last, with projects and a chapter on running a group session.</li>
+              <li><a href="{{ 'teach/' | url }}">Teach</a>: what is ready to use with a group today, and what a room needs.</li>
+              <li><a href="{{ 'learn/' | url }}">The four paths</a>: steps in order, each with a level and a time.</li>
+              <li><a href="{{ 'guide/' | url }}">The guide</a>: short chapters, each building on the last, with projects.</li>
               <li><a href="{{ 'course/' | url }}">The course</a>: lessons in looking and making, with assignments.</li>
               <li><a href="{{ 'gallery/' | url }}">The examples</a> are original and CC0: copy them into your own materials freely.</li>
             </ul>

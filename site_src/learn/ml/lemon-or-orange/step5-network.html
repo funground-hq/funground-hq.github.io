@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 5: Many neurons working together (neural network)</title>
+<style>
+:root{
+  --paper:#FAF6EE; --paper-2:#F3EDE1; --card:#FFFDF8;
+  --ink:#201B15; --ink-soft:#5C5346; --ink-faint:#8A8071;
+  --pine:#1F5E54; --pine-deep:#163F39; --pine-soft:#DEEAE6;
+  --amber:#B5761E; --amber-deep:#6E4A12; --amber-soft:#F4E7CE;
+  --coral:#B0503A; --coral-soft:#F3DED7;
+  --rule:#E2DACA;
+  --lemon:#EBCB3B; --lemon-edge:#8C7410; --orange:#E07B2A; --orange-edge:#8A4310;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --sans:'Hanken Grotesk',ui-sans-serif,system-ui,sans-serif;
+}
+*{box-sizing:border-box;}
+html{-webkit-font-smoothing:antialiased;}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--sans); font-size:17px; line-height:1.68;
+  background-image:radial-gradient(120% 80% at 100% 0%, rgba(31,94,84,.06), transparent 60%),
+                   radial-gradient(120% 80% at 0% 100%, rgba(181,118,30,.06), transparent 55%);
+  background-attachment:fixed;
+}
+.wrap{max-width:900px; margin:0 auto; padding:0 24px;}
+::selection{background:var(--amber-soft);}
+a{color:var(--pine);}
+
+/* step bar */
+.stepbar{display:flex;flex-wrap:wrap;gap:8px;padding:22px 0 0;font-size:14px;}
+.stepbar a,.stepbar span{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+  border:1px solid var(--rule);background:var(--card);color:var(--ink-soft);text-decoration:none;font-weight:500;}
+.stepbar a:hover{border-color:var(--pine);color:var(--pine-deep);}
+.stepbar .here{background:var(--pine-soft);border-color:var(--pine);color:var(--pine-deep);font-weight:600;}
+.stepbar .n{font-family:var(--serif);font-weight:600;color:var(--amber);}
+.stepbar .here .n{color:var(--pine-deep);}
+
+header.hero{padding:44px 0 30px;}
+.topline{height:3px;width:64px;background:var(--pine);border-radius:3px;margin-bottom:24px;}
+.eyebrow{font-weight:600;letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:var(--amber-deep);margin:0 0 14px;}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(34px,6vw,54px);line-height:1.06;letter-spacing:-.01em;margin:0 0 18px;}
+h1 em{font-style:italic;color:var(--pine);}
+.lede{font-size:19.5px;line-height:1.58;color:var(--ink-soft);max-width:62ch;margin:0;}
+.lede strong{color:var(--ink);font-weight:600;}
+
+section{padding:40px 0;border-top:1px solid var(--rule);}
+.sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:10px;}
+.sec-num{font-family:var(--serif);font-weight:500;font-size:20px;color:var(--amber);flex:none;width:1.6em;}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(25px,3.6vw,32px);line-height:1.14;letter-spacing:-.01em;margin:0;}
+.sec-body{padding-left:calc(1.6em + 16px);}
+@media(max-width:700px){.sec-body{padding-left:0;}}
+p{margin:0 0 16px;}
+p:last-child{margin-bottom:0;}
+.muted{color:var(--ink-soft);}
+strong{font-weight:600;}
+.kicker{font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:11.5px;color:var(--pine);margin:0 0 10px;}
+.term{font-family:var(--serif);font-weight:600;color:var(--pine);}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0 6px;}
+@media(max-width:700px){.cards{grid-template-columns:1fr;}}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:18px 20px;border-left:4px solid var(--pine);}
+.card .tag{font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:11px;color:var(--amber-deep);margin:0 0 4px;}
+.card h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:0 0 6px;}
+.card p{font-size:15px;line-height:1.55;color:var(--ink-soft);margin:0;}
+.card p b{color:var(--ink);font-weight:600;}
+
+.rules{list-style:none;padding:0;margin:18px 0 6px;display:grid;gap:9px;}
+.rules li{background:var(--pine-soft);border-radius:12px;padding:12px 16px;font-size:15.5px;color:var(--pine-deep);display:flex;gap:12px;align-items:baseline;}
+.rules li .mark{color:var(--pine);font-weight:700;flex:none;}
+.traps{list-style:none;padding:0;margin:18px 0 6px;display:grid;gap:10px;}
+.traps li{background:var(--amber-soft);border-radius:12px;padding:13px 16px;font-size:15.5px;line-height:1.5;}
+.traps li b{color:var(--amber-deep);font-weight:700;display:block;font-family:var(--serif);font-size:16.5px;margin-bottom:1px;}
+
+.timeline{margin:22px 0 6px;position:relative;padding-left:30px;}
+.timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--rule);}
+.phase{position:relative;padding:0 0 24px;}
+.phase:last-child{padding-bottom:0;}
+.phase::before{content:"";position:absolute;left:-30px;top:4px;width:16px;height:16px;border-radius:50%;
+  background:var(--pine);border:3px solid var(--paper);box-shadow:0 0 0 1px var(--pine);}
+.phase.later::before{background:var(--paper);}
+.phase .when{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px;color:var(--amber-deep);}
+.phase h3{font-family:var(--serif);font-weight:600;font-size:20px;margin:3px 0 6px;}
+.phase h3 a{color:var(--pine-deep);}
+.phase p{font-size:15.5px;color:var(--ink-soft);line-height:1.55;margin:0;}
+
+.callout{background:var(--pine);color:#F4F0E6;border-radius:16px;padding:24px 26px;margin:24px 0 0;}
+.callout .k{font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:12px;color:#BBD8D0;margin:0 0 8px;}
+.callout p{margin:0 0 14px;}
+.callout strong{color:#fff;font-weight:600;}
+.callout a.go{display:inline-block;background:#F4F0E6;color:var(--pine-deep);text-decoration:none;font-weight:600;
+  padding:10px 18px;border-radius:999px;}
+.callout a.go:hover{background:#fff;}
+
+/* widget */
+.widget{margin:24px 0 8px;background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:20px;
+  box-shadow:0 1px 0 rgba(32,27,21,.02),0 18px 40px -28px rgba(31,94,84,.22);}
+.widget .cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start;}
+@media(max-width:700px){.widget{padding:14px;}.widget .cols{grid-template-columns:1fr;}}
+.widget svg{width:100%;height:auto;display:block;touch-action:manipulation;}
+.widget svg text{font-family:var(--sans);}
+#sig,#hist,#scoreline,#bell{max-width:640px;}
+#neuron{max-width:520px;}
+.wlabel{font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:11px;color:var(--amber-deep);margin:0 0 8px;}
+.hint{font-size:14px;color:var(--ink-faint);line-height:1.5;margin:8px 0 0;}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--ink-soft);margin:8px 0 0;}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.legend svg{width:16px;height:16px;flex:none;}
+
+.knob{margin:0 0 14px;}
+.knob label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;font-weight:500;}
+.knob output{font-family:var(--serif);font-weight:600;font-size:19px;color:var(--pine-deep);font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right;}
+input[type=range]{width:100%;accent-color:var(--pine);height:32px;margin:0;}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px;}
+button{font-family:var(--sans);font-size:15px;font-weight:600;min-height:42px;padding:8px 16px;border-radius:999px;
+  border:1px solid var(--pine);background:var(--card);color:var(--pine-deep);cursor:pointer;}
+button:hover{background:var(--pine-soft);}
+button.primary{background:var(--pine);color:#F4F0E6;}
+button.primary:hover{background:var(--pine-deep);}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+
+.calc{background:var(--paper-2);border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.6;
+  font-variant-numeric:tabular-nums;margin:0 0 12px;overflow-wrap:anywhere;}
+.calc b{font-family:var(--serif);font-weight:600;font-size:18px;color:var(--pine-deep);}
+.calc .small{font-size:13.5px;color:var(--ink-faint);display:block;}
+.status{border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5;background:var(--amber-soft);color:var(--ink);margin:0 0 4px;}
+.status b{display:block;font-family:var(--serif);font-size:16.5px;color:var(--amber-deep);}
+.status.ok{background:var(--pine-soft);color:var(--pine-deep);}
+.status.ok b{color:var(--pine-deep);}
+.status.bad{background:var(--coral-soft);}
+.status.bad b{color:var(--coral);}
+.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px;}
+.readout div{background:var(--paper-2);border-radius:12px;padding:9px 12px;font-size:13px;color:var(--ink-soft);line-height:1.3;}
+.readout b{display:block;font-family:var(--serif);font-weight:600;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums;}
+.quiz{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 6px;}
+.quiz input[type=text]{font-family:var(--sans);font-size:17px;width:6em;min-height:42px;padding:6px 12px;border-radius:12px;border:1px solid var(--ink-faint);background:var(--card);color:var(--ink);}
+.quizmsg{font-size:15px;margin:0;min-height:1.5em;}
+.quizmsg.err{color:var(--coral);} .quizmsg.good{color:var(--pine-deep);font-weight:600;}
+
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--paper-2);padding:1px 5px;border-radius:5px;}
+pre.code,textarea.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.55;
+  background:var(--paper-2);color:var(--ink);border-radius:12px;padding:14px 16px;margin:0 0 16px;tab-size:4;}
+pre.code{overflow-x:auto;white-space:pre;}
+textarea.code{display:block;width:100%;min-height:420px;border:1px solid var(--ink-faint);resize:vertical;white-space:pre;overflow:auto;}
+pre.out{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.55;background:var(--paper-2);
+  border-radius:12px;padding:12px 14px;margin:0 0 12px;min-height:5.5em;white-space:pre-wrap;overflow-wrap:anywhere;}
+#net,#blame{max-width:520px;}
+footer{padding:30px 0 60px;margin-top:40px;border-top:1px solid var(--rule);color:var(--ink-faint);font-size:13px;line-height:1.6;}
+
+@keyframes rise{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;}}
+@media print{
+  body{background:#fff;} .wrap{max-width:100%;}
+  .widget,.card,.callout{box-shadow:none;}
+  *{animation:none!important;opacity:1!important;}
+  section,.widget,.phase,.card{break-inside:avoid;}
+}
+</style>
+<style>
+/* Added by tools/import_lemon.py: this site's fonts, the link back to the path and the "done" button. */
+@font-face { font-family: "Bricolage Grotesque"; src: url("../../../assets/fonts/BricolageGrotesque-Variable.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("../../../assets/fonts/AtkinsonHyperlegibleNext-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("../../../assets/fonts/AtkinsonHyperlegibleNext-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("../../../assets/fonts/AtkinsonHyperlegibleNext-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+:root { --serif: "Bricolage Grotesque", Georgia, "Times New Roman", serif; --sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif; }
+.fg-back { margin: 18px 0 0; font-size: 14px; color: var(--ink-soft); }
+.fg-back a { font-weight: 600; text-decoration: none; }
+.fg-back a:hover { text-decoration: underline; }
+.fg-done { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin: 32px 0 0; padding-top: 24px; border-top: 1px solid var(--rule); }
+.fg-done [data-done="true"] { background: var(--pine-soft); }
+@media print { .fg-back, .fg-done { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="fg-back"><a href="../">&larr; How machines learn</a> &middot; a funground learning path</p>
+
+<nav class="stepbar" aria-label="Steps">
+<a href="index.html">Start</a>
+<a href="step1-dot-product.html"><span class="n" style="border:0;padding:0;background:none">1</span>Dot product</a>
+<a href="step2-perceptron.html"><span class="n" style="border:0;padding:0;background:none">2</span>Neuron by hand</a>
+<a href="step3-gradient-descent.html"><span class="n" style="border:0;padding:0;background:none">3</span>Learning</a>
+<a href="step4-python.html"><span class="n" style="border:0;padding:0;background:none">4</span>Python</a>
+<span class="here" aria-current="page"><span class="n" style="border:0;padding:0;background:none">5</span>Network</span>
+<a href="step6-nearest-neighbour.html"><span class="n" style="border:0;padding:0;background:none">6</span>Neighbours</a>
+<a href="step7-new-fruit.html"><span class="n" style="border:0;padding:0;background:none">7</span>New fruit</a>
+<a href="step8-new-words.html"><span class="n" style="border:0;padding:0;background:none">8</span>New words</a>
+<a href="step9-picture-map.html"><span class="n" style="border:0;padding:0;background:none">9</span>Picture map</a>
+</nav>
+<header class="hero">
+  <div class="topline"></div>
+  <p class="eyebrow">Step 5 of 9 · Lemon or orange?</p>
+  <h1>Many neurons <em>working together</em></h1>
+  <p class="lede">One neuron draws one straight line. On this page you meet a basket that no straight line can sort.
+    You solve it with three neurons: <strong>two helpers that each draw a line, and a third that combines their answers</strong>.
+    That arrangement is a neural network.</p>
+</header>
+
+<section>
+  <div class="sec-head"><span class="sec-num">1</span><h2>A harder basket</h2></div>
+  <div class="sec-body">
+    <p>A new basket arrives with four kinds of fruit in it. As before, each fruit has a <strong>size</strong> in centimetres
+      and a <strong>colour score</strong> from 0 (pure yellow) to 10 (deep orange).</p>
+    <div class="cards">
+      <div class="card"><p class="tag">14 fruits</p><h3>Oranges</h3><p>Medium to big, and orange-coloured. These are the ones we want to find.</p></div>
+      <div class="card"><p class="tag">7 fruits</p><h3>Lemons</h3><p>Small and yellow, as in the earlier steps.</p></div>
+      <div class="card"><p class="tag">9 fruits</p><h3>Sweet limes (mosambi)</h3><p>As big as oranges, but yellow-green. Their colour score is low.</p></div>
+      <div class="card"><p class="tag">8 fruits</p><h3>Kumquats</h3><p>A tiny citrus fruit, 2 to 4 cm wide, with deep orange skin. Their colour score is high.</p></div>
+    </div>
+    <p style="margin-top:18px">The question is now: <strong>"Is this fruit an orange, or not?"</strong> Below is the neuron from step 2,
+      with its two weights and its cutoff. Try to get all 38 fruits right.</p>
+    <div class="widget">
+      <div class="cols">
+        <div>
+          <svg id="c1" role="img" aria-label="Chart of the new basket with one neuron's dividing line"></svg>
+          <div class="legend" id="leg1"></div>
+        </div>
+        <div>
+          <div class="knob"><label for="a1">Weight for size <output id="oa1"></output></label>
+            <input type="range" id="a1" min="-2" max="2" step="0.1" value="1"></div>
+          <div class="knob"><label for="a2">Weight for colour <output id="oa2"></output></label>
+            <input type="range" id="a2" min="-2" max="2" step="0.1" value="0"></div>
+          <div class="knob"><label for="a3">Cutoff <output id="oa3"></output></label>
+            <input type="range" id="a3" min="-10" max="30" step="0.5" value="4.5"></div>
+          <div class="readout"><div><b id="r1c"></b>correct out of 38</div><div><b id="r1w"></b>wrong</div></div>
+          <div class="status" id="st1" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top:18px">You cannot reach 38. The best any straight line can do here is 31. The reason is the shape of the problem.
+      The oranges sit in the top right corner of the chart. Fruits that are not oranges sit on <strong>two different sides</strong> of them:
+      kumquats to the left, sweet limes and lemons below. One straight line can cut off one side, but never both.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">2</span><h2>Two helpers and a judge</h2></div>
+  <div class="sec-body">
+    <p>Look at the problem as two simpler questions. An orange is <strong>big enough</strong> (that rules out kumquats and most lemons)
+      and it is <strong>orange enough</strong> (that rules out sweet limes and the remaining lemons). Each of those questions
+      is a straight line, so each one can be answered by a neuron.</p>
+    <div class="cards">
+      <div class="card"><p class="tag">Neuron</p><h3>Helper A</h3><p>Asks: <b>is the size above a cutoff?</b> It answers 1 for yes and 0 for no. It ignores colour.</p></div>
+      <div class="card"><p class="tag">Neuron</p><h3>Helper B</h3><p>Asks: <b>is the colour score above a cutoff?</b> It answers 1 for yes and 0 for no. It ignores size.</p></div>
+    </div>
+    <p style="margin-top:18px">A third neuron, the <strong>judge</strong>, does not look at the fruit at all. Its two inputs are the answers of the helpers.
+      It adds them up and compares the total with its own cutoff. With a cutoff of 1.5 it says "orange" only when the total is 2,
+      which means both helpers said yes. With a cutoff of 0.5 one yes is enough.</p>
+    <p>Set the two helper cutoffs and choose the judge's rule. The shaded area is where the three neurons together say "orange".</p>
+    <div class="widget">
+      <div class="cols">
+        <div>
+          <svg id="c2" role="img" aria-label="Chart with helper A's upright line, helper B's level line, and the area judged to be orange"></svg>
+          <div class="legend" id="leg2"></div>
+          <p class="hint">Tap a fruit to follow it through the three neurons.</p>
+        </div>
+        <div>
+          <div class="knob"><label for="b1">Helper A: size above <output id="ob1"></output></label>
+            <input type="range" id="b1" min="0" max="10" step="0.25" value="2"></div>
+          <div class="knob"><label for="b2">Helper B: colour above <output id="ob2"></output></label>
+            <input type="range" id="b2" min="0" max="10" step="0.25" value="7"></div>
+          <p class="wlabel">Judge says orange when</p>
+          <div class="btns"><button id="ruleAnd" aria-pressed="true">Both say yes (cutoff 1.5)</button><button id="ruleOr" aria-pressed="false">At least one says yes (cutoff 0.5)</button></div>
+          <div class="readout"><div><b id="r2c"></b>correct out of 38</div><div><b id="r2w"></b>wrong</div></div>
+          <div class="status" id="st2" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="wlabel" style="margin-top:18px">The fruit you picked, going through the three neurons</p>
+      <svg id="net" role="img" aria-label="Diagram: size goes to helper A, colour goes to helper B, both answers go to the judge"></svg>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">3</span><h2>The names for what you built</h2></div>
+  <div class="sec-body">
+    <p>Neurons connected so that the answers of some become the inputs of others form a
+      <span class="term">neural network</span>. The neurons are arranged in <span class="term">layers</span>.
+      Here there are two layers: the two helpers, and then the judge.</p>
+    <p>The helpers form what is called a <span class="term">hidden layer</span>. "Hidden" because nobody tells the helpers what to answer.
+      The basket only says "orange" or "not an orange" for each fruit. The questions "big enough?" and "orange enough?"
+      are in-between steps that the network uses to get there.</p>
+    <p>In the widget above, you chose those in-between questions yourself. The next section removes that help.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">4</span><h2>Let the network find its own helpers</h2></div>
+  <div class="sec-body">
+    <p>Now the machine trains all three neurons with gradient descent, exactly as in step 3. Two things change so that slopes exist everywhere:</p>
+    <ul class="rules">
+      <li><span class="mark">→</span><span><b>Every neuron gives a confidence from 0 to 1</b> through the squeeze from step 3, instead of a hard yes or no.</span></li>
+      <li><span class="mark">→</span><span><b>Each helper may use both inputs.</b> So each helper has two weights and a cutoff, and its line can tilt.</span></li>
+    </ul>
+    <p style="margin-top:16px">That makes <strong>nine knobs</strong>: three for helper A, three for helper B, and three for the judge.
+      Nobody tells the helpers where to put their lines. Press Train and watch which two lines they settle on.</p>
+    <div class="widget">
+      <div class="cols">
+        <div>
+          <svg id="c3" role="img" aria-label="Chart showing the two helper lines moving and the orange area forming as the network trains"></svg>
+          <div class="legend" id="leg3"></div>
+        </div>
+        <div>
+          <div class="readout">
+            <div><b id="r3c"></b>correct out of 38</div><div><b id="r3e"></b>total error</div>
+            <div><b id="r3n"></b>steps taken</div><div><b>0.02</b>step size</div>
+          </div>
+          <div class="btns"><button class="primary" id="train">Train</button><button id="again">New random start</button></div>
+          <div class="status" id="st3" aria-live="polite"></div>
+          <div class="calc" id="knobs" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top:18px" class="muted">A note on the starting point. Helper A starts out looking mostly at size and helper B mostly at colour, each by a random amount.
+      From a completely random start, a network this small got stuck in about one of every ten runs in our tests: both helpers end up drawing nearly the same line.
+      Larger networks have spare helpers, so this happens to them far less.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">5</span><h2>Nine slopes at once: passing the blame backwards</h2></div>
+  <div class="sec-body">
+    <p>In step 4 the program found each slope by nudging one knob and working out the total error again.
+      With nine knobs that still works. With millions of knobs it would mean millions of full error calculations for a single step.
+      Networks use a faster method. It gets every slope from one pass forwards and one pass backwards.</p>
+    <ul class="rules">
+      <li><span class="mark">1</span><span><b>Forwards.</b> The fruit's two numbers go in. Each helper works out its confidence. The judge uses those to work out the final confidence.</span></li>
+      <li><span class="mark">2</span><span><b>Compare.</b> At the judge, the final confidence is compared with the right answer. The difference is the miss.</span></li>
+      <li><span class="mark">3</span><span><b>Backwards.</b> The miss is passed back along the wires as blame. A helper connected to the judge by a heavy weight receives a large share. A helper whose weight is near zero receives almost none.</span></li>
+      <li><span class="mark">4</span><span><b>Adjust.</b> Each neuron uses its own share of the blame to get the slopes of its own three knobs, the same way the single neuron did.</span></li>
+    </ul>
+    <p style="margin-top:16px">This method is called <span class="term">backpropagation</span>: the blame is propagated backwards through the network.
+      The diagram shows both passes for one fruit, using the network from section 4 as it is right now.
+      Train the network there, then come back and compare the blame before and after.</p>
+    <div class="widget">
+      <svg id="blame" role="img" aria-label="Network diagram with each neuron's confidence going forwards and its blame coming backwards"></svg>
+      <div class="btns" style="margin-top:10px"><button id="pick">Pick another fruit</button></div>
+      <div class="calc" id="blamecalc"></div>
+      <p class="hint">Blame near zero means that neuron needs no change for this fruit. A positive blame means its confidence should come down. A negative blame means it should go up.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">6</span><h2>What you now know</h2></div>
+  <div class="sec-body">
+    <ul class="rules">
+      <li><span class="mark">→</span><span><b>One neuron is one straight line.</b> Some problems need more than that.</span></li>
+      <li><span class="mark">→</span><span><b>A network splits a hard question into simpler ones.</b> Helper neurons answer the simple questions. A later neuron combines their answers.</span></li>
+      <li><span class="mark">→</span><span><b>The network finds the simpler questions itself.</b> Training is still gradient descent. Backpropagation is the fast way to get the slopes.</span></li>
+    </ul>
+    <div class="callout">
+      <p class="k">Next</p>
+      <p>Dot product, neuron, gradient descent, a program, a network. Large AI systems are built from these same parts.
+        Training a network took thousands of steps. In step 6 you meet a second way to sort, which needs <strong>no training at all</strong>.</p>
+      <a class="go" href="step6-nearest-neighbour.html">Go to step 6: sort by remembering →</a>
+    </div>
+  </div>
+</section>
+<p class="fg-done"><button type="button" id="fg-done" class="primary">Mark this step as done</button>
+  <a href="../">Back to the path</a></p>
+<footer>Lemon or orange? A small-steps introduction to how machines learn. Each page is a single file and works on its own.
+  The twenty fruits are made-up example data.</footer>
+</div>
+<script>
+// ---- Shared by every page: the fruit basket and the chart ----
+// Each fruit: size = width in cm, colour = colour score (0 yellow .. 10 deep orange), k = kind.
+const FRUITS = [
+  [2.5,2,'L'],[3,3.5,'L'],[3.5,1.5,'L'],[4,3,'L'],[4.5,2.5,'L'],[5,4,'L'],[6,1.5,'L'],[6.5,3,'L'],[3,5.5,'L'],[7,2,'L'],
+  [6,7,'O'],[7,8,'O'],[7.5,6.5,'O'],[8,7.5,'O'],[8.5,9,'O'],[6.5,8.5,'O'],[9,6,'O'],[5,8.5,'O'],[8.5,4.5,'O'],[7,6,'O']
+].map((f,i)=>({id:i,size:f[0],colour:f[1],k:f[2],t:f[2]==='O'?1:0}));
+const KIND = {L:'lemon',O:'orange'};
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function fmt(v, d){ // tidy number: fixed decimals, no "-0"
+  const s = (+v).toFixed(d===undefined?1:d);
+  return (parseFloat(s)===0 ? s.replace('-','') : s).replace('-','−');
+}
+function css(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+// A fruit marker: lemons are circles, oranges are diamonds (shape as well as colour).
+function fruitMark(parent, x, y, kind, r){
+  r = r || 7;
+  if (kind==='L') return el('circle',{cx:x,cy:y,r:r,fill:css('--lemon'),stroke:css('--lemon-edge'),'stroke-width':1.2},parent);
+  if (kind==='M') return el('circle',{cx:x,cy:y,r:r,fill:'#B7CE4B',stroke:'#5E6F12','stroke-width':1.2},parent);   // sweet lime
+  if (kind==='K') return el('circle',{cx:x,cy:y,r:r*0.7,fill:'#F29A3A',stroke:css('--orange-edge'),'stroke-width':1.2},parent); // kumquat
+  return el('rect',{x:x-r*0.88,y:y-r*0.88,width:r*1.76,height:r*1.76,rx:1.5,fill:css('--orange'),stroke:css('--orange-edge'),
+    'stroke-width':1.2,transform:'rotate(45 '+x+' '+y+')'},parent);
+}
+
+// The size / colour chart. Returns helpers and empty layers to draw into.
+function makeChart(svg){
+  const W=400,H=400,L=48,R=14,T=14,B=46;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.innerHTML='';
+  const sx = v => L + v/10*(W-L-R), sy = v => H-B - v/10*(H-T-B);
+  const ix = px => (px-L)/(W-L-R)*10, iy = py => (H-B-py)/(H-T-B)*10;
+  const id = 'clip'+Math.random().toString(36).slice(2,8);
+  const defs = el('defs',{},svg);
+  el('rect',{x:L,y:T,width:W-L-R,height:H-T-B},el('clipPath',{id:id},defs));
+  el('rect',{x:L,y:T,width:W-L-R,height:H-T-B,fill:css('--paper'),stroke:css('--rule')},svg);
+  const back = el('g',{'clip-path':'url(#'+id+')'},svg);
+  const grid = el('g',{},svg);
+  for (let v=0; v<=10; v+=2){
+    el('line',{x1:sx(v),y1:T,x2:sx(v),y2:H-B,stroke:css('--rule'),'stroke-width':v?0.8:0},grid);
+    el('line',{x1:L,y1:sy(v),x2:W-R,y2:sy(v),stroke:css('--rule'),'stroke-width':v?0.8:0},grid);
+    el('text',{x:sx(v),y:H-B+17,'text-anchor':'middle','font-size':12,fill:css('--ink-faint')},grid).textContent=v;
+    el('text',{x:L-8,y:sy(v)+4,'text-anchor':'end','font-size':12,fill:css('--ink-faint')},grid).textContent=v;
+  }
+  el('text',{x:(L+W-R)/2,y:H-8,'text-anchor':'middle','font-size':13,'font-weight':600,fill:css('--ink-soft')},grid).textContent='Size (cm)';
+  el('text',{x:14,y:(T+H-B)/2,'text-anchor':'middle','font-size':13,'font-weight':600,fill:css('--ink-soft'),
+    transform:'rotate(-90 14 '+(T+H-B)/2+')'},grid).textContent='Colour score';
+  const line = el('g',{'clip-path':'url(#'+id+')'},svg);
+  const fruit = el('g',{},svg);
+  const top = el('g',{},svg);
+  // convert a pointer event to chart values
+  function at(ev){
+    const r = svg.getBoundingClientRect();
+    return {size: ix((ev.clientX-r.left)/r.width*W), colour: iy((ev.clientY-r.top)/r.height*H)};
+  }
+  return {sx,sy,at,back,line,fruit,top,W,H,L,R,T,B};
+}
+function nearestFruit(p, maxDist){
+  let best=null, bd=maxDist;
+  for (const f of FRUITS){ const d=Math.hypot(f.size-p.size,f.colour-p.colour); if (d<bd){bd=d;best=f;} }
+  return best;
+}
+// The part of the 0..10 square where a*size + b*colour > cut, as polygon points in pixels (for shading).
+function sidePolygon(ch, a, b, cut){
+  const sq=[[0,0],[10,0],[10,10],[0,10]], out=[];
+  const val=p=>a*p[0]+b*p[1]-cut;
+  for (let i=0;i<4;i++){
+    const p=sq[i], q=sq[(i+1)%4], vp=val(p), vq=val(q);
+    if (vp>0) out.push(p);
+    if ((vp>0)!==(vq>0)){ const t=vp/(vp-vq); out.push([p[0]+t*(q[0]-p[0]), p[1]+t*(q[1]-p[1])]); }
+  }
+  return out.map(p=>ch.sx(p[0])+','+ch.sy(p[1])).join(' ');
+}
+// End points of the line a*size + b*colour = cut, long enough to cross the chart (it is clipped).
+function boundaryEnds(a, b, cut){
+  const n=Math.hypot(a,b); if (n<1e-9) return null;
+  const px=a*cut/(n*n), py=b*cut/(n*n), dx=-b/n, dy=a/n, far=40;
+  return [[px-dx*far,py-dy*far],[px+dx*far,py+dy*far]];
+}
+const LEGEND = '<span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#EBCB3B" stroke="#8C7410" stroke-width="1.2"/></svg>Lemon</span>'+
+  '<span><svg viewBox="0 0 16 16"><rect x="3.2" y="3.2" width="9.6" height="9.6" rx="1.5" fill="#E07B2A" stroke="#8A4310" stroke-width="1.2" transform="rotate(45 8 8)"/></svg>Orange</span>';
+document.querySelectorAll('.legend[data-fruit]').forEach(n=>{ n.insertAdjacentHTML('afterbegin', LEGEND); });
+
+// ---- the harder basket: O orange, L lemon, M sweet lime, K kumquat ----
+const B5 = [];
+[[5,5],[5.5,6],[6,5],[5,7],[7,5],[6.5,6.5],[5,8.5],[5.5,9.5],[8.5,5],[9.5,5.5],[7.5,8],[8.5,7],[6.5,8.5],[8,9]].forEach(p=>B5.push({size:p[0],colour:p[1],k:'O',t:1}));
+[[2.5,2],[3,3.5],[4,3],[3.5,1.5],[4,4],[3,5],[5,3.5]].forEach(p=>B5.push({size:p[0],colour:p[1],k:'L',t:0}));
+[[7,2],[8,3],[9,2.5],[8.5,1.5],[9.5,4],[9,4],[8,4],[6.5,3.5],[9.5,3]].forEach(p=>B5.push({size:p[0],colour:p[1],k:'M',t:0}));
+[[2,9],[3,8.5],[2.5,9.5],[4,9.5],[4,8.5],[3.5,7],[4,6.5],[3,6.5]].forEach(p=>B5.push({size:p[0],colour:p[1],k:'K',t:0}));
+B5.forEach((f,i)=>{ f.id=i; });
+const NAME5 = {O:'Orange',L:'Lemon',M:'Sweet lime',K:'Kumquat'};
+const LEG5 = '<span><svg viewBox="0 0 16 16"><rect x="3.2" y="3.2" width="9.6" height="9.6" rx="1.5" fill="#E07B2A" stroke="#8A4310" stroke-width="1.2" transform="rotate(45 8 8)"/></svg>Orange</span>'+
+  '<span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#EBCB3B" stroke="#8C7410" stroke-width="1.2"/></svg>Lemon</span>'+
+  '<span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#B7CE4B" stroke="#5E6F12" stroke-width="1.2"/></svg>Sweet lime</span>'+
+  '<span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.2" fill="#F29A3A" stroke="#8A4310" stroke-width="1.2"/></svg>Kumquat</span>';
+const SHADE = '<span><svg viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" rx="2" fill="#E07B2A" opacity=".22"/></svg>Says "orange" here</span>';
+const WRONG = '<span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="#B0503A" stroke-width="2"/></svg>Wrong answer</span>';
+$('leg1').innerHTML = LEG5+SHADE+WRONG; $('leg2').innerHTML = LEG5+SHADE+WRONG;
+$('leg3').innerHTML = LEG5+'<span><svg viewBox="0 0 16 16"><path d="M1 12L15 4" stroke="#1F5E54" stroke-width="2" stroke-dasharray="4 3"/></svg>A helper\'s line</span>';
+function plot5(ch){ B5.forEach(f=>fruitMark(ch.fruit, ch.sx(f.size), ch.sy(f.colour), f.k)); }
+function rings(g, ch, saysFn){ g.innerHTML=''; let ok=0;
+  B5.forEach(f=>{ if ((saysFn(f)?1:0)===f.t) ok++; else el('circle',{cx:ch.sx(f.size),cy:ch.sy(f.colour),r:11.5,fill:'none',stroke:css('--coral'),'stroke-width':2.6},g); });
+  return ok; }
+function near5(p, d){ let best=null,bd=d; B5.forEach(f=>{ const q=Math.hypot(f.size-p.size,f.colour-p.colour); if (q<bd){bd=q;best=f;} }); return best; }
+function setSeg(ln, ch, e){ if (!e){ ln.style.display='none'; return; } ln.style.display='';
+  ln.setAttribute('x1',ch.sx(e[0][0])); ln.setAttribute('y1',ch.sy(e[0][1])); ln.setAttribute('x2',ch.sx(e[1][0])); ln.setAttribute('y2',ch.sy(e[1][1])); }
+
+// ---------- 1: one neuron cannot do it ----------
+(function(){
+  const ch=makeChart($('c1'));
+  const sh=el('polygon',{fill:css('--orange'),opacity:0.16},ch.back);
+  const ln=el('line',{stroke:css('--pine'),'stroke-width':2.6,'stroke-linecap':'round'},ch.line);
+  plot5(ch); const wr=el('g',{},ch.top);
+  function upd(){
+    const w1=+$('a1').value, w2=+$('a2').value, cut=+$('a3').value;
+    $('oa1').textContent=fmt(w1); $('oa2').textContent=fmt(w2); $('oa3').textContent=fmt(cut);
+    sh.setAttribute('points', sidePolygon(ch,w1,w2,cut)); setSeg(ln, ch, boundaryEnds(w1,w2,cut));
+    const ok=rings(wr, ch, f=>w1*f.size+w2*f.colour>cut);
+    $('r1c').textContent=ok; $('r1w').textContent=38-ok;
+    const st=$('st1');
+    if (ok>=31){ st.className='status ok'; st.innerHTML='<b>'+ok+' of 38. That is the best one line can do.</b>Look at the fruits that are still wrong. Any move of the line that fixes them breaks others.'; }
+    else { st.className='status'; st.innerHTML='<b>'+(38-ok)+' wrong</b>Turn and slide the line. See how high you can get the count.'; }
+  }
+  ['a1','a2','a3'].forEach(id=>{ $(id).oninput=upd; }); upd();
+})();
+
+// ---------- 2: two helpers and a judge, by hand ----------
+(function(){
+  const ch=makeChart($('c2'));
+  const sh=el('polygon',{fill:css('--orange'),opacity:0.16},ch.back);
+  const la=el('line',{stroke:css('--pine'),'stroke-width':2.6,'stroke-linecap':'round'},ch.line);
+  const lb=el('line',{stroke:css('--pine'),'stroke-width':2.6,'stroke-linecap':'round'},ch.line);
+  plot5(ch); const wr=el('g',{},ch.top);
+  const ta=el('text',{'font-size':12,'font-weight':700,fill:css('--pine-deep'),'text-anchor':'middle'},ch.top); ta.textContent='A';
+  const tb=el('text',{'font-size':12,'font-weight':700,fill:css('--pine-deep')},ch.top); tb.textContent='B';
+  const ring=el('circle',{r:13,fill:'none',stroke:css('--pine'),'stroke-width':2.2,'stroke-dasharray':'4 3'},ch.top);
+  let rule='and', sel=B5[22];
+  // diagram
+  const nv=$('net'); nv.setAttribute('viewBox','0 0 400 200');
+  const soft=css('--ink-soft');
+  const box=(x,y,w,h,fill,stroke)=>el('rect',{x:x,y:y,width:w,height:h,rx:10,fill:fill,stroke:stroke,'stroke-width':1},nv);
+  const txt=(x,y,size,weight,fill)=>el('text',{x:x,y:y,'font-size':size,'font-weight':weight,fill:fill,'text-anchor':'middle'},nv);
+  const arr=d=>el('path',{d:d,fill:'none',stroke:soft,'stroke-width':1.5,'stroke-linecap':'round','stroke-linejoin':'round'},nv);
+  arr('M96 46H134M128 41l6 5-6 5'); arr('M96 154H134M128 149l6 5-6 5');
+  arr('M244 46L282 64M274 65l8-1-5-7'); arr('M244 154L282 100M282 109v-9l-8 4');
+  arr('M340 118V140M335 134l5 6 5-6');
+  box(6,24,90,44,css('--amber-soft'),css('--amber')); box(6,132,90,44,css('--amber-soft'),css('--amber'));
+  txt(51,41,11.5,500,css('--amber-deep')).textContent='Size';
+  txt(51,149,11.5,500,css('--amber-deep')).textContent='Colour score';
+  const i1=txt(51,59,15,700,css('--amber-deep')), i2=txt(51,167,15,700,css('--amber-deep'));
+  box(138,14,106,64,css('--pine-soft'),css('--pine')); box(138,122,106,64,css('--pine-soft'),css('--pine'));
+  txt(191,31,11.5,600,css('--pine-deep')).textContent='Helper A';
+  txt(191,139,11.5,600,css('--pine-deep')).textContent='Helper B';
+  const qa=txt(191,49,13,500,css('--pine-deep')), ra=txt(191,68,14,700,css('--pine-deep'));
+  const qb=txt(191,157,13,500,css('--pine-deep')), rb=txt(191,176,14,700,css('--pine-deep'));
+  box(286,42,108,76,css('--pine-soft'),css('--pine'));
+  txt(340,59,11.5,600,css('--pine-deep')).textContent='Judge';
+  const js=txt(340,78,14,700,css('--pine-deep')), jq=txt(340,96,12.5,500,css('--pine-deep')), jr=txt(340,111,12.5,700,css('--pine-deep'));
+  const ob=box(286,144,108,44,css('--card'),css('--rule'));
+  txt(340,160,11.5,500,soft).textContent='network says';
+  const ot=txt(340,178,14,700,css('--ink'));
+
+  function upd(){
+    const ca=+$('b1').value, cb=+$('b2').value, jc = rule==='and'?1.5:0.5;
+    $('ob1').textContent=fmt(ca,2); $('ob2').textContent=fmt(cb,2);
+    $('ruleAnd').className = rule==='and'?'primary':''; $('ruleOr').className = rule==='or'?'primary':'';
+    $('ruleAnd').setAttribute('aria-pressed', rule==='and'); $('ruleOr').setAttribute('aria-pressed', rule==='or');
+    const P = rule==='and' ? [[ca,cb],[10,cb],[10,10],[ca,10]] : [[ca,0],[10,0],[10,10],[0,10],[0,cb],[ca,cb]];
+    sh.setAttribute('points', P.map(p=>ch.sx(p[0])+','+ch.sy(p[1])).join(' '));
+    setSeg(la, ch, [[ca,-1],[ca,11]]); setSeg(lb, ch, [[-1,cb],[11,cb]]);
+    ta.setAttribute('x', Math.min(ch.sx(10)-8, Math.max(ch.sx(0)+8, ch.sx(ca)+10))); ta.setAttribute('y', ch.sy(10)+14);
+    tb.setAttribute('x', ch.sx(10)-14); tb.setAttribute('y', Math.max(ch.sy(10)+26, ch.sy(cb)-6));
+    const says = f => ((f.size>ca?1:0)+(f.colour>cb?1:0)) > jc;
+    const ok = rings(wr, ch, says);
+    $('r2c').textContent=ok; $('r2w').textContent=38-ok;
+    const st=$('st2');
+    if (ok===38){ st.className='status ok'; st.innerHTML='<b>All 38 correct.</b>Two straight lines and one combining rule sorted a basket that no single line could.'; }
+    else if (rule==='or'){ st.className='status'; st.innerHTML='<b>'+(38-ok)+' wrong</b>With "at least one says yes", a fruit that is only big, or only orange-coloured, also counts as an orange. Is that what we want?'; }
+    else { st.className='status'; st.innerHTML='<b>'+(38-ok)+' wrong</b>Move line A until it separates the kumquats from the oranges. Move line B until it separates the sweet limes from the oranges.'; }
+    ring.setAttribute('cx',ch.sx(sel.size)); ring.setAttribute('cy',ch.sy(sel.colour));
+    const a=sel.size>ca?1:0, b=sel.colour>cb?1:0, yes=(a+b)>jc;
+    i1.textContent=fmt(sel.size)+' cm'; i2.textContent=fmt(sel.colour);
+    qa.textContent=fmt(sel.size)+' > '+fmt(ca,2)+' ?'; ra.textContent=(a?'yes':'no')+' → '+a;
+    qb.textContent=fmt(sel.colour)+' > '+fmt(cb,2)+' ?'; rb.textContent=(b?'yes':'no')+' → '+b;
+    js.textContent=a+' + '+b+' = '+(a+b); jq.textContent='above '+fmt(jc)+' ?'; jr.textContent=yes?'yes':'no';
+    ot.textContent=yes?'orange':'not an orange';
+    ob.setAttribute('fill', yes?'#F8DFC6':css('--card')); ob.setAttribute('stroke', yes?css('--orange-edge'):css('--rule'));
+  }
+  $('b1').oninput=upd; $('b2').oninput=upd;
+  $('ruleAnd').onclick=()=>{ rule='and'; upd(); }; $('ruleOr').onclick=()=>{ rule='or'; upd(); };
+  $('c2').addEventListener('click', ev=>{ const f=near5(ch.at(ev),1.2); if (f){ sel=f; upd(); } });
+  upd();
+})();
+
+// ---------- 4 and 5: training, and blame ----------
+const sigm = z => 1/(1+Math.exp(-z));
+// P = [A size, A colour, A cutoff, B size, B colour, B cutoff, judge weight for A, judge weight for B, judge cutoff]
+let P = null;
+function forward(x,y){ const hA=sigm(P[0]*x+P[1]*y-P[2]), hB=sigm(P[3]*x+P[4]*y-P[5]); return [hA,hB,sigm(P[6]*hA+P[7]*hB-P[8])]; }
+function blameOf(f){ const r=forward(f.size,f.colour), out=2*(r[2]-f.t)*r[2]*(1-r[2]);
+  return {hA:r[0],hB:r[1],p:r[2],out:out, bA:out*P[6]*r[0]*(1-r[0]), bB:out*P[7]*r[1]*(1-r[1])}; }
+function netError(){ let e=0; B5.forEach(f=>{ const p=forward(f.size,f.colour)[2]; e+=(p-f.t)*(p-f.t); }); return e; }
+// Backpropagation: all nine slopes from one forward and one backward pass per fruit.
+function netSlopes(){ const g=[0,0,0,0,0,0,0,0,0];
+  B5.forEach(f=>{ const b=blameOf(f);
+    g[6]+=b.out*b.hA; g[7]+=b.out*b.hB; g[8]-=b.out;
+    g[0]+=b.bA*f.size; g[1]+=b.bA*f.colour; g[2]-=b.bA;
+    g[3]+=b.bB*f.size; g[4]+=b.bB*f.colour; g[5]-=b.bB; });
+  return g; }
+let updateBlame = ()=>{};
+(function(){
+  const ch=makeChart($('c3')), N=25, cells=[];
+  for (let i=0;i<N;i++) for (let j=0;j<N;j++){
+    const x0=i*10/N, y0=j*10/N;
+    cells.push({x:x0+5/N, y:y0+5/N, r:el('rect',{x:ch.sx(x0),y:ch.sy(y0+10/N),width:ch.sx(10/N)-ch.sx(0)+0.5,height:ch.sy(0)-ch.sy(10/N)+0.5,fill:css('--orange'),opacity:0},ch.back)});
+  }
+  const lA=el('line',{stroke:css('--pine'),'stroke-width':2.2,'stroke-dasharray':'6 4'},ch.line);
+  const lB=el('line',{stroke:css('--pine'),'stroke-width':2.2,'stroke-dasharray':'6 4'},ch.line);
+  plot5(ch); const wr=el('g',{},ch.top);
+  const LR=0.02, MAXN=20000; let n=0, raf=null;
+  const r=(a,b)=>a+Math.random()*(b-a);
+  function init(fixed){
+    if (fixed) P=[0.5,0.1,3.4,-0.1,0.6,2.2,1,1,1];
+    else { const a1=r(.3,.8), b1=r(-.2,.2), a2=r(-.2,.2), b2=r(.3,.8);
+      P=[a1,b1,5*(a1+b1)+r(-.5,.5), a2,b2,5*(a2+b2)+r(-.5,.5), r(.5,1.5), r(.5,1.5), r(.5,1.5)]; }
+    n=0;
+  }
+  const count=()=>B5.filter(f=>((forward(f.size,f.colour)[2]>0.5)?1:0)===f.t).length;
+  const done=()=>count()===38 && netError()<1;
+  function draw(msg){
+    cells.forEach(c=>c.r.setAttribute('opacity', (forward(c.x,c.y)[2]*0.5).toFixed(3)));
+    setSeg(lA, ch, boundaryEnds(P[0],P[1],P[2])); setSeg(lB, ch, boundaryEnds(P[3],P[4],P[5]));
+    const ok=rings(wr, ch, f=>forward(f.size,f.colour)[2]>0.5), e=netError();
+    $('r3c').textContent=ok; $('r3e').textContent=fmt(e,2); $('r3n').textContent=n.toLocaleString('en-IN');
+    $('knobs').innerHTML='<span class="small">The nine knobs right now</span>'+
+      'Helper A: '+fmt(P[0],2)+', '+fmt(P[1],2)+', cutoff '+fmt(P[2],2)+'<br>Helper B: '+fmt(P[3],2)+', '+fmt(P[4],2)+', cutoff '+fmt(P[5],2)+
+      '<br>Judge: '+fmt(P[6],2)+', '+fmt(P[7],2)+', cutoff '+fmt(P[8],2);
+    const st=$('st3');
+    if (msg){ st.className='status '+msg[0]; st.innerHTML=msg[1]; }
+    else if (n===0){ st.className='status'; st.innerHTML='<b>Untrained</b>The two dashed lines are where the helpers start. The orange haze shows how sure the network is, and it is not sure of much. Press Train.'; }
+    else { st.className='status'; st.innerHTML='<b>'+(raf?'Training…':'Paused')+'</b>Watch the two dashed lines. Each helper is choosing its own question.'; }
+    updateBlame();
+  }
+  function stop(){ if (raf){ cancelAnimationFrame(raf); raf=null; } $('train').textContent='Train'; }
+  function frame(){
+    for (let i=0;i<8;i++){ const g=netSlopes(); for (let k=0;k<9;k++) P[k]-=LR*g[k]; n++; }
+    if (done()){ stop(); draw(['ok','<b>Trained in '+n.toLocaleString('en-IN')+' steps. All 38 correct.</b>Look at the two dashed lines. One helper now asks mostly about size and the other mostly about colour. Nobody set those lines. The downhill rule moved them there because that brought the error down.']); return; }
+    if (n>=MAXN || !P.every(isFinite)){ stop(); draw(['bad','<b>Stuck after '+n.toLocaleString('en-IN')+' steps</b>This start led the helpers to a setting they cannot improve by small steps. It happens now and then with a network this small. Press "New random start".']); return; }
+    raf=requestAnimationFrame(frame); draw();
+  }
+  $('train').onclick=()=>{
+    if (raf){ stop(); draw(); return; }
+    if (done()){ draw(['ok','<b>Already trained</b>Press "New random start" to watch it learn again from different starting knobs.']); return; }
+    if (n>=MAXN){ draw(['bad','<b>Stuck</b>Press "New random start".']); return; }
+    $('train').textContent='Pause'; raf=requestAnimationFrame(frame);
+  };
+  $('again').onclick=()=>{ stop(); init(false); draw(); };
+
+  // ---- blame diagram ----
+  const bv=$('blame'); bv.setAttribute('viewBox','0 0 400 222');
+  const soft=css('--ink-soft'), pine=css('--pine-deep'), coral=css('--coral');
+  const t=(x,y,size,weight,fill,anchor)=>el('text',{x:x,y:y,'font-size':size,'font-weight':weight,fill:fill,'text-anchor':anchor||'middle'},bv);
+  const wire=(x1,y1,x2,y2)=>el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:soft,'stroke-width':1.4},bv);
+  wire(92,50,146,50); wire(92,164,146,164); wire(92,58,146,150); wire(92,156,146,64);
+  const wA=el('line',{x1:250,y1:50,x2:292,y2:92,stroke:css('--pine')},bv), wB=el('line',{x1:250,y1:164,x2:292,y2:122,stroke:css('--pine')},bv);
+  const rect=(x,y,w,h,fill,stroke)=>el('rect',{x:x,y:y,width:w,height:h,rx:10,fill:fill,stroke:stroke,'stroke-width':1},bv);
+  rect(6,30,86,40,css('--amber-soft'),css('--amber')); rect(6,144,86,40,css('--amber-soft'),css('--amber'));
+  const bi1=t(49,55,13,700,css('--amber-deep')), bi2=t(49,169,13,700,css('--amber-deep'));
+  rect(146,14,104,72,css('--pine-soft'),css('--pine')); rect(146,128,104,72,css('--pine-soft'),css('--pine')); rect(292,70,102,74,css('--pine-soft'),css('--pine'));
+  t(198,31,11.5,600,pine).textContent='Helper A'; t(198,145,11.5,600,pine).textContent='Helper B'; t(343,87,11.5,600,pine).textContent='Judge';
+  const fA=t(198,51,13,600,pine), fB=t(198,165,13,600,pine), fO=t(343,107,13,600,pine);
+  const kA=t(198,72,13,700,coral), kB=t(198,186,13,700,coral), kO=t(343,128,13,700,coral);
+  const tA=t(276,60,11.5,600,soft,'start'), tB=t(276,160,11.5,600,soft,'start');
+  t(343,190,11.5,500,soft).textContent='→ confidence';
+  t(343,206,11.5,600,coral).textContent='← blame';
+  let sel=B5[0];
+  updateBlame = ()=>{
+    const b=blameOf(sel);
+    bi1.textContent=fmt(sel.size)+' cm'; bi2.textContent='colour '+fmt(sel.colour);
+    fA.textContent='→ '+fmt(b.hA,2); fB.textContent='→ '+fmt(b.hB,2); fO.textContent='→ '+fmt(b.p,2);
+    kA.textContent='← '+fmt(b.bA,3); kB.textContent='← '+fmt(b.bB,3); kO.textContent='← '+fmt(b.out,3);
+    tA.textContent='× '+fmt(P[6],2); tB.textContent='× '+fmt(P[7],2);
+    wA.setAttribute('stroke-width', Math.min(7,0.8+Math.abs(P[6])*0.7)); wB.setAttribute('stroke-width', Math.min(7,0.8+Math.abs(P[7])*0.7));
+    const right = sel.t===1 ? 'It is an orange, so the right answer is 1.' : 'It is not an orange, so the right answer is 0.';
+    $('blamecalc').innerHTML='<span class="small">'+NAME5[sel.k]+' ['+fmt(sel.size)+', '+fmt(sel.colour)+'] · network trained for '+n.toLocaleString('en-IN')+' steps</span>'+
+      'The network\'s confidence that this is an orange: <b>'+fmt(b.p,2)+'</b>. '+right+' Miss: <b>'+fmt(b.p-sel.t,2)+'</b>.<br>'+
+      'Blame at the judge <b>'+fmt(b.out,3)+'</b> · passed back to helper A <b>'+fmt(b.bA,3)+'</b> · to helper B <b>'+fmt(b.bB,3)+'</b>';
+  };
+  $('pick').onclick=()=>{ sel=B5[(sel.id+5)%B5.length]; updateBlame(); };
+  init(true); draw();
+})();
+</script>
+<script>
+// Added by tools/import_lemon.py: remember in this browser that the step is done. Nothing is sent anywhere.
+(function () {
+  var STEP = "ml/lemon-5", KEY = "funground-progress", button = document.getElementById("fg-done");
+  if (!button) return;
+  function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function show(done) {
+    button.dataset.done = done ? "true" : "false";
+    button.textContent = done ? "Done. Press to undo" : "Mark this step as done";
+  }
+  var here = !!read()[STEP];
+  show(here);
+  button.addEventListener("click", function () {
+    var all = read();
+    here = !here;
+    if (here) all[STEP] = true; else delete all[STEP];
+    try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* storage is off: the button still shows the change */ }
+    show(here);
+  });
+})();
+</script>
+</body>
+</html>

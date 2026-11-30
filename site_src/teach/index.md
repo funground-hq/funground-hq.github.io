@@ -1,0 +1,59 @@
+---
+title: Teach
+---
+
+# Teach with funground
+
+This page is for teachers, club leaders and parents. It says what is ready to use with a group today, what a
+room needs, and what is still being written.
+
+## What you can teach today
+
+| You want to | Use | Time |
+|---|---|---|
+| give a first taste of coding | Steps 1 and 2 of [Learn to code](../learn/code.md): three changes to a sketch, then the same sketch as blocks | 20 to 30 minutes |
+| show what AI is, and where it fails | [Meet a model](../learn/ml/meet-a-model.md): five models and a "break it" task with three questions to discuss | 45 minutes |
+| show how a machine learns | Steps 1 to 3 of ["Lemon or orange?"](../learn/ml/lemon-or-orange/index.html): a score, a neuron tuned by hand, a neuron that tunes itself | 30 to 45 minutes |
+| teach design through code | The course [Creative practice with funground](../course/index.md): 11 lessons, each with an assignment and questions for review | 60 to 90 minutes a lesson |
+| run a making session | The [projects](../guide/18_projects.md): each has three stages and ends with challenge cards | one to three sessions |
+
+Every example on this site is original and free to reuse. The code is CC0: copy it into your own material
+without asking.
+
+## What the room needs
+
+- **A browser on every device.** Play is made for Chrome. Other browsers are not yet tested.
+- **No accounts.** Nothing on this site asks a learner to sign in.
+- **One slow first load.** The first time Play opens on a device, it downloads about 12 MB and the browser
+  keeps it. Open Play once on each device before the session, or the whole room downloads at the same moment.
+- **Models are bigger.** A camera or microphone step downloads its model the first time, and Play asks before
+  it does. Do this before the session too.
+- **Phones work.** Play has a layout for phones, in code and in blocks.
+- **A camera and a microphone** for "Meet a model". Each sketch falls back to a photo when there is no camera.
+
+## How a session can run
+
+The course uses one routine in every lesson, and it suits any step on this site.
+
+1. **Look** at the picture the sketch makes.
+2. **Predict** what one change will do, before making it.
+3. **Make** the change and run it.
+4. **Compare** the result with the prediction.
+5. **Choose** the version you prefer, and say why.
+6. **Extend** it with one idea of your own.
+
+In Play, **Share** makes a link that holds a learner's code. Ask learners to send you the link: it is the
+simplest way to collect work.
+
+## What stays private
+
+Sketches run in the learner's browser. The camera's pictures and what the microphone hears stay on the
+device. The ticks on the path pages are kept in the browser only.
+
+## Coming
+
+- <span class="fg-soon">Session plans of 45 minutes, one page each, with timing, setup and common mistakes.</span>
+- <span class="fg-soon">Cards to print, one per step, with a code to scan that opens the step on a phone.</span>
+
+Teaching with funground? Tell us what works and what is missing in the
+[discussions](https://github.com/funground-hq/funground/discussions).

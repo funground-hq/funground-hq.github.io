@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 7: Make new fruit (Gaussian mixture model)</title>
+<style>
+:root{
+  --paper:#FAF6EE; --paper-2:#F3EDE1; --card:#FFFDF8;
+  --ink:#201B15; --ink-soft:#5C5346; --ink-faint:#8A8071;
+  --pine:#1F5E54; --pine-deep:#163F39; --pine-soft:#DEEAE6;
+  --amber:#B5761E; --amber-deep:#6E4A12; --amber-soft:#F4E7CE;
+  --coral:#B0503A; --coral-soft:#F3DED7;
+  --rule:#E2DACA;
+  --lemon:#EBCB3B; --lemon-edge:#8C7410; --orange:#E07B2A; --orange-edge:#8A4310;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --sans:'Hanken Grotesk',ui-sans-serif,system-ui,sans-serif;
+}
+*{box-sizing:border-box;}
+html{-webkit-font-smoothing:antialiased;}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--sans); font-size:17px; line-height:1.68;
+  background-image:radial-gradient(120% 80% at 100% 0%, rgba(31,94,84,.06), transparent 60%),
+                   radial-gradient(120% 80% at 0% 100%, rgba(181,118,30,.06), transparent 55%);
+  background-attachment:fixed;
+}
+.wrap{max-width:900px; margin:0 auto; padding:0 24px;}
+::selection{background:var(--amber-soft);}
+a{color:var(--pine);}
+
+/* step bar */
+.stepbar{display:flex;flex-wrap:wrap;gap:8px;padding:22px 0 0;font-size:14px;}
+.stepbar a,.stepbar span{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+  border:1px solid var(--rule);background:var(--card);color:var(--ink-soft);text-decoration:none;font-weight:500;}
+.stepbar a:hover{border-color:var(--pine);color:var(--pine-deep);}
+.stepbar .here{background:var(--pine-soft);border-color:var(--pine);color:var(--pine-deep);font-weight:600;}
+.stepbar .n{font-family:var(--serif);font-weight:600;color:var(--amber);}
+.stepbar .here .n{color:var(--pine-deep);}
+
+header.hero{padding:44px 0 30px;}
+.topline{height:3px;width:64px;background:var(--pine);border-radius:3px;margin-bottom:24px;}
+.eyebrow{font-weight:600;letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:var(--amber-deep);margin:0 0 14px;}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(34px,6vw,54px);line-height:1.06;letter-spacing:-.01em;margin:0 0 18px;}
+h1 em{font-style:italic;color:var(--pine);}
+.lede{font-size:19.5px;line-height:1.58;color:var(--ink-soft);max-width:62ch;margin:0;}
+.lede strong{color:var(--ink);font-weight:600;}
+
+section{padding:40px 0;border-top:1px solid var(--rule);}
+.sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:10px;}
+.sec-num{font-family:var(--serif);font-weight:500;font-size:20px;color:var(--amber);flex:none;width:1.6em;}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(25px,3.6vw,32px);line-height:1.14;letter-spacing:-.01em;margin:0;}
+.sec-body{padding-left:calc(1.6em + 16px);}
+@media(max-width:700px){.sec-body{padding-left:0;}}
+p{margin:0 0 16px;}
+p:last-child{margin-bottom:0;}
+.muted{color:var(--ink-soft);}
+strong{font-weight:600;}
+.kicker{font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:11.5px;color:var(--pine);margin:0 0 10px;}
+.term{font-family:var(--serif);font-weight:600;color:var(--pine);}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0 6px;}
+@media(max-width:700px){.cards{grid-template-columns:1fr;}}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:18px 20px;border-left:4px solid var(--pine);}
+.card .tag{font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:11px;color:var(--amber-deep);margin:0 0 4px;}
+.card h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:0 0 6px;}
+.card p{font-size:15px;line-height:1.55;color:var(--ink-soft);margin:0;}
+.card p b{color:var(--ink);font-weight:600;}
+
+.rules{list-style:none;padding:0;margin:18px 0 6px;display:grid;gap:9px;}
+.rules li{background:var(--pine-soft);border-radius:12px;padding:12px 16px;font-size:15.5px;color:var(--pine-deep);display:flex;gap:12px;align-items:baseline;}
+.rules li .mark{color:var(--pine);font-weight:700;flex:none;}
+.traps{list-style:none;padding:0;margin:18px 0 6px;display:grid;gap:10px;}
+.traps li{background:var(--amber-soft);border-radius:12px;padding:13px 16px;font-size:15.5px;line-height:1.5;}
+.traps li b{color:var(--amber-deep);font-weight:700;display:block;font-family:var(--serif);font-size:16.5px;margin-bottom:1px;}
+
+.timeline{margin:22px 0 6px;position:relative;padding-left:30px;}
+.timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--rule);}
+.phase{position:relative;padding:0 0 24px;}
+.phase:last-child{padding-bottom:0;}
+.phase::before{content:"";position:absolute;left:-30px;top:4px;width:16px;height:16px;border-radius:50%;
+  background:var(--pine);border:3px solid var(--paper);box-shadow:0 0 0 1px var(--pine);}
+.phase.later::before{background:var(--paper);}
+.phase .when{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px;color:var(--amber-deep);}
+.phase h3{font-family:var(--serif);font-weight:600;font-size:20px;margin:3px 0 6px;}
+.phase h3 a{color:var(--pine-deep);}
+.phase p{font-size:15.5px;color:var(--ink-soft);line-height:1.55;margin:0;}
+
+.callout{background:var(--pine);color:#F4F0E6;border-radius:16px;padding:24px 26px;margin:24px 0 0;}
+.callout .k{font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:12px;color:#BBD8D0;margin:0 0 8px;}
+.callout p{margin:0 0 14px;}
+.callout strong{color:#fff;font-weight:600;}
+.callout a.go{display:inline-block;background:#F4F0E6;color:var(--pine-deep);text-decoration:none;font-weight:600;
+  padding:10px 18px;border-radius:999px;}
+.callout a.go:hover{background:#fff;}
+
+/* widget */
+.widget{margin:24px 0 8px;background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:20px;
+  box-shadow:0 1px 0 rgba(32,27,21,.02),0 18px 40px -28px rgba(31,94,84,.22);}
+.widget .cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start;}
+@media(max-width:700px){.widget{padding:14px;}.widget .cols{grid-template-columns:1fr;}}
+.widget svg{width:100%;height:auto;display:block;touch-action:manipulation;}
+.widget svg text{font-family:var(--sans);}
+#sig,#hist,#scoreline,#bell{max-width:640px;}
+#neuron{max-width:520px;}
+.wlabel{font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:11px;color:var(--amber-deep);margin:0 0 8px;}
+.hint{font-size:14px;color:var(--ink-faint);line-height:1.5;margin:8px 0 0;}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--ink-soft);margin:8px 0 0;}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.legend svg{width:16px;height:16px;flex:none;}
+
+.knob{margin:0 0 14px;}
+.knob label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;font-weight:500;}
+.knob output{font-family:var(--serif);font-weight:600;font-size:19px;color:var(--pine-deep);font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right;}
+input[type=range]{width:100%;accent-color:var(--pine);height:32px;margin:0;}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px;}
+button{font-family:var(--sans);font-size:15px;font-weight:600;min-height:42px;padding:8px 16px;border-radius:999px;
+  border:1px solid var(--pine);background:var(--card);color:var(--pine-deep);cursor:pointer;}
+button:hover{background:var(--pine-soft);}
+button.primary{background:var(--pine);color:#F4F0E6;}
+button.primary:hover{background:var(--pine-deep);}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+
+.calc{background:var(--paper-2);border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.6;
+  font-variant-numeric:tabular-nums;margin:0 0 12px;overflow-wrap:anywhere;}
+.calc b{font-family:var(--serif);font-weight:600;font-size:18px;color:var(--pine-deep);}
+.calc .small{font-size:13.5px;color:var(--ink-faint);display:block;}
+.status{border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5;background:var(--amber-soft);color:var(--ink);margin:0 0 4px;}
+.status b{display:block;font-family:var(--serif);font-size:16.5px;color:var(--amber-deep);}
+.status.ok{background:var(--pine-soft);color:var(--pine-deep);}
+.status.ok b{color:var(--pine-deep);}
+.status.bad{background:var(--coral-soft);}
+.status.bad b{color:var(--coral);}
+.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px;}
+.readout div{background:var(--paper-2);border-radius:12px;padding:9px 12px;font-size:13px;color:var(--ink-soft);line-height:1.3;}
+.readout b{display:block;font-family:var(--serif);font-weight:600;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums;}
+.quiz{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 6px;}
+.quiz input[type=text]{font-family:var(--sans);font-size:17px;width:6em;min-height:42px;padding:6px 12px;border-radius:12px;border:1px solid var(--ink-faint);background:var(--card);color:var(--ink);}
+.quizmsg{font-size:15px;margin:0;min-height:1.5em;}
+.quizmsg.err{color:var(--coral);} .quizmsg.good{color:var(--pine-deep);font-weight:600;}
+
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--paper-2);padding:1px 5px;border-radius:5px;}
+pre.code,textarea.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.55;
+  background:var(--paper-2);color:var(--ink);border-radius:12px;padding:14px 16px;margin:0 0 16px;tab-size:4;}
+pre.code{overflow-x:auto;white-space:pre;}
+textarea.code{display:block;width:100%;min-height:420px;border:1px solid var(--ink-faint);resize:vertical;white-space:pre;overflow:auto;}
+pre.out{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.55;background:var(--paper-2);
+  border-radius:12px;padding:12px 14px;margin:0 0 12px;min-height:5.5em;white-space:pre-wrap;overflow-wrap:anywhere;}
+#net,#blame{max-width:520px;}
+footer{padding:30px 0 60px;margin-top:40px;border-top:1px solid var(--rule);color:var(--ink-faint);font-size:13px;line-height:1.6;}
+
+@keyframes rise{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;}}
+@media print{
+  body{background:#fff;} .wrap{max-width:100%;}
+  .widget,.card,.callout{box-shadow:none;}
+  *{animation:none!important;opacity:1!important;}
+  section,.widget,.phase,.card{break-inside:avoid;}
+}
+</style>
+<style>
+/* Added by tools/import_lemon.py: this site's fonts, the link back to the path and the "done" button. */
+@font-face { font-family: "Bricolage Grotesque"; src: url("../../../assets/fonts/BricolageGrotesque-Variable.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("../../../assets/fonts/AtkinsonHyperlegibleNext-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("../../../assets/fonts/AtkinsonHyperlegibleNext-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("../../../assets/fonts/AtkinsonHyperlegibleNext-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+:root { --serif: "Bricolage Grotesque", Georgia, "Times New Roman", serif; --sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif; }
+.fg-back { margin: 18px 0 0; font-size: 14px; color: var(--ink-soft); }
+.fg-back a { font-weight: 600; text-decoration: none; }
+.fg-back a:hover { text-decoration: underline; }
+.fg-done { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin: 32px 0 0; padding-top: 24px; border-top: 1px solid var(--rule); }
+.fg-done [data-done="true"] { background: var(--pine-soft); }
+@media print { .fg-back, .fg-done { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="fg-back"><a href="../">&larr; How machines learn</a> &middot; a funground learning path</p>
+
+<nav class="stepbar" aria-label="Steps">
+<a href="index.html">Start</a>
+<a href="step1-dot-product.html"><span class="n" style="border:0;padding:0;background:none">1</span>Dot product</a>
+<a href="step2-perceptron.html"><span class="n" style="border:0;padding:0;background:none">2</span>Neuron by hand</a>
+<a href="step3-gradient-descent.html"><span class="n" style="border:0;padding:0;background:none">3</span>Learning</a>
+<a href="step4-python.html"><span class="n" style="border:0;padding:0;background:none">4</span>Python</a>
+<a href="step5-network.html"><span class="n" style="border:0;padding:0;background:none">5</span>Network</a>
+<a href="step6-nearest-neighbour.html"><span class="n" style="border:0;padding:0;background:none">6</span>Neighbours</a>
+<span class="here" aria-current="page"><span class="n" style="border:0;padding:0;background:none">7</span>New fruit</span>
+<a href="step8-new-words.html"><span class="n" style="border:0;padding:0;background:none">8</span>New words</a>
+<a href="step9-picture-map.html"><span class="n" style="border:0;padding:0;background:none">9</span>Picture map</a>
+</nav>
+<header class="hero">
+  <div class="topline"></div>
+  <p class="eyebrow">Step 7 of 9 · Machines that make</p>
+  <h1>Make <em>new fruit</em> that was never in the basket</h1>
+  <p class="lede">In steps 1 to 6 the machine looked at a fruit and gave an answer. On this page the machine does the opposite:
+    it <strong>makes new fruits</strong>. To do that it first learns where lemons and oranges tend to sit on the chart,
+    and then it draws new points from those places. This is the basic idea behind every AI system that generates things.</p>
+</header>
+
+<section>
+  <div class="sec-head"><span class="sec-num">1</span><h2>What "a new lemon" means</h2></div>
+  <div class="sec-body">
+    <p>We use the first basket again: 10 lemons and 10 oranges. Each fruit is two numbers, its <strong>size</strong> in centimetres
+      and its <strong>colour score</strong> from 0 (pure yellow) to 10 (deep orange).</p>
+    <p>Since a fruit is just two numbers to the machine, making a new lemon means <strong>producing two new numbers</strong>.
+      They should not be a copy of a lemon we already have. But they should look as if they could have come from the same basket:
+      a small size and a low colour score, with the same kind of variation that the real lemons show.</p>
+    <p>So the machine needs a description of the lemons as a group. We will build that description from two things:
+      where the group is, and how widely it is scattered.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">2</span><h2>Describe the cloud of lemons with four numbers</h2></div>
+  <div class="sec-body">
+    <p>On the chart, the ten lemons form a loose cloud. We describe the cloud with an oval.</p>
+    <div class="cards">
+      <div class="card"><p class="tag">Two numbers</p><h3>The centre</h3><p>The middle of the cloud: <b>one size</b> and <b>one colour score</b>.</p></div>
+      <div class="card"><p class="tag">Two numbers</p><h3>The spread</h3><p>How far the fruits typically lie from the centre: <b>one distance for size</b> and <b>one for colour</b>.</p></div>
+    </div>
+    <p style="margin-top:18px">Move the four sliders until the ovals sit well on the lemons. The inner oval reaches one spread from the centre.
+      The outer oval reaches two spreads. A good fit has nearly all lemons inside the outer oval, without much empty room.</p>
+    <div class="widget">
+      <div class="cols">
+        <div>
+          <svg id="c1" role="img" aria-label="Chart of lemons with an adjustable oval describing their cloud"></svg>
+          <div class="legend" data-fruit><span><svg viewBox="0 0 16 16"><ellipse cx="8" cy="8" rx="7" ry="4.5" fill="none" stroke="#1F5E54" stroke-width="1.6"/></svg>Your oval</span></div>
+        </div>
+        <div>
+          <div class="knob"><label for="k1">Centre: size <output id="ok1"></output></label><input type="range" id="k1" min="0" max="10" step="0.1" value="6"></div>
+          <div class="knob"><label for="k2">Centre: colour <output id="ok2"></output></label><input type="range" id="k2" min="0" max="10" step="0.1" value="5"></div>
+          <div class="knob"><label for="k3">Spread: size <output id="ok3"></output></label><input type="range" id="k3" min="0.3" max="3" step="0.05" value="0.8"></div>
+          <div class="knob"><label for="k4">Spread: colour <output id="ok4"></output></label><input type="range" id="k4" min="0.3" max="3" step="0.05" value="0.8"></div>
+          <div class="btns"><button class="primary" id="fit">Work it out from the data</button></div>
+          <div class="status" id="st1" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="calc" id="avg" style="margin-top:14px"></div>
+    </div>
+    <p style="margin-top:18px">The button uses two simple recipes. The <strong>centre</strong> is the average: add up the ten sizes and divide by ten, then do the same for colour.
+      The <strong>spread</strong> is a typical distance from that centre. Its exact recipe is: take each fruit's distance from the centre, square it,
+      average the squares, and take the square root. Working these four numbers out from the examples is the "learning" on this page.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">3</span><h2>A random number that prefers the middle</h2></div>
+  <div class="sec-body">
+    <p>To make a new lemon we will start at the centre and move away from it by a random amount. The random amount must behave like the real lemons do:
+      <strong>usually small, sometimes medium, rarely large</strong>. An ordinary random number does not do that. It lands anywhere with equal chance.</p>
+    <p>There is a simple way to get the behaviour we want. Take twelve ordinary random numbers, each between 0 and 1, and add them up.
+      The total could be anything from 0 to 12, but it is nearly always close to 6, for the same reason that the total of many dice is rarely very low or very high.
+      Subtract 6 and you have a number that is usually close to 0 and can be positive or negative. We call it a <strong>bell number</strong>.</p>
+    <p>Press the buttons and watch where the bell numbers land.</p>
+    <div class="widget">
+      <svg id="bell" role="img" aria-label="Bar chart of bell numbers piling up in a bell shape around zero"></svg>
+      <div class="btns" style="margin-top:8px"><button id="b1">Make 1 bell number</button><button class="primary" id="b200">Make 200</button><button id="b0">Clear</button></div>
+      <div class="calc" id="bellcalc"></div>
+    </div>
+    <p style="margin-top:18px">After a few hundred, the bars form the shape of a bell. That shape is called a <span class="term">bell curve</span>.
+      Its other names are the <span class="term">normal distribution</span> and the <span class="term">Gaussian</span>, after the mathematician Gauss.
+      Many measured things in nature are scattered this way, which is why it is a reasonable guess for fruit sizes.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">4</span><h2>Make new fruit</h2></div>
+  <div class="sec-body">
+    <p>Now the pieces fit together. The machine has one oval for the lemons and one for the oranges, each worked out from the data as in section 2.
+      To make one new fruit it does three things:</p>
+    <ul class="rules">
+      <li><span class="mark">1</span><span><b>Choose a kind.</b> It picks "lemon" or "orange" at random. The slider sets how often it picks orange. In the basket, half the fruits are oranges, so 50% copies the basket.</span></li>
+      <li><span class="mark">2</span><span><b>Make the size.</b> size = centre size + (spread of size × a bell number)</span></li>
+      <li><span class="mark">3</span><span><b>Make the colour.</b> colour = centre colour + (spread of colour × another bell number)</span></li>
+    </ul>
+    <p style="margin-top:16px">The real fruits are shown small and pale. The fruits the machine makes are drawn as outlines.</p>
+    <div class="widget">
+      <div class="cols">
+        <div>
+          <svg id="c3" role="img" aria-label="Chart with the two learned ovals and the newly made fruits"></svg>
+          <div class="legend" id="leg3"></div>
+        </div>
+        <div>
+          <div class="knob"><label for="mix">Share of oranges <output id="omix"></output></label><input type="range" id="mix" min="0" max="100" step="5" value="50"></div>
+          <div class="btns"><button class="primary" id="m1">Make one fruit</button><button id="m20">Make 20</button><button id="m0">Clear</button></div>
+          <div class="readout"><div><b id="nl">0</b>new lemons</div><div><b id="no">0</b>new oranges</div></div>
+          <p class="wlabel">How the last fruit was made</p>
+          <div class="calc" id="made">Nothing made yet. Press "Make one fruit".</div>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top:18px">Three things to notice. <strong>First</strong>, none of the new fruits is a copy. Each is a fresh pair of numbers.
+      <strong>Second</strong>, they still look like they belong: new lemons fall mostly inside the lemon oval.
+      <strong>Third</strong>, now and then the machine makes an unlikely fruit, such as a lemon that is larger than most oranges.
+      The machine does not know what a lemon is. It only knows the oval. Anything the oval allows, it will sometimes produce.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">5</span><h2>Find the clouds without being told which fruit is which</h2></div>
+  <div class="sec-body">
+    <p>So far we told the machine which fruits were lemons and which were oranges. Suppose we do not. All it gets is twenty unlabelled points.
+      Can it still find two clouds? It can, by repeating two moves. It starts with two ovals placed on two fruits picked at random.</p>
+    <ul class="rules">
+      <li><span class="mark">A</span><span><b>Share out the fruits.</b> For each fruit, ask how well it fits oval A and how well it fits oval B. A fruit close to A's centre belongs mostly to A. A fruit halfway belongs partly to both.</span></li>
+      <li><span class="mark">B</span><span><b>Move the ovals.</b> Each oval works out a new centre and spread from the fruits that belong to it, counting each fruit by how much it belongs.</span></li>
+    </ul>
+    <p style="margin-top:16px">One round is move A followed by move B. Each fruit's colour shows how it is shared: green for oval A, brown for oval B, and in-between shades when it is split.</p>
+    <div class="widget">
+      <div class="cols">
+        <div>
+          <svg id="c4" role="img" aria-label="Chart of unlabelled fruits and two ovals that move to find the two clouds"></svg>
+          <div class="legend" id="leg4"></div>
+        </div>
+        <div>
+          <div class="btns"><button id="e1">One round</button><button class="primary" id="erun">Run</button><button id="enew">New random start</button></div>
+          <div class="readout"><div><b id="er">0</b>rounds done</div><div><b id="em"></b>fruits matching the real kinds</div></div>
+          <div class="status" id="st4" aria-live="polite"></div>
+          <label style="display:flex;gap:8px;align-items:center;font-size:15px;margin-top:12px"><input type="checkbox" id="reveal" style="width:20px;height:20px;accent-color:var(--pine)"> Show the real kinds</label>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top:18px" class="muted">Try several random starts. Most of them end with one oval on the lemons and one on the oranges.
+      Some starts end differently, with a fruit or two in the wrong cloud, or occasionally with a poor split. The result depends on where the ovals begin.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">6</span><h2>The names for what you built</h2></div>
+  <div class="sec-body">
+    <div class="cards">
+      <div class="card"><p class="tag">Where the data tends to be</p><h3>Distribution</h3><p>A description of which values are common and which are rare. Each oval, with its bell-shaped scatter, is one.</p></div>
+      <div class="card"><p class="tag">Drawing a new example</p><h3>Sampling</h3><p>Producing a new value from a distribution. Each press of "Make one fruit" was one sample.</p></div>
+      <div class="card"><p class="tag">Several clouds together</p><h3>Gaussian mixture model</h3><p>A few bell-shaped clouds plus the share of each. Often shortened to GMM. This is the model you used in sections 4 and 5.</p></div>
+      <div class="card"><p class="tag">Share out, then move</p><h3>Expectation–maximisation</h3><p>The two repeated moves from section 5. Often shortened to EM. It fits a mixture when nobody says which point belongs to which cloud.</p></div>
+    </div>
+    <p style="margin-top:18px" class="muted">One simplification on this page: our ovals always stand upright or lie flat. A full Gaussian mixture model can also tilt its ovals,
+      which needs one more number per cloud.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">7</span><h2>What you now know</h2></div>
+  <div class="sec-body">
+    <ul class="rules">
+      <li><span class="mark">→</span><span><b>Generating has two parts.</b> First learn a description of where the examples tend to be. Then sample new points from it.</span></li>
+      <li><span class="mark">→</span><span><b>The new things are not copies.</b> They are fresh values that fit the learned description.</span></li>
+      <li><span class="mark">→</span><span><b>The machine only knows its description.</b> If the description allows something odd, the machine will sometimes make it.</span></li>
+    </ul>
+    <div class="callout">
+      <p class="k">Next</p>
+      <p>A fruit was made in one go: two numbers at once. Words are different, because a word is built letter after letter.
+        In step 8 the machine <strong>makes new town names one letter at a time</strong>, the same way a chatbot produces text.</p>
+      <a class="go" href="step8-new-words.html">Go to step 8: make new words →</a>
+    </div>
+  </div>
+</section>
+<p class="fg-done"><button type="button" id="fg-done" class="primary">Mark this step as done</button>
+  <a href="../">Back to the path</a></p>
+<footer>Lemon or orange? A small-steps introduction to how machines learn. Each page is a single file and works on its own.
+  The twenty fruits are made-up example data.</footer>
+</div>
+<script>
+// ---- Shared by every page: the fruit basket and the chart ----
+// Each fruit: size = width in cm, colour = colour score (0 yellow .. 10 deep orange), k = kind.
+const FRUITS = [
+  [2.5,2,'L'],[3,3.5,'L'],[3.5,1.5,'L'],[4,3,'L'],[4.5,2.5,'L'],[5,4,'L'],[6,1.5,'L'],[6.5,3,'L'],[3,5.5,'L'],[7,2,'L'],
+  [6,7,'O'],[7,8,'O'],[7.5,6.5,'O'],[8,7.5,'O'],[8.5,9,'O'],[6.5,8.5,'O'],[9,6,'O'],[5,8.5,'O'],[8.5,4.5,'O'],[7,6,'O']
+].map((f,i)=>({id:i,size:f[0],colour:f[1],k:f[2],t:f[2]==='O'?1:0}));
+const KIND = {L:'lemon',O:'orange'};
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function fmt(v, d){ // tidy number: fixed decimals, no "-0"
+  const s = (+v).toFixed(d===undefined?1:d);
+  return (parseFloat(s)===0 ? s.replace('-','') : s).replace('-','−');
+}
+function css(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+// A fruit marker: lemons are circles, oranges are diamonds (shape as well as colour).
+function fruitMark(parent, x, y, kind, r){
+  r = r || 7;
+  if (kind==='L') return el('circle',{cx:x,cy:y,r:r,fill:css('--lemon'),stroke:css('--lemon-edge'),'stroke-width':1.2},parent);
+  if (kind==='M') return el('circle',{cx:x,cy:y,r:r,fill:'#B7CE4B',stroke:'#5E6F12','stroke-width':1.2},parent);   // sweet lime
+  if (kind==='K') return el('circle',{cx:x,cy:y,r:r*0.7,fill:'#F29A3A',stroke:css('--orange-edge'),'stroke-width':1.2},parent); // kumquat
+  return el('rect',{x:x-r*0.88,y:y-r*0.88,width:r*1.76,height:r*1.76,rx:1.5,fill:css('--orange'),stroke:css('--orange-edge'),
+    'stroke-width':1.2,transform:'rotate(45 '+x+' '+y+')'},parent);
+}
+
+// The size / colour chart. Returns helpers and empty layers to draw into.
+function makeChart(svg){
+  const W=400,H=400,L=48,R=14,T=14,B=46;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.innerHTML='';
+  const sx = v => L + v/10*(W-L-R), sy = v => H-B - v/10*(H-T-B);
+  const ix = px => (px-L)/(W-L-R)*10, iy = py => (H-B-py)/(H-T-B)*10;
+  const id = 'clip'+Math.random().toString(36).slice(2,8);
+  const defs = el('defs',{},svg);
+  el('rect',{x:L,y:T,width:W-L-R,height:H-T-B},el('clipPath',{id:id},defs));
+  el('rect',{x:L,y:T,width:W-L-R,height:H-T-B,fill:css('--paper'),stroke:css('--rule')},svg);
+  const back = el('g',{'clip-path':'url(#'+id+')'},svg);
+  const grid = el('g',{},svg);
+  for (let v=0; v<=10; v+=2){
+    el('line',{x1:sx(v),y1:T,x2:sx(v),y2:H-B,stroke:css('--rule'),'stroke-width':v?0.8:0},grid);
+    el('line',{x1:L,y1:sy(v),x2:W-R,y2:sy(v),stroke:css('--rule'),'stroke-width':v?0.8:0},grid);
+    el('text',{x:sx(v),y:H-B+17,'text-anchor':'middle','font-size':12,fill:css('--ink-faint')},grid).textContent=v;
+    el('text',{x:L-8,y:sy(v)+4,'text-anchor':'end','font-size':12,fill:css('--ink-faint')},grid).textContent=v;
+  }
+  el('text',{x:(L+W-R)/2,y:H-8,'text-anchor':'middle','font-size':13,'font-weight':600,fill:css('--ink-soft')},grid).textContent='Size (cm)';
+  el('text',{x:14,y:(T+H-B)/2,'text-anchor':'middle','font-size':13,'font-weight':600,fill:css('--ink-soft'),
+    transform:'rotate(-90 14 '+(T+H-B)/2+')'},grid).textContent='Colour score';
+  const line = el('g',{'clip-path':'url(#'+id+')'},svg);
+  const fruit = el('g',{},svg);
+  const top = el('g',{},svg);
+  // convert a pointer event to chart values
+  function at(ev){
+    const r = svg.getBoundingClientRect();
+    return {size: ix((ev.clientX-r.left)/r.width*W), colour: iy((ev.clientY-r.top)/r.height*H)};
+  }
+  return {sx,sy,at,back,line,fruit,top,W,H,L,R,T,B};
+}
+function nearestFruit(p, maxDist){
+  let best=null, bd=maxDist;
+  for (const f of FRUITS){ const d=Math.hypot(f.size-p.size,f.colour-p.colour); if (d<bd){bd=d;best=f;} }
+  return best;
+}
+// The part of the 0..10 square where a*size + b*colour > cut, as polygon points in pixels (for shading).
+function sidePolygon(ch, a, b, cut){
+  const sq=[[0,0],[10,0],[10,10],[0,10]], out=[];
+  const val=p=>a*p[0]+b*p[1]-cut;
+  for (let i=0;i<4;i++){
+    const p=sq[i], q=sq[(i+1)%4], vp=val(p), vq=val(q);
+    if (vp>0) out.push(p);
+    if ((vp>0)!==(vq>0)){ const t=vp/(vp-vq); out.push([p[0]+t*(q[0]-p[0]), p[1]+t*(q[1]-p[1])]); }
+  }
+  return out.map(p=>ch.sx(p[0])+','+ch.sy(p[1])).join(' ');
+}
+// End points of the line a*size + b*colour = cut, long enough to cross the chart (it is clipped).
+function boundaryEnds(a, b, cut){
+  const n=Math.hypot(a,b); if (n<1e-9) return null;
+  const px=a*cut/(n*n), py=b*cut/(n*n), dx=-b/n, dy=a/n, far=40;
+  return [[px-dx*far,py-dy*far],[px+dx*far,py+dy*far]];
+}
+const LEGEND = '<span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#EBCB3B" stroke="#8C7410" stroke-width="1.2"/></svg>Lemon</span>'+
+  '<span><svg viewBox="0 0 16 16"><rect x="3.2" y="3.2" width="9.6" height="9.6" rx="1.5" fill="#E07B2A" stroke="#8A4310" stroke-width="1.2" transform="rotate(45 8 8)"/></svg>Orange</span>';
+document.querySelectorAll('.legend[data-fruit]').forEach(n=>{ n.insertAdjacentHTML('afterbegin', LEGEND); });
+
+const LEM = FRUITS.filter(f=>f.k==='L'), ORA = FRUITS.filter(f=>f.k==='O');
+function stats(list){
+  const m = k => list.reduce((s,f)=>s+f[k],0)/list.length;
+  const sd = (k,mu) => Math.sqrt(list.reduce((s,f)=>s+(f[k]-mu)*(f[k]-mu),0)/list.length);
+  const mx=m('size'), my=m('colour');
+  return {mx:mx, my:my, sx:sd('size',mx), sy:sd('colour',my)};
+}
+const CL = stats(LEM), CO = stats(ORA);
+// A bell number: twelve ordinary random numbers added up, minus 6.
+function bell(){ let s=0; for (let i=0;i<12;i++) s+=Math.random(); return s-6; }
+function oval(ch, parent, stroke, dash){
+  const a={fill:'none',stroke:stroke,'stroke-width':1.8}; if (dash) a['stroke-dasharray']=dash;
+  const o=el('ellipse',a,parent);
+  o.place=(c,k)=>{ o.setAttribute('cx',ch.sx(c.mx)); o.setAttribute('cy',ch.sy(c.my));
+    o.setAttribute('rx',(ch.sx(1)-ch.sx(0))*c.sx*k); o.setAttribute('ry',(ch.sy(0)-ch.sy(1))*c.sy*k); };
+  return o;
+}
+const inside = (f,c,k) => Math.pow((f.size-c.mx)/c.sx,2)+Math.pow((f.colour-c.my)/c.sy,2) <= k*k;
+
+// ---------- 2: fit one cloud ----------
+(function(){
+  const ch=makeChart($('c1'));
+  ORA.forEach(f=>{ fruitMark(ch.fruit, ch.sx(f.size), ch.sy(f.colour), 'O', 5).setAttribute('opacity',0.22); });
+  LEM.forEach(f=>fruitMark(ch.fruit, ch.sx(f.size), ch.sy(f.colour), 'L'));
+  const o1=oval(ch,ch.line,css('--pine')), o2=oval(ch,ch.line,css('--pine'),'6 4');
+  const dot=el('circle',{r:4,fill:css('--pine')},ch.line);
+  function upd(){
+    const c={mx:+$('k1').value,my:+$('k2').value,sx:+$('k3').value,sy:+$('k4').value};
+    $('ok1').textContent=fmt(c.mx)+' cm'; $('ok2').textContent=fmt(c.my); $('ok3').textContent=fmt(c.sx,2); $('ok4').textContent=fmt(c.sy,2);
+    o1.place(c,1); o2.place(c,2); dot.setAttribute('cx',ch.sx(c.mx)); dot.setAttribute('cy',ch.sy(c.my));
+    const n=LEM.filter(f=>inside(f,c,2)).length;
+    const near = Math.abs(c.mx-CL.mx)<0.35 && Math.abs(c.my-CL.my)<0.35 && Math.abs(c.sx-CL.sx)<0.3 && Math.abs(c.sy-CL.sy)<0.3;
+    const st=$('st1');
+    if (near){ st.className='status ok'; st.innerHTML='<b>'+n+' of 10 lemons inside the outer oval.</b>Your four numbers are close to what the data gives: centre ['+fmt(CL.mx)+', '+fmt(CL.my,2)+'], spreads '+fmt(CL.sx,2)+' and '+fmt(CL.sy,2)+'.'; }
+    else { st.className='status'; st.innerHTML='<b>'+n+' of 10 lemons inside the outer oval</b>Put the dot in the middle of the lemons first. Then widen or narrow the oval in each direction.'; }
+  }
+  ['k1','k2','k3','k4'].forEach(id=>{ $(id).oninput=upd; });
+  $('fit').onclick=()=>{ $('k1').value=CL.mx; $('k2').value=CL.my; $('k3').value=CL.sx; $('k4').value=CL.sy; upd(); };
+  $('avg').innerHTML='<span class="small">The average size of the ten lemons, worked out in full</span>('+LEM.map(f=>fmt(f.size)).join(' + ')+') ÷ 10 = <b>'+fmt(CL.mx)+' cm</b>'+
+    '<span class="small" style="margin-top:6px">The same recipe gives the average colour score: '+fmt(CL.my,2)+'. The spreads come out as '+fmt(CL.sx,2)+' for size and '+fmt(CL.sy,2)+' for colour.</span>';
+  upd();
+})();
+
+// ---------- 3: bell numbers ----------
+(function(){
+  const svg=$('bell'), W=400,H=170,L=14,R=14,T=10,B=28, LO=-4, HI=4, BW=0.5, NB=(HI-LO)/BW;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  const x=v=>L+(v-LO)/(HI-LO)*(W-L-R);
+  el('line',{x1:L,y1:H-B,x2:W-R,y2:H-B,stroke:css('--ink-faint')},svg);
+  for (let v=LO; v<=HI; v++){ el('line',{x1:x(v),y1:H-B,x2:x(v),y2:H-B+4,stroke:css('--ink-faint')},svg);
+    el('text',{x:x(v),y:H-B+18,'text-anchor':'middle','font-size':12,fill:css('--ink-faint')},svg).textContent=fmt(v,0); }
+  const bars=[]; for (let i=0;i<NB;i++) bars.push(el('rect',{x:x(LO+i*BW)+1,width:x(BW)-x(0)-2,y:H-B,height:0,rx:2,fill:css('--pine'),opacity:0.8},svg));
+  const mark=el('path',{fill:css('--amber'),stroke:css('--amber-deep'),'stroke-width':1},svg);
+  let counts=new Array(NB).fill(0), total=0, nearCount=0, last=null;
+  function add(n){ for (let i=0;i<n;i++){ const v=bell(); last=v; total++; if (Math.abs(v)<1) nearCount++;
+      const b=Math.floor((v-LO)/BW); if (b>=0 && b<NB) counts[b]++; } draw(); }
+  function draw(){
+    const m=Math.max(8,...counts);
+    counts.forEach((c,i)=>{ const h=c/m*(H-T-B); bars[i].setAttribute('y',H-B-h); bars[i].setAttribute('height',h); });
+    if (last===null){ mark.setAttribute('d',''); $('bellcalc').innerHTML='No bell numbers yet.'; return; }
+    const mx=x(Math.max(LO,Math.min(HI,last)));
+    mark.setAttribute('d','M'+mx+' '+(H-B+1)+'l-6 -10h12z');
+    $('bellcalc').innerHTML='Latest bell number: <b>'+fmt(last,2)+'</b> (the triangle) · made so far: <b>'+total+'</b>'+
+      '<span class="small">'+nearCount+' of '+total+' landed between −1 and 1. That is '+Math.round(nearCount/total*100)+'%. With many bell numbers this settles near 68%.</span>';
+  }
+  $('b1').onclick=()=>add(1); $('b200').onclick=()=>add(200);
+  $('b0').onclick=()=>{ counts=new Array(NB).fill(0); total=0; nearCount=0; last=null; draw(); };
+  draw();
+})();
+
+// ---------- 4: make new fruit ----------
+function ghost(parent, x, y, kind){
+  if (kind==='L') return el('circle',{cx:x,cy:y,r:6.5,fill:css('--card'),stroke:css('--lemon-edge'),'stroke-width':2.2},parent);
+  return el('rect',{x:x-5.6,y:y-5.6,width:11.2,height:11.2,rx:1.5,fill:css('--card'),stroke:css('--orange'),'stroke-width':2.2,transform:'rotate(45 '+x+' '+y+')'},parent);
+}
+(function(){
+  const ch=makeChart($('c3'));
+  FRUITS.forEach(f=>{ fruitMark(ch.fruit, ch.sx(f.size), ch.sy(f.colour), f.k, 4.5).setAttribute('opacity',0.45); });
+  oval(ch,ch.line,css('--lemon-edge'),'6 4').place(CL,2); oval(ch,ch.line,css('--orange-edge'),'6 4').place(CO,2);
+  const made=el('g',{},ch.top), ring=el('circle',{r:12,fill:'none',stroke:css('--pine'),'stroke-width':2,display:'none'},ch.top);
+  $('leg3').innerHTML='<span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="#FFFDF8" stroke="#8C7410" stroke-width="2"/></svg>New lemon</span>'+
+    '<span><svg viewBox="0 0 16 16"><rect x="3.4" y="3.4" width="9.2" height="9.2" rx="1.5" fill="#FFFDF8" stroke="#E07B2A" stroke-width="2" transform="rotate(45 8 8)"/></svg>New orange</span>'+
+    '<span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.5" fill="#EBCB3B" opacity=".5"/></svg>Real fruit</span>'+
+    '<span><svg viewBox="0 0 16 16"><ellipse cx="8" cy="8" rx="7" ry="4.5" fill="none" stroke="#5C5346" stroke-width="1.4" stroke-dasharray="3 2"/></svg>Learned oval (two spreads)</span>';
+  let nl=0, no=0;
+  function one(show){
+    const share=+$('mix').value/100, kind = Math.random()<share ? 'O' : 'L', c = kind==='O'?CO:CL;
+    const z1=bell(), z2=bell(), size=c.mx+c.sx*z1, colour=c.my+c.sy*z2;
+    const px=ch.sx(Math.max(0,Math.min(10,size))), py=ch.sy(Math.max(0,Math.min(10,colour)));
+    ghost(made, px, py, kind); if (kind==='O') no++; else nl++;
+    if (show){
+      ring.setAttribute('cx',px); ring.setAttribute('cy',py); ring.setAttribute('display','');
+      const odd = !inside({size:size,colour:colour},c,2);
+      $('made').innerHTML='<span class="small">1. Kind chosen at random: '+(kind==='O'?'orange':'lemon')+'</span>'+
+        '2. size = '+fmt(c.mx)+' + ('+fmt(c.sx,2)+' × '+fmt(z1,2)+') = <b>'+fmt(size)+' cm</b><br>'+
+        '3. colour = '+fmt(c.my,2)+' + ('+fmt(c.sy,2)+' × '+fmt(z2,2)+') = <b>'+fmt(colour)+'</b>'+
+        '<span class="small" style="margin-top:6px">'+(odd?'This one landed outside the oval. It is an unusual '+(kind==='O'?'orange':'lemon')+', but the description allows it.':'This one landed inside the oval, like most do.')+
+        ((size<0||size>10||colour<0||colour>10)?' It falls off the chart, so it is drawn at the edge.':'')+'</span>';
+    }
+    $('nl').textContent=nl; $('no').textContent=no;
+  }
+  $('mix').oninput=()=>{ $('omix').textContent=$('mix').value+'%'; }; $('omix').textContent='50%';
+  $('m1').onclick=()=>one(true);
+  $('m20').onclick=()=>{ for (let i=0;i<19;i++) one(false); one(true); };
+  $('m0').onclick=()=>{ made.innerHTML=''; nl=0; no=0; $('nl').textContent=0; $('no').textContent=0; ring.setAttribute('display','none'); $('made').textContent='Nothing made yet. Press "Make one fruit".'; };
+})();
+
+// ---------- 5: find the clouds without labels ----------
+(function(){
+  const ch=makeChart($('c4')), PA=[31,94,84], PB=[181,118,30];
+  const oA=oval(ch,ch.line,'rgb('+PA+')'), oB=oval(ch,ch.line,'rgb('+PB+')');
+  const dots=FRUITS.map(f=>el('circle',{cx:ch.sx(f.size),cy:ch.sy(f.colour),r:7,stroke:css('--ink-soft'),'stroke-width':1},ch.fruit));
+  const real=el('g',{display:'none'},ch.top);
+  FRUITS.forEach(f=>fruitMark(real, ch.sx(f.size), ch.sy(f.colour), f.k, 4));
+  $('leg4').innerHTML='<span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="rgb('+PA+')"/></svg>Belongs to oval A</span>'+
+    '<span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="rgb('+PB+')"/></svg>Belongs to oval B</span>'+
+    '<span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#D8D2C4" stroke="#5C5346"/></svg>Not shared out yet</span>';
+  let A,B,resp=null,rounds=0,timer=null,settled=false;
+  const dens=(c,f)=>c.share*Math.exp(-0.5*(Math.pow((f.size-c.mx)/c.sx,2)+Math.pow((f.colour-c.my)/c.sy,2)))/(c.sx*c.sy);
+  function start(){
+    const i=Math.floor(Math.random()*20); let j; do { j=Math.floor(Math.random()*20); } while (j===i);
+    A={mx:FRUITS[i].size,my:FRUITS[i].colour,sx:1.5,sy:1.5,share:0.5}; B={mx:FRUITS[j].size,my:FRUITS[j].colour,sx:1.5,sy:1.5,share:0.5};
+    resp=null; rounds=0; settled=false;
+  }
+  function round(){
+    resp=FRUITS.map(f=>{ const a=dens(A,f), b=dens(B,f); return a/(a+b); });           // move A: share out the fruits
+    const move=(c,w)=>{ const W=w.reduce((s,v)=>s+v,0);                                // move B: move the ovals
+      const mx=FRUITS.reduce((s,f,k)=>s+w[k]*f.size,0)/W, my=FRUITS.reduce((s,f,k)=>s+w[k]*f.colour,0)/W;
+      const sx=Math.max(0.4,Math.sqrt(FRUITS.reduce((s,f,k)=>s+w[k]*Math.pow(f.size-mx,2),0)/W));
+      const sy=Math.max(0.4,Math.sqrt(FRUITS.reduce((s,f,k)=>s+w[k]*Math.pow(f.colour-my,2),0)/W));
+      const d=Math.abs(mx-c.mx)+Math.abs(my-c.my); c.mx=mx; c.my=my; c.sx=sx; c.sy=sy; c.share=W/FRUITS.length; return d; };
+    const moved=move(A,resp)+move(B,resp.map(v=>1-v)); rounds++;
+    if (moved<0.005) settled=true;
+  }
+  function draw(){
+    oA.place(A,2); oB.place(B,2);
+    dots.forEach((d,k)=>{ if (!resp){ d.setAttribute('fill','#D8D2C4'); return; }
+      const r=resp[k]; d.setAttribute('fill','rgb('+PA.map((v,i)=>Math.round(v*r+PB[i]*(1-r))).join(',')+')'); });
+    $('er').textContent=rounds;
+    let match='–';
+    if (resp){ const agree=FRUITS.filter((f,k)=>(resp[k]>0.5?0:1)===f.t).length; match=Math.max(agree,20-agree)+' of 20'; }
+    $('em').textContent=match;
+    const st=$('st4');
+    if (!resp){ st.className='status'; st.innerHTML='<b>Two ovals on two random fruits</b>Nothing is shared out yet. Press "One round" to do move A and move B once.'; }
+    else if (settled){ st.className='status ok'; st.innerHTML='<b>Settled after '+rounds+' rounds.</b>The ovals have stopped moving. The machine found two groups without being told the kinds. Tick "Show the real kinds" to compare.'; }
+    else { st.className='status'; st.innerHTML='<b>'+rounds+' round'+(rounds>1?'s':'')+' done</b>The ovals are still moving. Keep going.'; }
+  }
+  function stop(){ if (timer){ clearInterval(timer); timer=null; } $('erun').textContent='Run'; }
+  $('e1').onclick=()=>{ stop(); if (!settled) round(); draw(); };
+  $('erun').onclick=()=>{ if (timer){ stop(); return; } if (settled){ draw(); return; }
+    $('erun').textContent='Pause'; timer=setInterval(()=>{ round(); if (settled || rounds>=60){ settled=true; stop(); } draw(); }, 450); };
+  $('enew').onclick=()=>{ stop(); start(); draw(); };
+  $('reveal').onchange=()=>{ real.setAttribute('display', $('reveal').checked?'':'none'); };
+  start(); draw();
+})();
+</script>
+<script>
+// Added by tools/import_lemon.py: remember in this browser that the step is done. Nothing is sent anywhere.
+(function () {
+  var STEP = "ml/lemon-7", KEY = "funground-progress", button = document.getElementById("fg-done");
+  if (!button) return;
+  function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function show(done) {
+    button.dataset.done = done ? "true" : "false";
+    button.textContent = done ? "Done. Press to undo" : "Mark this step as done";
+  }
+  var here = !!read()[STEP];
+  show(here);
+  button.addEventListener("click", function () {
+    var all = read();
+    here = !here;
+    if (here) all[STEP] = true; else delete all[STEP];
+    try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* storage is off: the button still shows the change */ }
+    show(here);
+  });
+})();
+</script>
+</body>
+</html>

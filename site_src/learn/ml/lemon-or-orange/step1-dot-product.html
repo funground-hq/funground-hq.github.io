@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 1: One score from two numbers (dot product)</title>
+<style>
+:root{
+  --paper:#FAF6EE; --paper-2:#F3EDE1; --card:#FFFDF8;
+  --ink:#201B15; --ink-soft:#5C5346; --ink-faint:#8A8071;
+  --pine:#1F5E54; --pine-deep:#163F39; --pine-soft:#DEEAE6;
+  --amber:#B5761E; --amber-deep:#6E4A12; --amber-soft:#F4E7CE;
+  --coral:#B0503A; --coral-soft:#F3DED7;
+  --rule:#E2DACA;
+  --lemon:#EBCB3B; --lemon-edge:#8C7410; --orange:#E07B2A; --orange-edge:#8A4310;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --sans:'Hanken Grotesk',ui-sans-serif,system-ui,sans-serif;
+}
+*{box-sizing:border-box;}
+html{-webkit-font-smoothing:antialiased;}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--sans); font-size:17px; line-height:1.68;
+  background-image:radial-gradient(120% 80% at 100% 0%, rgba(31,94,84,.06), transparent 60%),
+                   radial-gradient(120% 80% at 0% 100%, rgba(181,118,30,.06), transparent 55%);
+  background-attachment:fixed;
+}
+.wrap{max-width:900px; margin:0 auto; padding:0 24px;}
+::selection{background:var(--amber-soft);}
+a{color:var(--pine);}
+
+/* step bar */
+.stepbar{display:flex;flex-wrap:wrap;gap:8px;padding:22px 0 0;font-size:14px;}
+.stepbar a,.stepbar span{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+  border:1px solid var(--rule);background:var(--card);color:var(--ink-soft);text-decoration:none;font-weight:500;}
+.stepbar a:hover{border-color:var(--pine);color:var(--pine-deep);}
+.stepbar .here{background:var(--pine-soft);border-color:var(--pine);color:var(--pine-deep);font-weight:600;}
+.stepbar .n{font-family:var(--serif);font-weight:600;color:var(--amber);}
+.stepbar .here .n{color:var(--pine-deep);}
+
+header.hero{padding:44px 0 30px;}
+.topline{height:3px;width:64px;background:var(--pine);border-radius:3px;margin-bottom:24px;}
+.eyebrow{font-weight:600;letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:var(--amber-deep);margin:0 0 14px;}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(34px,6vw,54px);line-height:1.06;letter-spacing:-.01em;margin:0 0 18px;}
+h1 em{font-style:italic;color:var(--pine);}
+.lede{font-size:19.5px;line-height:1.58;color:var(--ink-soft);max-width:62ch;margin:0;}
+.lede strong{color:var(--ink);font-weight:600;}
+
+section{padding:40px 0;border-top:1px solid var(--rule);}
+.sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:10px;}
+.sec-num{font-family:var(--serif);font-weight:500;font-size:20px;color:var(--amber);flex:none;width:1.6em;}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(25px,3.6vw,32px);line-height:1.14;letter-spacing:-.01em;margin:0;}
+.sec-body{padding-left:calc(1.6em + 16px);}
+@media(max-width:700px){.sec-body{padding-left:0;}}
+p{margin:0 0 16px;}
+p:last-child{margin-bottom:0;}
+.muted{color:var(--ink-soft);}
+strong{font-weight:600;}
+.kicker{font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:11.5px;color:var(--pine);margin:0 0 10px;}
+.term{font-family:var(--serif);font-weight:600;color:var(--pine);}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0 6px;}
+@media(max-width:700px){.cards{grid-template-columns:1fr;}}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:18px 20px;border-left:4px solid var(--pine);}
+.card .tag{font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:11px;color:var(--amber-deep);margin:0 0 4px;}
+.card h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:0 0 6px;}
+.card p{font-size:15px;line-height:1.55;color:var(--ink-soft);margin:0;}
+.card p b{color:var(--ink);font-weight:600;}
+
+.rules{list-style:none;padding:0;margin:18px 0 6px;display:grid;gap:9px;}
+.rules li{background:var(--pine-soft);border-radius:12px;padding:12px 16px;font-size:15.5px;color:var(--pine-deep);display:flex;gap:12px;align-items:baseline;}
+.rules li .mark{color:var(--pine);font-weight:700;flex:none;}
+.traps{list-style:none;padding:0;margin:18px 0 6px;display:grid;gap:10px;}
+.traps li{background:var(--amber-soft);border-radius:12px;padding:13px 16px;font-size:15.5px;line-height:1.5;}
+.traps li b{color:var(--amber-deep);font-weight:700;display:block;font-family:var(--serif);font-size:16.5px;margin-bottom:1px;}
+
+.timeline{margin:22px 0 6px;position:relative;padding-left:30px;}
+.timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--rule);}
+.phase{position:relative;padding:0 0 24px;}
+.phase:last-child{padding-bottom:0;}
+.phase::before{content:"";position:absolute;left:-30px;top:4px;width:16px;height:16px;border-radius:50%;
+  background:var(--pine);border:3px solid var(--paper);box-shadow:0 0 0 1px var(--pine);}
+.phase.later::before{background:var(--paper);}
+.phase .when{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px;color:var(--amber-deep);}
+.phase h3{font-family:var(--serif);font-weight:600;font-size:20px;margin:3px 0 6px;}
+.phase h3 a{color:var(--pine-deep);}
+.phase p{font-size:15.5px;color:var(--ink-soft);line-height:1.55;margin:0;}
+
+.callout{background:var(--pine);color:#F4F0E6;border-radius:16px;padding:24px 26px;margin:24px 0 0;}
+.callout .k{font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:12px;color:#BBD8D0;margin:0 0 8px;}
+.callout p{margin:0 0 14px;}
+.callout strong{color:#fff;font-weight:600;}
+.callout a.go{display:inline-block;background:#F4F0E6;color:var(--pine-deep);text-decoration:none;font-weight:600;
+  padding:10px 18px;border-radius:999px;}
+.callout a.go:hover{background:#fff;}
+
+/* widget */
+.widget{margin:24px 0 8px;background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:20px;
+  box-shadow:0 1px 0 rgba(32,27,21,.02),0 18px 40px -28px rgba(31,94,84,.22);}
+.widget .cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start;}
+@media(max-width:700px){.widget{padding:14px;}.widget .cols{grid-template-columns:1fr;}}
+.widget svg{width:100%;height:auto;display:block;touch-action:manipulation;}
+.widget svg text{font-family:var(--sans);}
+#sig,#hist,#scoreline,#bell{max-width:640px;}
+#neuron{max-width:520px;}
+.wlabel{font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:11px;color:var(--amber-deep);margin:0 0 8px;}
+.hint{font-size:14px;color:var(--ink-faint);line-height:1.5;margin:8px 0 0;}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--ink-soft);margin:8px 0 0;}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.legend svg{width:16px;height:16px;flex:none;}
+
+.knob{margin:0 0 14px;}
+.knob label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;font-weight:500;}
+.knob output{font-family:var(--serif);font-weight:600;font-size:19px;color:var(--pine-deep);font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right;}
+input[type=range]{width:100%;accent-color:var(--pine);height:32px;margin:0;}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px;}
+button{font-family:var(--sans);font-size:15px;font-weight:600;min-height:42px;padding:8px 16px;border-radius:999px;
+  border:1px solid var(--pine);background:var(--card);color:var(--pine-deep);cursor:pointer;}
+button:hover{background:var(--pine-soft);}
+button.primary{background:var(--pine);color:#F4F0E6;}
+button.primary:hover{background:var(--pine-deep);}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+
+.calc{background:var(--paper-2);border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.6;
+  font-variant-numeric:tabular-nums;margin:0 0 12px;overflow-wrap:anywhere;}
+.calc b{font-family:var(--serif);font-weight:600;font-size:18px;color:var(--pine-deep);}
+.calc .small{font-size:13.5px;color:var(--ink-faint);display:block;}
+.status{border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.5;background:var(--amber-soft);color:var(--ink);margin:0 0 4px;}
+.status b{display:block;font-family:var(--serif);font-size:16.5px;color:var(--amber-deep);}
+.status.ok{background:var(--pine-soft);color:var(--pine-deep);}
+.status.ok b{color:var(--pine-deep);}
+.status.bad{background:var(--coral-soft);}
+.status.bad b{color:var(--coral);}
+.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px;}
+.readout div{background:var(--paper-2);border-radius:12px;padding:9px 12px;font-size:13px;color:var(--ink-soft);line-height:1.3;}
+.readout b{display:block;font-family:var(--serif);font-weight:600;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums;}
+.quiz{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 6px;}
+.quiz input[type=text]{font-family:var(--sans);font-size:17px;width:6em;min-height:42px;padding:6px 12px;border-radius:12px;border:1px solid var(--ink-faint);background:var(--card);color:var(--ink);}
+.quizmsg{font-size:15px;margin:0;min-height:1.5em;}
+.quizmsg.err{color:var(--coral);} .quizmsg.good{color:var(--pine-deep);font-weight:600;}
+
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--paper-2);padding:1px 5px;border-radius:5px;}
+pre.code,textarea.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.55;
+  background:var(--paper-2);color:var(--ink);border-radius:12px;padding:14px 16px;margin:0 0 16px;tab-size:4;}
+pre.code{overflow-x:auto;white-space:pre;}
+textarea.code{display:block;width:100%;min-height:420px;border:1px solid var(--ink-faint);resize:vertical;white-space:pre;overflow:auto;}
+pre.out{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.55;background:var(--paper-2);
+  border-radius:12px;padding:12px 14px;margin:0 0 12px;min-height:5.5em;white-space:pre-wrap;overflow-wrap:anywhere;}
+#net,#blame{max-width:520px;}
+footer{padding:30px 0 60px;margin-top:40px;border-top:1px solid var(--rule);color:var(--ink-faint);font-size:13px;line-height:1.6;}
+
+@keyframes rise{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;}}
+@media print{
+  body{background:#fff;} .wrap{max-width:100%;}
+  .widget,.card,.callout{box-shadow:none;}
+  *{animation:none!important;opacity:1!important;}
+  section,.widget,.phase,.card{break-inside:avoid;}
+}
+</style>
+<style>
+/* Added by tools/import_lemon.py: this site's fonts, the link back to the path and the "done" button. */
+@font-face { font-family: "Bricolage Grotesque"; src: url("../../../assets/fonts/BricolageGrotesque-Variable.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("../../../assets/fonts/AtkinsonHyperlegibleNext-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("../../../assets/fonts/AtkinsonHyperlegibleNext-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("../../../assets/fonts/AtkinsonHyperlegibleNext-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+:root { --serif: "Bricolage Grotesque", Georgia, "Times New Roman", serif; --sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif; }
+.fg-back { margin: 18px 0 0; font-size: 14px; color: var(--ink-soft); }
+.fg-back a { font-weight: 600; text-decoration: none; }
+.fg-back a:hover { text-decoration: underline; }
+.fg-done { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin: 32px 0 0; padding-top: 24px; border-top: 1px solid var(--rule); }
+.fg-done [data-done="true"] { background: var(--pine-soft); }
+@media print { .fg-back, .fg-done { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="fg-back"><a href="../">&larr; How machines learn</a> &middot; a funground learning path</p>
+
+<nav class="stepbar" aria-label="Steps">
+<a href="index.html">Start</a>
+<span class="here" aria-current="page"><span class="n" style="border:0;padding:0;background:none">1</span>Dot product</span>
+<a href="step2-perceptron.html"><span class="n" style="border:0;padding:0;background:none">2</span>Neuron by hand</a>
+<a href="step3-gradient-descent.html"><span class="n" style="border:0;padding:0;background:none">3</span>Learning</a>
+<a href="step4-python.html"><span class="n" style="border:0;padding:0;background:none">4</span>Python</a>
+<a href="step5-network.html"><span class="n" style="border:0;padding:0;background:none">5</span>Network</a>
+<a href="step6-nearest-neighbour.html"><span class="n" style="border:0;padding:0;background:none">6</span>Neighbours</a>
+<a href="step7-new-fruit.html"><span class="n" style="border:0;padding:0;background:none">7</span>New fruit</a>
+<a href="step8-new-words.html"><span class="n" style="border:0;padding:0;background:none">8</span>New words</a>
+<a href="step9-picture-map.html"><span class="n" style="border:0;padding:0;background:none">9</span>Picture map</a>
+</nav>
+<header class="hero">
+  <div class="topline"></div>
+  <p class="eyebrow">Step 1 of 9 · Lemon or orange?</p>
+  <h1>Turn two numbers into <em>one score</em></h1>
+  <p class="lede">On this page you describe each fruit with two numbers. Then you mix those two numbers into a
+    single score, so that lemons get low scores and oranges get high scores. The mixing rule is called the
+    <strong>dot product</strong>. It takes about three minutes.</p>
+</header>
+
+<section>
+  <div class="sec-head"><span class="sec-num">1</span><h2>A basket of twenty fruits</h2></div>
+  <div class="sec-body">
+    <p>We have a basket with 10 lemons and 10 oranges. We want a machine to tell them apart.
+      A machine cannot look at a fruit the way you do. It only works with numbers. So we measured two things
+      about every fruit and wrote them down.</p>
+    <div class="cards">
+      <div class="card"><p class="tag">First number</p><h3>Size</h3>
+        <p>How wide the fruit is, <b>in centimetres</b>. A small lemon is about 3 cm across. A big orange is about 9 cm.</p></div>
+      <div class="card"><p class="tag">Second number</p><h3>Colour score</h3>
+        <p>How orange the skin is. <b>0 is pure yellow</b> and <b>10 is deep orange</b>.</p></div>
+    </div>
+    <p style="margin-top:18px">The chart below shows all twenty fruits. A fruit further to the right is bigger.
+      A fruit higher up is more orange. Tap any fruit to read its two numbers.</p>
+    <div class="widget">
+      <div class="cols">
+        <div>
+          <svg id="chartA" role="img" aria-label="Chart of twenty fruits by size and colour score"></svg>
+          <div class="legend" data-fruit></div>
+        </div>
+        <div>
+          <p class="wlabel">The fruit you picked</p>
+          <div class="calc" id="pickA"></div>
+          <div class="btns"><button id="nextA">Pick another fruit</button></div>
+          <p class="hint">A list of numbers that describes one thing is called a <span class="term">vector</span>.
+            Every fruit here is a vector with two numbers in it.</p>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top:18px">Look at where the fruits sit. Lemons are mostly small and yellow, so they sit at the bottom left.
+      Oranges are mostly big and orange, so they sit at the top right. But there are awkward cases.
+      A few lemons are bigger than the smallest orange. One orange is paler than one of the lemons.
+      <strong>Neither number alone can sort the basket.</strong> We need to use both together.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">2</span><h2>Mix the two numbers into one score</h2></div>
+  <div class="sec-body">
+    <p>Here is the plan. You choose two <strong>importance numbers</strong>. The first says how much size should count.
+      The second says how much colour should count. For each fruit we then work out one score:</p>
+    <p class="calc">score = (importance of size × size) + (importance of colour × colour score)</p>
+    <p>Your goal: find importance numbers that give <strong>every lemon a lower score than every orange</strong>.
+      Start with the two buttons. They show why one number alone fails. Then move the sliders to mix both.</p>
+    <div class="widget">
+      <div class="cols">
+        <div>
+          <svg id="chartB" role="img" aria-label="Fruit chart with an arrow showing the direction in which the score grows"></svg>
+          <div class="legend" data-fruit><span><svg viewBox="0 0 16 16"><path d="M2 13L13 3M13 3H7.5M13 3V8.5" fill="none" stroke="#1F5E54" stroke-width="2" stroke-linecap="round"/></svg>Score grows this way</span></div>
+        </div>
+        <div>
+          <div class="knob"><label for="sa">Importance of size <output id="oa"></output></label>
+            <input type="range" id="sa" min="-2" max="2" step="0.5" value="1"></div>
+          <div class="knob"><label for="sb">Importance of colour <output id="ob"></output></label>
+            <input type="range" id="sb" min="-2" max="2" step="0.5" value="0"></div>
+          <div class="btns"><button id="onlyW">Size only</button><button id="onlyC">Colour only</button><button id="nextB">Pick another fruit</button></div>
+          <p class="wlabel">Score of the fruit you picked</p>
+          <div class="calc" id="calcB"></div>
+        </div>
+      </div>
+      <p class="wlabel" style="margin-top:16px">All twenty scores on one line</p>
+      <svg id="scoreline" role="img" aria-label="All fruit scores on a number line. Lemons on the upper row, oranges on the lower row."></svg>
+      <div class="status" id="statusB" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">3</span><h2>The name for what you just did</h2></div>
+  <div class="sec-body">
+    <p>You had two lists of the same length. One list held your importance numbers. The other list was the fruit.
+      You multiplied the first numbers together, multiplied the second numbers together, and added the results.
+      That operation is called a <span class="term">dot product</span>. It is written with a dot between the lists:</p>
+    <p class="calc" id="dotB"></p>
+    <p>The dot product works for lists of any length. If we had measured three things about each fruit, there
+      would be three multiplications to add up instead of two.</p>
+    <p>What does the result mean? It is one number that says <strong>how strongly this fruit matches what your
+      importance numbers are looking for</strong>. With importance numbers that favour big, orange-coloured
+      fruit, a big score means "this looks like an orange".</p>
+    <p class="kicker" style="margin-top:22px">Check yourself</p>
+    <p>Work out this dot product: <strong>[2, 1] · [3, 4]</strong></p>
+    <form class="quiz" id="quiz"><label for="qin" style="font-size:15px">Your answer</label>
+      <input type="text" id="qin" inputmode="decimal" autocomplete="off"><button class="primary" type="submit">Check</button></form>
+    <p class="quizmsg" id="qmsg" aria-live="polite"></p>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">4</span><h2>What you now know</h2></div>
+  <div class="sec-body">
+    <ul class="rules">
+      <li><span class="mark">→</span><span><b>A vector is a list of numbers that describes one thing.</b> Each fruit was a vector: [size, colour score].</span></li>
+      <li><span class="mark">→</span><span><b>A dot product turns two lists into one number.</b> Multiply the matching positions, then add.</span></li>
+      <li><span class="mark">→</span><span><b>The importance numbers decide what the score looks for.</b> Change them and the same fruit gets a different score.</span></li>
+    </ul>
+    <div class="callout">
+      <p class="k">Next</p>
+      <p>A score is not yet a decision. In step 2 you add one more number, a cutoff, and build a small machine
+        that answers <strong>"lemon" or "orange"</strong> for any fruit.</p>
+      <a class="go" href="step2-perceptron.html">Go to step 2: build a neuron by hand →</a>
+    </div>
+  </div>
+</section>
+<p class="fg-done"><button type="button" id="fg-done" class="primary">Mark this step as done</button>
+  <a href="../">Back to the path</a></p>
+<footer>Lemon or orange? A small-steps introduction to how machines learn. Each page is a single file and works on its own.
+  The twenty fruits are made-up example data.</footer>
+</div>
+<script>
+// ---- Shared by every page: the fruit basket and the chart ----
+// Each fruit: size = width in cm, colour = colour score (0 yellow .. 10 deep orange), k = kind.
+const FRUITS = [
+  [2.5,2,'L'],[3,3.5,'L'],[3.5,1.5,'L'],[4,3,'L'],[4.5,2.5,'L'],[5,4,'L'],[6,1.5,'L'],[6.5,3,'L'],[3,5.5,'L'],[7,2,'L'],
+  [6,7,'O'],[7,8,'O'],[7.5,6.5,'O'],[8,7.5,'O'],[8.5,9,'O'],[6.5,8.5,'O'],[9,6,'O'],[5,8.5,'O'],[8.5,4.5,'O'],[7,6,'O']
+].map((f,i)=>({id:i,size:f[0],colour:f[1],k:f[2],t:f[2]==='O'?1:0}));
+const KIND = {L:'lemon',O:'orange'};
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function fmt(v, d){ // tidy number: fixed decimals, no "-0"
+  const s = (+v).toFixed(d===undefined?1:d);
+  return (parseFloat(s)===0 ? s.replace('-','') : s).replace('-','−');
+}
+function css(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+// A fruit marker: lemons are circles, oranges are diamonds (shape as well as colour).
+function fruitMark(parent, x, y, kind, r){
+  r = r || 7;
+  if (kind==='L') return el('circle',{cx:x,cy:y,r:r,fill:css('--lemon'),stroke:css('--lemon-edge'),'stroke-width':1.2},parent);
+  if (kind==='M') return el('circle',{cx:x,cy:y,r:r,fill:'#B7CE4B',stroke:'#5E6F12','stroke-width':1.2},parent);   // sweet lime
+  if (kind==='K') return el('circle',{cx:x,cy:y,r:r*0.7,fill:'#F29A3A',stroke:css('--orange-edge'),'stroke-width':1.2},parent); // kumquat
+  return el('rect',{x:x-r*0.88,y:y-r*0.88,width:r*1.76,height:r*1.76,rx:1.5,fill:css('--orange'),stroke:css('--orange-edge'),
+    'stroke-width':1.2,transform:'rotate(45 '+x+' '+y+')'},parent);
+}
+
+// The size / colour chart. Returns helpers and empty layers to draw into.
+function makeChart(svg){
+  const W=400,H=400,L=48,R=14,T=14,B=46;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.innerHTML='';
+  const sx = v => L + v/10*(W-L-R), sy = v => H-B - v/10*(H-T-B);
+  const ix = px => (px-L)/(W-L-R)*10, iy = py => (H-B-py)/(H-T-B)*10;
+  const id = 'clip'+Math.random().toString(36).slice(2,8);
+  const defs = el('defs',{},svg);
+  el('rect',{x:L,y:T,width:W-L-R,height:H-T-B},el('clipPath',{id:id},defs));
+  el('rect',{x:L,y:T,width:W-L-R,height:H-T-B,fill:css('--paper'),stroke:css('--rule')},svg);
+  const back = el('g',{'clip-path':'url(#'+id+')'},svg);
+  const grid = el('g',{},svg);
+  for (let v=0; v<=10; v+=2){
+    el('line',{x1:sx(v),y1:T,x2:sx(v),y2:H-B,stroke:css('--rule'),'stroke-width':v?0.8:0},grid);
+    el('line',{x1:L,y1:sy(v),x2:W-R,y2:sy(v),stroke:css('--rule'),'stroke-width':v?0.8:0},grid);
+    el('text',{x:sx(v),y:H-B+17,'text-anchor':'middle','font-size':12,fill:css('--ink-faint')},grid).textContent=v;
+    el('text',{x:L-8,y:sy(v)+4,'text-anchor':'end','font-size':12,fill:css('--ink-faint')},grid).textContent=v;
+  }
+  el('text',{x:(L+W-R)/2,y:H-8,'text-anchor':'middle','font-size':13,'font-weight':600,fill:css('--ink-soft')},grid).textContent='Size (cm)';
+  el('text',{x:14,y:(T+H-B)/2,'text-anchor':'middle','font-size':13,'font-weight':600,fill:css('--ink-soft'),
+    transform:'rotate(-90 14 '+(T+H-B)/2+')'},grid).textContent='Colour score';
+  const line = el('g',{'clip-path':'url(#'+id+')'},svg);
+  const fruit = el('g',{},svg);
+  const top = el('g',{},svg);
+  // convert a pointer event to chart values
+  function at(ev){
+    const r = svg.getBoundingClientRect();
+    return {size: ix((ev.clientX-r.left)/r.width*W), colour: iy((ev.clientY-r.top)/r.height*H)};
+  }
+  return {sx,sy,at,back,line,fruit,top,W,H,L,R,T,B};
+}
+function nearestFruit(p, maxDist){
+  let best=null, bd=maxDist;
+  for (const f of FRUITS){ const d=Math.hypot(f.size-p.size,f.colour-p.colour); if (d<bd){bd=d;best=f;} }
+  return best;
+}
+// The part of the 0..10 square where a*size + b*colour > cut, as polygon points in pixels (for shading).
+function sidePolygon(ch, a, b, cut){
+  const sq=[[0,0],[10,0],[10,10],[0,10]], out=[];
+  const val=p=>a*p[0]+b*p[1]-cut;
+  for (let i=0;i<4;i++){
+    const p=sq[i], q=sq[(i+1)%4], vp=val(p), vq=val(q);
+    if (vp>0) out.push(p);
+    if ((vp>0)!==(vq>0)){ const t=vp/(vp-vq); out.push([p[0]+t*(q[0]-p[0]), p[1]+t*(q[1]-p[1])]); }
+  }
+  return out.map(p=>ch.sx(p[0])+','+ch.sy(p[1])).join(' ');
+}
+// End points of the line a*size + b*colour = cut, long enough to cross the chart (it is clipped).
+function boundaryEnds(a, b, cut){
+  const n=Math.hypot(a,b); if (n<1e-9) return null;
+  const px=a*cut/(n*n), py=b*cut/(n*n), dx=-b/n, dy=a/n, far=40;
+  return [[px-dx*far,py-dy*far],[px+dx*far,py+dy*far]];
+}
+const LEGEND = '<span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#EBCB3B" stroke="#8C7410" stroke-width="1.2"/></svg>Lemon</span>'+
+  '<span><svg viewBox="0 0 16 16"><rect x="3.2" y="3.2" width="9.6" height="9.6" rx="1.5" fill="#E07B2A" stroke="#8A4310" stroke-width="1.2" transform="rotate(45 8 8)"/></svg>Orange</span>';
+document.querySelectorAll('.legend[data-fruit]').forEach(n=>{ n.insertAdjacentHTML('afterbegin', LEGEND); });
+
+let sel = FRUITS[11];
+const A = makeChart($('chartA')), B = makeChart($('chartB'));
+function addFruits(ch){ FRUITS.forEach(f=>fruitMark(ch.fruit, ch.sx(f.size), ch.sy(f.colour), f.k));
+  return el('circle',{r:12,fill:'none',stroke:css('--pine'),'stroke-width':2.2},ch.top); }
+const ringA = addFruits(A), ringB = addFruits(B);
+const arrow = el('path',{fill:'none',stroke:css('--pine'),'stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'},B.line);
+
+function pick(ch, ev){ const f = nearestFruit(ch.at(ev), 1.3); if (f){ sel=f; update(); } }
+$('chartA').addEventListener('click', ev=>pick(A,ev));
+$('chartB').addEventListener('click', ev=>pick(B,ev));
+function next(){ sel = FRUITS[(sel.id+7)%FRUITS.length]; update(); }
+$('nextA').onclick = next; $('nextB').onclick = next;
+$('onlyW').onclick = ()=>{ $('sa').value=1; $('sb').value=0; update(); };
+$('onlyC').onclick = ()=>{ $('sa').value=0; $('sb').value=1; update(); };
+$('sa').oninput = update; $('sb').oninput = update;
+
+function drawScoreLine(a, b){
+  const svg = $('scoreline'), W=400, H=118, L=14, R=14;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H); svg.innerHTML='';
+  const sc = FRUITS.map(f=>({f:f, s:a*f.size+b*f.colour}));
+  let lo = Math.min(...sc.map(d=>d.s)), hi = Math.max(...sc.map(d=>d.s));
+  if (hi-lo < 1){ lo-=1; hi+=1; }
+  const pad=(hi-lo)*0.08; lo-=pad; hi+=pad;
+  const x = s => L+(s-lo)/(hi-lo)*(W-L-R);
+  const Ls = sc.filter(d=>d.f.k==='L').map(d=>d.s), Os = sc.filter(d=>d.f.k==='O').map(d=>d.s);
+  const maxL=Math.max(...Ls), minL=Math.min(...Ls), maxO=Math.max(...Os), minO=Math.min(...Os);
+  let state, bandA, bandB;
+  if (maxL < minO){ state='ok'; bandA=maxL; bandB=minO; }
+  else if (maxO < minL){ state='flip'; bandA=maxO; bandB=minL; }
+  else { state='mix'; bandA=Math.max(minL,minO); bandB=Math.min(maxL,maxO); }
+  el('rect',{x:x(bandA),y:10,width:Math.max(x(bandB)-x(bandA),2),height:66,rx:4,
+    fill: state==='mix'?css('--coral-soft'):css('--pine-soft')},svg);
+  el('line',{x1:L,y1:84,x2:W-R,y2:84,stroke:css('--ink-faint'),'stroke-width':1},svg);
+  const span=hi-lo, step=[0.5,1,2,5,10,20].find(s=>span/s<=8)||20;
+  for (let t=Math.ceil(lo/step)*step; t<=hi; t+=step){
+    el('line',{x1:x(t),y1:84,x2:x(t),y2:89,stroke:css('--ink-faint')},svg);
+    el('text',{x:x(t),y:103,'text-anchor':'middle','font-size':12,fill:css('--ink-faint')},svg).textContent=fmt(t,step<1?1:0);
+  }
+  el('text',{x:W-R,y:116,'text-anchor':'end','font-size':11.5,fill:css('--ink-faint')},svg).textContent='score →';
+  sc.forEach(d=>{ fruitMark(svg, x(d.s), d.f.k==='L'?28:58, d.f.k, 6.5); });
+  const me = sc[sel.id];
+  el('circle',{cx:x(me.s),cy:sel.k==='L'?28:58,r:11,fill:'none',stroke:css('--pine'),'stroke-width':2.2},svg);
+  return {state, maxL, minL, maxO, minO, bandA, bandB,
+    inBand: sc.filter(d=>d.s>=bandA-1e-9 && d.s<=bandB+1e-9).length};
+}
+
+function update(){
+  const a=+$('sa').value, b=+$('sb').value;
+  $('oa').textContent=fmt(a); $('ob').textContent=fmt(b);
+  ringA.setAttribute('cx',A.sx(sel.size)); ringA.setAttribute('cy',A.sy(sel.colour));
+  ringB.setAttribute('cx',B.sx(sel.size)); ringB.setAttribute('cy',B.sy(sel.colour));
+  $('pickA').innerHTML = 'This is '+(sel.k==='O'?'an <b>orange</b>':'a <b>lemon</b>')+'.<br>Size <b>'+fmt(sel.size)+' cm</b><br>Colour score <b>'+fmt(sel.colour)+'</b><br>Written as a list: <b>['+fmt(sel.size)+', '+fmt(sel.colour)+']</b>';
+  const s = a*sel.size+b*sel.colour;
+  $('calcB').innerHTML = '<span class="small">'+(sel.k==='O'?'Orange':'Lemon')+' ['+fmt(sel.size)+', '+fmt(sel.colour)+']</span>'+
+    '('+fmt(a)+' × '+fmt(sel.size)+') + ('+fmt(b)+' × '+fmt(sel.colour)+')<br>= '+fmt(a*sel.size,2)+' + '+fmt(b*sel.colour,2)+' = <b>'+fmt(s,2)+'</b>';
+  $('dotB').innerHTML = '['+fmt(a)+', '+fmt(b)+'] · ['+fmt(sel.size)+', '+fmt(sel.colour)+'] = ('+fmt(a)+' × '+fmt(sel.size)+') + ('+fmt(b)+' × '+fmt(sel.colour)+') = <b>'+fmt(s,2)+'</b>'+
+    '<span class="small">These are your importance numbers and the fruit you picked in section 2.</span>';
+  const n=Math.hypot(a,b);
+  if (n<1e-9) arrow.setAttribute('d','');
+  else { const ux=a/n, uy=b/n, x0=B.sx(5-ux*1.6), y0=B.sy(5-uy*1.6), x1=B.sx(5+ux*1.6), y1=B.sy(5+uy*1.6);
+    const dx=x1-x0, dy=y1-y0, m=Math.hypot(dx,dy), hx=dx/m, hy=dy/m;
+    arrow.setAttribute('d','M'+x0+' '+y0+'L'+x1+' '+y1+'M'+x1+' '+y1+'L'+(x1-hx*14-hy*8)+' '+(y1-hy*14+hx*8)+
+      'M'+x1+' '+y1+'L'+(x1-hx*14+hy*8)+' '+(y1-hy*14-hx*8)); }
+  const r = drawScoreLine(a,b), st=$('statusB');
+  if (n<1e-9){ st.className='status'; st.innerHTML='<b>Every fruit scores 0</b>Both importance numbers are zero, so nothing counts. Move a slider.'; }
+  else if (r.state==='ok'){ st.className='status ok'; st.innerHTML='<b>Sorted. Every lemon scores below every orange.</b>The highest lemon scores '+fmt(r.maxL,2)+
+    ' and the lowest orange scores '+fmt(r.minO,2)+'. The green band is the empty gap between them. A wider gap is a safer sort. Try other values that also work.'; }
+  else if (r.state==='flip'){ st.className='status'; st.innerHTML='<b>Sorted, but upside down</b>Every orange now scores below every lemon. That also separates them. For the next step we want oranges to score high, so try positive importance numbers.'; }
+  else { st.className='status'; st.innerHTML='<b>Not sorted yet</b>Lemons and oranges overlap between '+fmt(r.bandA,2)+' and '+fmt(r.bandB,2)+
+    ' (the red band). '+r.inBand+' fruits sit in the overlap. Change the importance numbers until the band turns green.'; }
+}
+update();
+
+$('quiz').addEventListener('submit', ev=>{
+  ev.preventDefault();
+  const v=$('qin').value.trim(), m=$('qmsg');
+  if (v===''){ m.className='quizmsg err'; m.textContent='Enter an answer first.'; return; }
+  if (isNaN(Number(v))){ m.className='quizmsg err'; m.textContent='Enter a number.'; return; }
+  if (Number(v)===10){ m.className='quizmsg good'; m.textContent='Correct. (2 × 3) + (1 × 4) = 6 + 4 = 10.'; }
+  else { m.className='quizmsg err'; m.textContent='Not yet. Multiply the first numbers, multiply the second numbers, then add the two results.'; }
+});
+$('qin').addEventListener('input', ()=>{ $('qmsg').textContent=''; });
+</script>
+<script>
+// Added by tools/import_lemon.py: remember in this browser that the step is done. Nothing is sent anywhere.
+(function () {
+  var STEP = "ml/lemon-1", KEY = "funground-progress", button = document.getElementById("fg-done");
+  if (!button) return;
+  function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function show(done) {
+    button.dataset.done = done ? "true" : "false";
+    button.textContent = done ? "Done. Press to undo" : "Mark this step as done";
+  }
+  var here = !!read()[STEP];
+  show(here);
+  button.addEventListener("click", function () {
+    var all = read();
+    here = !here;
+    if (here) all[STEP] = true; else delete all[STEP];
+    try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* storage is off: the button still shows the change */ }
+    show(here);
+  });
+})();
+</script>
+</body>
+</html>
