@@ -24,10 +24,10 @@ without asking.
 
 - **A browser on every device.** Play is made for Chrome. Other browsers are not yet tested.
 - **No accounts.** Nothing on this site asks a learner to sign in.
-- **One slow first load.** The first time Play opens on a device, it downloads about 12 MB and the browser
+- **One slow first load.** The first time Play opens on a device, it downloads about 11 MB and the browser
   keeps it. Open Play once on each device before the session, or the whole room downloads at the same moment.
 - **Models are bigger.** A camera or microphone step downloads its model the first time, and Play asks before
-  it does. Do this before the session too.
+  it does: 8 to 16 MB each, about 46 MB for the four. Do this before the session too.
 - **Phones work.** Play has a layout for phones, in code and in blocks.
 - **A camera and a microphone** for "Meet a model". Each sketch falls back to a photo when there is no camera.
 
