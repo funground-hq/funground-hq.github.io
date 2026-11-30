@@ -21,6 +21,7 @@
 
 import { createEditor } from "./vendor/codemirror.js";
 import { createBlocksView } from "./blocks.js";
+import { GUIDES } from "./guides.js";
 import * as myFiles from "./myfiles.js";
 import { makeZip, readZip, ZipError } from "./zip.js";
 
@@ -31,6 +32,10 @@ const play = document.getElementById("funground-play");
 // remember, recall and the My files store below), so an embedded copy never changes the learner's own Play.
 const embed = new URLSearchParams(location.search).get("embed") === "1";
 if (embed) document.documentElement.classList.add("fg-embed");
+
+// A guide (S-368, D-193 a): play/?guide=first-five opens the starter sketch and shows guides.js's steps in the lesson panel. Not in an embed.
+const guideName = new URLSearchParams(location.search).get("guide");
+const guide = !embed && Object.hasOwn(GUIDES, guideName) ? GUIDES[guideName] : null;
 
 // Play on a phone (BF-15, BF-D-049). The screen's size decides what a phone is: a screen whose narrow side is under 600 CSS px.
 // A tablet or a touch laptop is not a phone and keeps the page it always had. It is decided here, and again when the window
@@ -298,9 +303,17 @@ const keepSave = element("button", { class: "fg-play__minebtn", type: "submit" }
 const keepCancel = element("button", { class: "fg-play__minebtn", type: "button" }, "Cancel");
 const keepForm = element("form", { class: "fg-lesson__form", hidden: "" },
   element("label", {}, "Say in a sentence why you chose this version.", keepNote), element("div", {}, keepSave, keepCancel));
+// A guide's part of the panel (S-368): three marks, the step, one line saying how it is going, and Next change once it has passed.
+const guideMarks = element("ol", { class: "fg-guide__marks", "aria-label": "Your changes" });
+const guideStep = element("p", { class: "fg-guide__step", tabindex: "-1" });
+const guideStatus = element("p", { class: "fg-guide__status", "aria-live": "polite" });
+const guideNext = element("button", { class: "fg-play__minebtn fg-guide__next", type: "button", hidden: "" });
+const guideBackLink = element("a", { class: "fg-guide__link" }, "Back to Learn to code");
+const guideDone = element("p", { class: "fg-guide__done", tabindex: "-1", hidden: "" });
+const guideBox = element("div", { class: "fg-guide", hidden: "" }, guideMarks, guideStep, guideStatus, guideNext, guideDone);
 const lessonPanel = element("section", { class: "fg-lesson", "aria-label": "Course lesson", hidden: "" },
   element("div", { class: "fg-lesson__head" }, lessonWhere, lessonBack, lessonToggle),
-  element("div", { class: "fg-lesson__body" }, lessonLead, lessonPredict, lessonCompare, lessonExtend, lessonKeep, keepForm));
+  element("div", { class: "fg-lesson__body" }, lessonLead, lessonPredict, lessonCompare, lessonExtend, lessonKeep, keepForm, guideBox));
 const divider = element("div", { class: "fg-play__divider", role: "separator", tabindex: "0", "aria-orientation": "vertical",
   "aria-label": "Share of the width between the code and the picture (arrow keys move it)" });
 
@@ -999,7 +1012,7 @@ helpButton.addEventListener("click", () => showHelp(help.hidden));
 document.addEventListener("pointerdown", (event) => {
   if (!help.hidden && !help.contains(event.target) && event.target !== helpButton) showHelp(false);
 });
-if (!embed && !recall(HELP_SEEN)) {
+if (!embed && !guide && !recall(HELP_SEEN)) {          // a guided visit has its own words: the help neither opens nor counts as seen
   if (isPhone) remember(HELP_SEEN, true);          // a phone has no note and no open help: Help holds both (BF-15)
   else if (phone.matches) { notice.hidden = false; remember(HELP_SEEN, true); }
   else showHelp(true);
@@ -1090,6 +1103,7 @@ function showReset() {
 function writeAddress() {
   const address = new URL(location.href);
   address.searchParams.delete("example");
+  if (!guideOn()) address.searchParams.delete("guide");
   if (key !== SHARED) address.hash = "";
   if (current) address.searchParams.set("example", current.id);
   history.replaceState(null, "", address);
@@ -1201,7 +1215,7 @@ async function open(wanted, autorun = false) {
   else if (useDraft) setStatus("Your unsaved changes are back. Reset goes back to the original.");
   else if (key === SHARED) setStatus(`Shared sketch: press Run.${skippedFiles ? ` ${skippedFiles === 1 ? "A file" : `${skippedFiles} files`} in the link could not be opened.` : ""}`);
   else if (previewReady) setStatus("Ready. Press Run.", "ready");
-  runWhenReady = autorun && !embed && key !== SHARED && !lesson();
+  runWhenReady = autorun && !embed && key !== SHARED && !lesson() && !guideOn();
   runOpened();
 }
 
@@ -1224,9 +1238,14 @@ const lesson = () => (key === SHARED ? undefined : current?.lesson);
 
 function showLesson() {
   const info = lesson();
-  lessonPanel.hidden = !info;
+  const guided = guideOn();
+  lessonPanel.classList.toggle("fg-lesson--guide", guided);
+  guideBox.hidden = !guided;
+  lessonPanel.hidden = !info && !guided;
   closeKeep();
+  if (guided) return startGuide();
   if (!info) return;
+  lessonBack.textContent = "Back to the lesson";
   lessonWhere.textContent = `Lesson ${info.number} · ${info.section}${info.stage === "extend" ? " · Extend" : ""}`;
   lessonBack.href = info.back;
   lessonLead.hidden = info.stage !== "extend";
@@ -1254,6 +1273,117 @@ extendButton.addEventListener("click", () => {
 lessonToggle.addEventListener("click", () => {
   lessonPanel.classList.toggle("is-open");
   showLessonStage();
+});
+
+// ---- a guide in the lesson panel (S-368, D-193 a)
+//
+// The guide shows one change at a time and marks the line to change in the editor. The step's line is found by its anchor on
+// every edit. A step passes only when a Run has started the sketch and its line no longer has the old text: never while typing.
+
+let guideAt = 0;                  // the step shown (steps.length: all done)
+let guideRun = "waiting";         // "waiting" (no Run yet on this step), "tried" (it ran, the line is not changed), "stopped" (the Run ended in an error), "passed"
+let guidePassedThisRun = false;   // the step passed on "started", which comes before the first draw(): an error in this same Run takes it back
+
+// A guide goes with the starter sketch only: another sketch shows the panel as usual.
+const guideOn = () => guide !== null && key === STARTER;
+
+// The part of a line before its comment: a # inside a string ("#ff0000") does not start one.
+function codeOf(line) {
+  let quote = "";
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (quote) {
+      if (c === quote) quote = "";
+    } else if (c === '"' || c === "'") {
+      quote = c;
+    } else if (c === "#") {
+      return line.slice(0, i);
+    }
+  }
+  return line;
+}
+
+// The 1-based number of the first line whose code has the step's anchor, or 0.
+const guideLineOf = (step) => mainText().split("\n").findIndex((line) => codeOf(line).includes(step.anchor)) + 1;
+
+// Does the code still have `text` as it was? As a whole: 80 is not in 800 or 1.80.
+function stillHas(code, text) {
+  const joins = (character) => character !== undefined && /[\w.]/.test(character);
+  for (let at = code.indexOf(text); at !== -1; at = code.indexOf(text, at + 1)) {
+    if (!joins(code[at - 1]) && !joins(code[at + text.length])) return true;
+  }
+  return false;
+}
+
+function startGuide() {
+  guideAt = 0;
+  guideRun = "waiting";
+  guideBackLink.href = guide.back;
+  lessonWhere.textContent = guide.where;
+  lessonBack.href = guide.back;
+  lessonBack.textContent = "Back to the step";
+  lessonPanel.classList.add("is-open");                      // on a phone the head opens the rest: a guided visit starts open
+  showLessonStage();
+  showGuide();
+  revealGuideLine();
+}
+
+// Once per step, never on typing: the marked line goes to the middle of the editor's visible part, and the page scrolls to the editor
+// if it is below the fold (a phone). The editor is not focused and its selection does not move: that would open a phone's keyboard.
+function revealGuideLine() {
+  mainEditor.editor.revealGuide();
+  editorBox.scrollIntoView({ block: "nearest" });
+}
+
+function showGuide() {
+  if (!guideOn()) return;
+  const steps = guide.steps;
+  const done = guideAt === steps.length;
+  const step = steps[guideAt];
+  const line = done ? 0 : guideLineOf(step);
+  guideMarks.replaceChildren(...steps.map((each, i) => {
+    const state = i < guideAt ? "done" : i === guideAt ? "now" : "todo";
+    const words = { done: "done", now: "now", todo: "to do" }[state];
+    return element("li", { "data-state": state, "aria-label": `Change ${i + 1}, ${words}` }, state === "done" ? "✓" : String(i + 1));
+  }));
+  guideStep.hidden = done;
+  guideStatus.hidden = done;
+  guideDone.hidden = !done;
+  guideNext.hidden = done || guideRun !== "passed";
+  if (done) {
+    guideDone.replaceChildren(`${guide.done} `, guideBackLink);
+    mainEditor.editor.clearGuide();
+    return;
+  }
+  guideStep.replaceChildren(element("strong", {}, `Change ${guideAt + 1} of ${steps.length}.`), ` ${step.text}`);
+  guideNext.textContent = guideAt === steps.length - 1 ? "Finish" : "Next change";
+  const say = guideRun === "passed" ? step.praise
+    : line === 0 ? "I cannot find that line. Press Reset to start again, or choose the starter sketch."
+    : guideRun === "stopped" ? "The sketch stopped. Read the message, fix it, then press Run."
+    : guideRun === "tried" ? `That line still has ${step.old}. Change it, then press Run.`
+    : "I check your code when you press Run.";
+  if (guideStatus.textContent !== say) guideStatus.textContent = say;                // the same words are not read out again on every key
+  if (line) mainEditor.editor.markGuide(line);
+  else mainEditor.editor.clearGuide();
+}
+
+// A Run has started the sketch: the step passes now, or it does not.
+function checkGuide() {
+  if (!guideOn() || guideAt === guide.steps.length || guideRun === "passed") return;
+  const step = guide.steps[guideAt];
+  const line = guideLineOf(step);
+  const code = line ? codeOf(mainText().split("\n")[line - 1]) : "";
+  guideRun = line && !stillHas(code, step.old) ? "passed" : "tried";
+  guidePassedThisRun = guideRun === "passed";
+  showGuide();
+}
+
+guideNext.addEventListener("click", () => {
+  guideAt += 1;
+  guideRun = "waiting";
+  showGuide();
+  revealGuideLine();
+  (guideAt === guide.steps.length ? guideDone : guideStep).focus({ preventScroll: true });      // keyboard and screen-reader users land on the new words
 });
 
 function closeKeep() {
@@ -2124,6 +2254,7 @@ function edited() {
   showLineCount();
   updateStill();
   showOpenInPlay();
+  showGuide();
   clearTimeout(autoTimer);
   if (autoRun.checked && previewReady) autoTimer = setTimeout(runSketch, AUTO_RUN_MS);
 }
@@ -2134,6 +2265,7 @@ resetButton.addEventListener("click", () => {
   sharedFiles = copyFiles(originalFiles);
   mainCode = original;
   replaceText(original);
+  showGuide();                                   // setting the text took the guide's line off
   showTabs();
   showReset();
   showLineCount();
@@ -2461,6 +2593,7 @@ const handlers = {
     sketchSize = { width: message.width, height: message.height };
     fitPicture();
     tellGuides();
+    checkGuide();
     const running = "Running. Click the picture to give it the mouse and keys.";
     if (beforeModel) beforeModel = { text: running, kind: "running" };   // a model is still getting ready: its line stays, this one comes after
     else setStatus(running, "running");
@@ -2478,6 +2611,10 @@ const handlers = {
       // A sketch whose Python failed (S-333) finishes after "restarting": the wait for the new Python is the news, and the
       // error is already in the output.
     } else if (message.reason === "error") {
+      if (guideOn() && (guideRun !== "passed" || guidePassedThisRun)) {
+        guideRun = "stopped";
+        showGuide();
+      }
       setStatus(errorPlace === null ? "Your sketch stopped with an error." : `Your sketch stopped with an error on ${placeText(errorPlace)}.`, "error");
     } else if (message.reason === "ended") {
       setStatus(`Finished in ${((performance.now() - startedAt) / 1000).toFixed(1)} s.`, "ready");
@@ -2504,6 +2641,7 @@ async function runSketch() {
   const withKept = { ...await keptBytes(), ...files, ...written };
   ranOnce = true;
   drawn = false;
+  guidePassedThisRun = false;
   hideFocus();
   if (lesson()) showLessonStage();
   clearOutput();
@@ -2884,6 +3022,10 @@ shareButton.addEventListener("click", async () => {
 // ---- start
 
 async function openFromAddress() {
+  if (guide) {                          // a guided visit opens the starter sketch (and its draft), whatever else the address says
+    await open(STARTER);
+    return;
+  }
   const code = sharedCode();
   if (code) {
     try {

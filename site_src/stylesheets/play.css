@@ -301,6 +301,21 @@ html.fg-focus .fg-play__leavefocus { margin-left: auto; }
   .fg-lesson:not(.is-open) .fg-lesson__body { display: none; }
 }
 
+/* A guide in the same panel (S-368, D-193 a): it shows its own part and hides the lesson's lines. The marks are done (a tick on gold),
+   now (an outline) and to do (quiet). The editor marks the line to change in gold (entry.js, .cm-guide-line). */
+.fg-lesson--guide .fg-lesson__lead, .fg-lesson--guide .fg-lesson__predict, .fg-lesson--guide .fg-lesson__compare,
+.fg-lesson--guide .fg-lesson__extend, .fg-lesson--guide .fg-lesson__keep, .fg-lesson--guide .fg-lesson__form { display: none; }
+.fg-guide__marks { display: flex; gap: var(--space-2); list-style: none; margin: var(--space-1) 0 0; padding: 0; }
+.fg-guide__marks li { box-sizing: border-box; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--dot); color: var(--ink-muted);
+  font: 700 12px/19px var(--font-body); text-align: center; }
+.fg-guide__marks li[data-state="now"] { border-color: var(--ink); color: var(--ink); }
+.fg-guide__marks li[data-state="done"] { background: var(--gold); border-color: var(--gold); color: #191970; }
+.fg-guide .fg-guide__step { border-left-color: var(--gold); }
+.fg-guide__step { font-size: 15px; }
+.fg-guide__status { color: var(--ink-muted); }
+.fg-guide__next { margin-top: var(--space-2); }
+.fg-guide__link { color: var(--link); text-decoration: underline; }
+
 /* My files (S-221): a list that opens under the sketch's buttons. */
 .fg-play__files { border-bottom: 1.5px solid var(--dot); padding: 6px var(--space-4); font: 400 13px/1.4 var(--font-body); color: var(--ink); }
 .fg-play__files summary { cursor: pointer; font-weight: 700; }

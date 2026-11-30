@@ -23,7 +23,7 @@ make three changes. Press Run after each one.
 
 You have just changed a program three times. That is what coding is.
 
-- [Open Play and make the three changes](../play/index.md){ data-step="code/first-five" } · Level 1 · 5 minutes
+- <a href="../../play/?guide=first-five" data-step="code/first-five">Open Play and make the three changes</a> · Level 1 · 5 minutes
 
 ## 2. See your code as blocks
 

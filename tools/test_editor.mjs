@@ -4874,6 +4874,167 @@ print("written")
     await page.close();
     return "puppet.py as a tab";
   });
+
+  // ---- a guide in the lesson panel (S-368, D-193 a): play/?guide=first-five
+  const guideLines = (page) => page.evaluate(() => [...document.querySelectorAll(".cm-guide-line")].map((line) => line.textContent));
+  const guideStatus = (page) => page.locator(".fg-guide__status").innerText();
+  const waitForGuideStatus = (page, text) => page.waitForFunction((words) => document.querySelector(".fg-guide__status")?.textContent === words, text, { timeout: 20000 });
+  const nextButton = (page) => page.locator(".fg-guide__next");
+  // Changes some of the code's text as a learner does: the whole text is typed again.
+  async function changeCode(page, from, to) {
+    const text = await editorText(page);
+    assert(text.includes(from), `the code has no ${from}`);
+    await typeCode(page, text.replace(from, to));
+  }
+  const guideShot = async (page, name) => {
+    if (!shotsDir) return;
+    await page.screenshot({ path: path.join(shotsDir, `${name}.png`) });
+    await page.evaluate(() => document.body.setAttribute("data-md-color-scheme", "slate"));
+    await sleep(200);
+    await page.screenshot({ path: path.join(shotsDir, `${name}_dark.png`) });
+    await page.evaluate(() => document.body.setAttribute("data-md-color-scheme", "default"));
+  };
+
+  await check(133, "a plain visit, an example and an embed show no guide: the lesson panel stays hidden and no line is marked (S-368)", async () => {
+    for (const query of ["", `&example=${FIRST_SKETCH}`, "&guide=nothing", `&example=${FIRST_SKETCH}&embed=1&guide=first-five`]) {
+      const page = await freshEditor(query);
+      assert(!(await page.locator(".fg-lesson").isVisible()), `the lesson panel shows for "${query}"`);
+      assert((await page.locator(".cm-guide-line").count()) === 0, `a line is marked for "${query}"`);
+      assert((await page.locator(".fg-lesson--guide").count()) === 0, `the guide is on for "${query}"`);
+      await page.close();
+    }
+  });
+
+  await check(134, "a guided visit: one change at a time, the line marked and followed, passes only on a Run that started, an error is said, Finish shows the way back (S-368)", async () => {
+    const page = await freshEditor(`&example=${FIRST_SKETCH}&guide=first-five`);      // the guide wins: it opens the starter sketch
+    await noAutoRun(page);
+    assert((await page.locator(".fg-play__choose").inputValue()) === "starter", "the guide did not open the starter sketch");
+    assert(await page.locator(".fg-lesson").isVisible(), "no panel");
+    assert((await page.locator(".fg-lesson__where").innerText()) === "Learn to code · Your first five minutes", "the panel does not say where it is");
+    assert((await page.locator(".fg-guide__step").innerText()).startsWith("Change 1 of 3."), `the step says ${await page.locator(".fg-guide__step").innerText()}`);
+    assert(!(await page.locator("#fg-play-help").isVisible()), "the help opened on a guided visit");
+    assert((await page.evaluate(() => localStorage.getItem("funground.play.helpSeen"))) === null, "a guided visit marked the help as seen");
+    for (const hidden of [".fg-lesson__predict", ".fg-lesson__compare", ".fg-lesson__keep"]) {
+      assert(!(await page.locator(hidden).isVisible()), `${hidden} shows in a guide`);
+    }
+    const marked = await guideLines(page);
+    assert(marked.length === 1 && marked[0].includes("f.background("), `the marked lines are ${JSON.stringify(marked)}`);
+    assert((await guideStatus(page)) === "I check your code when you press Run.", `the status says "${await guideStatus(page)}"`);
+    assert(!(await nextButton(page).isVisible()), "Next change shows before any change");
+    assert((await page.locator(".fg-lesson__back").getAttribute("href")) === "../learn/code/", "the back link is not the guide's");
+    assert((await page.locator(".fg-lesson__back").innerText()) === "Back to the step", "the back link has the wrong words");
+    await guideShot(page, "guided_step1");
+
+    // Typing is not checked; a Run of the unchanged sketch does not pass.
+    await runButton(page).click();
+    await waitForGuideStatus(page, 'That line still has "navy". Change it, then press Run.');
+    assert(!(await nextButton(page).isVisible()), "Next change shows for an unchanged line");
+
+    // A colour funground does not know: draw() raises after "started", so the step may pass for a moment and must then be taken back.
+    await changeCode(page, '"navy"', '"blorp"');
+    await page.evaluate(() => {
+      window.__guideSaid = [];
+      new MutationObserver(() => window.__guideSaid.push(document.querySelector(".fg-guide__status").textContent))
+        .observe(document.querySelector(".fg-guide__status"), { childList: true, characterData: true, subtree: true });
+    });
+    await runButton(page).click();
+    await waitForGuideStatus(page, "The sketch stopped. Read the message, fix it, then press Run.");
+    assert(!(await nextButton(page).isVisible()), "an error in draw() left the step passed");
+    const said = await page.evaluate(() => window.__guideSaid);
+    await changeCode(page, '"blorp"', '"plum"');
+    await sleep(300);
+    assert(!(await nextButton(page).isVisible()), "typing passed the step before a Run");
+    await runButton(page).click();
+    await waitForGuideStatus(page, "The background changed.");
+    assert(await nextButton(page).isVisible() && (await nextButton(page).innerText()) === "Next change", "no Next change after the step passed");
+    await nextButton(page).click();
+    assert((await page.locator(".fg-guide__step").innerText()).startsWith("Change 2 of 3."), "step 2 is not shown");
+    const second = await guideLines(page);
+    assert(second.length === 1 && second[0].includes("f.fill("), `step 2 marks ${JSON.stringify(second)}`);
+    assert((await guideStatus(page)) === "I check your code when you press Run.", "step 2 starts with the old status");
+    await guideShot(page, "guided_step2");
+
+    // A new line above: the mark stays on the line the step names.
+    await page.locator(".cm-content").click();
+    await page.keyboard.press("Control+Home");
+    await page.keyboard.press("Enter");
+    const moved = await guideLines(page);
+    assert(moved.length === 1 && moved[0].includes("f.fill("), `after a new line the mark is on ${JSON.stringify(moved)}`);
+
+    // A bad edit: the sketch stops with an error and the step does not pass.
+    await changeCode(page, 'f.fill("tomato")', 'f.fill("tomato"');
+    await runButton(page).click();
+    await waitForGuideStatus(page, "The sketch stopped. Read the message, fix it, then press Run.");
+    assert(!(await nextButton(page).isVisible()), "an error passed the step");
+    await changeCode(page, 'f.fill("tomato"', 'f.fill("gold")');
+    await runButton(page).click();
+    await waitForGuideStatus(page, "The circle has a new colour.");
+    await nextButton(page).click();
+    assert((await page.locator(".fg-guide__step").innerText()).startsWith("Change 3 of 3."), "step 3 is not shown");
+    assert((await guideLines(page))[0]?.includes("f.circle("), "step 3 marks another line");
+    await changeCode(page, "f.mouse_y, 80)", "f.mouse_y, 120)");
+    await runButton(page).click();
+    await waitForGuideStatus(page, "The circle is a new size.");
+    assert((await nextButton(page).innerText()) === "Finish", "the last button is not Finish");
+    await nextButton(page).click();
+    const done = await page.locator(".fg-guide__done").innerText();
+    assert(done === "You changed a program three times. That is what coding is. Back to Learn to code", `the done text is "${done}"`);
+    assert((await page.locator(".fg-guide__done a").evaluate((a) => a.href)) === `${EDITOR}/learn/code/`, "the link does not reach Learn to code");
+    assert((await page.locator(".cm-guide-line").count()) === 0, "a line is still marked at the end");
+    assert(!(await page.locator(".fg-guide__step").isVisible()), "the last step still shows");
+    // The marks are all done.
+    assert((await page.locator(".fg-guide__marks li[data-state=done]").count()) === 3, "the three marks are not done");
+    await page.close();
+    return `with "blorp" the status went ${JSON.stringify(said)}`;
+  });
+
+  // The marked line is wholly in the window and not under the Read mode bar. Scrolling it there takes a moment.
+  async function markedLineIsSeen(page, when) {
+    const box = () => page.evaluate(() => {
+      const line = document.querySelector(".cm-guide-line").getBoundingClientRect();
+      const hint = document.querySelector(".fg-play__readhint");
+      const bar = hint && hint.offsetParent !== null ? hint.getBoundingClientRect() : null;
+      return { top: line.top, bottom: line.bottom, height: innerHeight, hintTop: bar ? bar.top : null };
+    });
+    let seen;
+    for (let i = 0; i < 20; i++) {
+      seen = await box();
+      if (seen.top >= 0 && seen.bottom <= seen.height && (seen.hintTop === null || seen.bottom <= seen.hintTop)) return;
+      await sleep(100);
+    }
+    throw new Error(`the marked line is not clear on screen at ${when}: ${JSON.stringify(seen)}`);
+  }
+
+  await check(135, "a guided visit on a phone (390 x 844): the panel starts open and the page does not scroll sideways (S-368)", async () => {
+    const phoneContext = await newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    try {
+      const page = await phoneContext.newPage();
+      watch(page);
+      await page.goto(`${EDITOR}/play/?preview=${PREVIEW}&guide=first-five`);
+      await page.addStyleTag({ content: "body { margin: 0; }" });
+      await runButton(page).waitFor();
+      await page.waitForFunction(() => document.querySelector(".fg-btn--run")?.disabled === false, null, { timeout: 60000 });
+      await sleep(300);
+      assert(await page.locator(".fg-lesson").isVisible(), "no panel");
+      assert(await page.locator(".fg-lesson.is-open").count() === 1, "the panel is not open");
+      assert(await page.locator(".fg-guide__step").isVisible(), "the step is hidden");
+      assert((await page.locator(".fg-lesson__toggle").innerText()) === "Hide", "the head's button does not say Hide");
+      assert((await guideLines(page)).length === 1, "no marked line");
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= 390), "the page scrolls sideways");
+      await markedLineIsSeen(page, "step 1");
+      await guideShot(page, "guided_phone_step1");
+      await changeCode(page, '"navy"', '"plum"');
+      await runButton(page).click();
+      await waitForGuideStatus(page, "The background changed.");
+      await nextButton(page).click();
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= 390), "the page scrolls sideways at step 2");
+      await markedLineIsSeen(page, "step 2");
+      assert(await page.evaluate(() => document.activeElement?.classList.contains("fg-guide__step")), "focus is not on the new step");
+      await guideShot(page, "guided_phone_step2");
+    } finally {
+      await phoneContext.close();
+    }
+  });
 } finally {
   await browser.close();
   for (const server of [editorServer, previewServer, strangerServer]) server.close();
