@@ -86,6 +86,11 @@ strong{font-weight:600;}
 .phase h3 a{color:var(--pine-deep);}
 .phase p{font-size:15.5px;color:var(--ink-soft);line-height:1.55;margin:0;}
 
+.maths{background:var(--card);border:2px dashed var(--ink-faint);border-radius:12px;padding:14px 18px;margin:18px 0;font-size:15.5px;line-height:1.6;}
+.maths__title{font-family:var(--serif);font-weight:600;font-size:16.5px;color:var(--pine-deep);margin:0 0 6px;}
+.maths p{margin:0 0 10px;}
+.maths p:last-child{margin-bottom:0;}
+.maths ul{margin:0 0 10px;padding-left:20px;}
 .callout{background:var(--pine);color:#F4F0E6;border-radius:16px;padding:24px 26px;margin:24px 0 0;}
 .callout .k{font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:12px;color:#BBD8D0;margin:0 0 8px;}
 .callout p{margin:0 0 14px;}
@@ -180,15 +185,15 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
 
 <nav class="stepbar" aria-label="Steps">
 <a href="index.html">Start</a>
-<a href="step1-dot-product.html"><span class="n" style="border:0;padding:0;background:none">1</span>Dot product</a>
-<a href="step2-perceptron.html"><span class="n" style="border:0;padding:0;background:none">2</span>Neuron by hand</a>
-<a href="step3-gradient-descent.html"><span class="n" style="border:0;padding:0;background:none">3</span>Learning</a>
-<a href="step4-python.html"><span class="n" style="border:0;padding:0;background:none">4</span>Python</a>
-<a href="step5-network.html"><span class="n" style="border:0;padding:0;background:none">5</span>Network</a>
-<a href="step6-nearest-neighbour.html"><span class="n" style="border:0;padding:0;background:none">6</span>Neighbours</a>
+<a href="nearest-neighbour.html"><span class="n" style="border:0;padding:0;background:none">1</span>Neighbours</a>
+<a href="dot-product.html"><span class="n" style="border:0;padding:0;background:none">2</span>Dot product</a>
+<a href="perceptron.html"><span class="n" style="border:0;padding:0;background:none">3</span>Neuron by hand</a>
+<a href="gradient-descent.html"><span class="n" style="border:0;padding:0;background:none">4</span>Learning</a>
+<a href="python.html"><span class="n" style="border:0;padding:0;background:none">5</span>Python</a>
+<a href="network.html"><span class="n" style="border:0;padding:0;background:none">6</span>Network</a>
 <span class="here" aria-current="page"><span class="n" style="border:0;padding:0;background:none">7</span>New fruit</span>
-<a href="step8-new-words.html"><span class="n" style="border:0;padding:0;background:none">8</span>New words</a>
-<a href="step9-picture-map.html"><span class="n" style="border:0;padding:0;background:none">9</span>Picture map</a>
+<a href="new-words.html"><span class="n" style="border:0;padding:0;background:none">8</span>New words</a>
+<a href="picture-map.html"><span class="n" style="border:0;padding:0;background:none">9</span>Picture map</a>
 </nav>
 <header class="hero">
   <div class="topline"></div>
@@ -239,9 +244,13 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
       </div>
       <div class="calc" id="avg" style="margin-top:14px"></div>
     </div>
-    <p style="margin-top:18px">The button uses two simple recipes. The <strong>centre</strong> is the average: add up the ten sizes and divide by ten, then do the same for colour.
-      The <strong>spread</strong> is a typical distance from that centre. Its exact recipe is: take each fruit's distance from the centre, square it,
-      average the squares, and take the square root. Working these four numbers out from the examples is the "learning" on this page.</p>
+    <p style="margin-top:18px">The button works out the four numbers from the lemons for you. The <strong>centre</strong> is the average of the lemons.
+      The <strong>spread</strong> is a typical distance from that centre. Working these four numbers out from the examples is the "learning" on this page.</p>
+    <aside class="maths" aria-label="The maths, if you want it"><p class="maths__title">The maths, if you want it</p>
+      <p>The button uses two simple recipes. The <strong>centre</strong> is the average: add up the ten sizes and divide by ten, then do the same for colour.</p>
+      <p>The <strong>spread</strong> is a typical distance from that centre. Its exact recipe is: take each fruit's distance from the centre, square it,
+        average the squares, and take the square root.</p>
+    </aside>
   </div>
 </section>
 
@@ -250,9 +259,13 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
   <div class="sec-body">
     <p>To make a new lemon we will start at the centre and move away from it by a random amount. The random amount must behave like the real lemons do:
       <strong>usually small, sometimes medium, rarely large</strong>. An ordinary random number does not do that. It lands anywhere with equal chance.</p>
-    <p>There is a simple way to get the behaviour we want. Take twelve ordinary random numbers, each between 0 and 1, and add them up.
-      The total could be anything from 0 to 12, but it is nearly always close to 6, for the same reason that the total of many dice is rarely very low or very high.
-      Subtract 6 and you have a number that is usually close to 0 and can be positive or negative. We call it a <strong>bell number</strong>.</p>
+    <p>There is a simple way to get the behaviour we want. It makes a number that is usually close to 0 and can be positive or negative.
+      We call it a <strong>bell number</strong>.</p>
+    <aside class="maths" aria-label="The maths, if you want it"><p class="maths__title">The maths, if you want it</p>
+      <p>Here is how a bell number is made. Take twelve ordinary random numbers, each between 0 and 1, and add them up.
+        The total could be anything from 0 to 12, but it is nearly always close to 6, for the same reason that the total of many dice is rarely very low or very high.
+        Subtract 6 and you have a bell number.</p>
+    </aside>
     <p>Press the buttons and watch where the bell numbers land.</p>
     <div class="widget">
       <svg id="bell" role="img" aria-label="Bar chart of bell numbers piling up in a bell shape around zero"></svg>
@@ -272,9 +285,17 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
       To make one new fruit it does three things:</p>
     <ul class="rules">
       <li><span class="mark">1</span><span><b>Choose a kind.</b> It picks "lemon" or "orange" at random. The slider sets how often it picks orange. In the basket, half the fruits are oranges, so 50% copies the basket.</span></li>
-      <li><span class="mark">2</span><span><b>Make the size.</b> size = centre size + (spread of size × a bell number)</span></li>
-      <li><span class="mark">3</span><span><b>Make the colour.</b> colour = centre colour + (spread of colour × another bell number)</span></li>
+      <li><span class="mark">2</span><span><b>Make the size.</b> It starts at the centre size and moves away by a random amount. The amount is usually small.</span></li>
+      <li><span class="mark">3</span><span><b>Make the colour.</b> It does the same for the colour score, with a new random amount.</span></li>
     </ul>
+    <aside class="maths" aria-label="The maths, if you want it"><p class="maths__title">The maths, if you want it</p>
+      <p>Each new number is made like this:</p>
+      <ul>
+        <li>size = centre size + (spread of size × a bell number)</li>
+        <li>colour = centre colour + (spread of colour × another bell number)</li>
+      </ul>
+      <p>A wide spread makes a big move, and a narrow spread makes a small one. The bell number decides how far and in which direction.</p>
+    </aside>
     <p style="margin-top:16px">The real fruits are shown small and pale. The fruits the machine makes are drawn as outlines.</p>
     <div class="widget">
       <div class="cols">
@@ -304,9 +325,13 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
     <p>So far we told the machine which fruits were lemons and which were oranges. Suppose we do not. All it gets is twenty unlabelled points.
       Can it still find two clouds? It can, by repeating two moves. It starts with two ovals placed on two fruits picked at random.</p>
     <ul class="rules">
-      <li><span class="mark">A</span><span><b>Share out the fruits.</b> For each fruit, ask how well it fits oval A and how well it fits oval B. A fruit close to A's centre belongs mostly to A. A fruit halfway belongs partly to both.</span></li>
-      <li><span class="mark">B</span><span><b>Move the ovals.</b> Each oval works out a new centre and spread from the fruits that belong to it, counting each fruit by how much it belongs.</span></li>
+      <li><span class="mark">A</span><span><b>Share out the fruits.</b> A fruit close to A's centre belongs mostly to A. A fruit halfway belongs partly to both.</span></li>
+      <li><span class="mark">B</span><span><b>Move the ovals.</b> Each oval moves to sit better on the fruits that belong to it.</span></li>
     </ul>
+    <aside class="maths" aria-label="The maths, if you want it"><p class="maths__title">The maths, if you want it</p>
+      <p><b>Move A, in detail.</b> For each fruit, ask how well it fits oval A and how well it fits oval B. A fruit close to A's centre belongs mostly to A. A fruit halfway belongs partly to both.</p>
+      <p><b>Move B, in detail.</b> Each oval works out a new centre and spread from the fruits that belong to it, counting each fruit by how much it belongs.</p>
+    </aside>
     <p style="margin-top:16px">One round is move A followed by move B. Each fruit's colour shows how it is shared: green for oval A, brown for oval B, and in-between shades when it is split.</p>
     <div class="widget">
       <div class="cols">
@@ -353,7 +378,7 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
       <p class="k">Next</p>
       <p>A fruit was made in one go: two numbers at once. Words are different, because a word is built letter after letter.
         In step 8 the machine <strong>makes new town names one letter at a time</strong>, the same way a chatbot produces text.</p>
-      <a class="go" href="step8-new-words.html">Go to step 8: make new words →</a>
+      <a class="go" href="new-words.html">Go to step 8: make new words →</a>
     </div>
   </div>
 </section>
@@ -611,7 +636,7 @@ function ghost(parent, x, y, kind){
 <script>
 // Added by tools/import_lemon.py: remember in this browser that the step is done. Nothing is sent anywhere.
 (function () {
-  var STEP = "ml/lemon-7", KEY = "funground-progress", button = document.getElementById("fg-done");
+  var STEP = "ml/lemon-new-fruit", KEY = "funground-progress", button = document.getElementById("fg-done");
   if (!button) return;
   function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function show(done) {

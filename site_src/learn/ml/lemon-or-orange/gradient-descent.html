@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Step 3: Let the machine learn (gradient descent)</title>
+<title>Step 4: Let the machine learn (gradient descent)</title>
 <style>
 :root{
   --paper:#FAF6EE; --paper-2:#F3EDE1; --card:#FFFDF8;
@@ -180,21 +180,21 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
 
 <nav class="stepbar" aria-label="Steps">
 <a href="index.html">Start</a>
-<a href="step1-dot-product.html"><span class="n" style="border:0;padding:0;background:none">1</span>Dot product</a>
-<a href="step2-perceptron.html"><span class="n" style="border:0;padding:0;background:none">2</span>Neuron by hand</a>
-<span class="here" aria-current="page"><span class="n" style="border:0;padding:0;background:none">3</span>Learning</span>
-<a href="step4-python.html"><span class="n" style="border:0;padding:0;background:none">4</span>Python</a>
-<a href="step5-network.html"><span class="n" style="border:0;padding:0;background:none">5</span>Network</a>
-<a href="step6-nearest-neighbour.html"><span class="n" style="border:0;padding:0;background:none">6</span>Neighbours</a>
-<a href="step7-new-fruit.html"><span class="n" style="border:0;padding:0;background:none">7</span>New fruit</a>
-<a href="step8-new-words.html"><span class="n" style="border:0;padding:0;background:none">8</span>New words</a>
-<a href="step9-picture-map.html"><span class="n" style="border:0;padding:0;background:none">9</span>Picture map</a>
+<a href="nearest-neighbour.html"><span class="n" style="border:0;padding:0;background:none">1</span>Neighbours</a>
+<a href="dot-product.html"><span class="n" style="border:0;padding:0;background:none">2</span>Dot product</a>
+<a href="perceptron.html"><span class="n" style="border:0;padding:0;background:none">3</span>Neuron by hand</a>
+<span class="here" aria-current="page"><span class="n" style="border:0;padding:0;background:none">4</span>Learning</span>
+<a href="python.html"><span class="n" style="border:0;padding:0;background:none">5</span>Python</a>
+<a href="network.html"><span class="n" style="border:0;padding:0;background:none">6</span>Network</a>
+<a href="new-fruit.html"><span class="n" style="border:0;padding:0;background:none">7</span>New fruit</a>
+<a href="new-words.html"><span class="n" style="border:0;padding:0;background:none">8</span>New words</a>
+<a href="picture-map.html"><span class="n" style="border:0;padding:0;background:none">9</span>Picture map</a>
 </nav>
 <header class="hero">
   <div class="topline"></div>
-  <p class="eyebrow">Step 3 of 9 · Lemon or orange?</p>
+  <p class="eyebrow">Step 4 of 9 · Lemon or orange?</p>
   <h1>Let the machine <em>find its own knobs</em></h1>
-  <p class="lede">In step 2 you turned three knobs by hand until the neuron sorted the basket. On this page the machine
+  <p class="lede">In step 3 you turned three knobs by hand until the neuron sorted the basket. On this page the machine
     does that itself. It needs two things: <strong>one number that says how wrong it is right now</strong>, and
     <strong>a rule that says which way to turn each knob</strong>. The rule is called gradient descent.</p>
 </header>
@@ -203,7 +203,7 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
   <div class="sec-head"><span class="sec-num">1</span><h2>Where we are</h2></div>
   <div class="sec-body">
     <p>We have 10 lemons and 10 oranges. Each fruit has a <strong>size</strong> in centimetres and a
-      <strong>colour score</strong> from 0 (pure yellow) to 10 (deep orange). The neuron from step 2 works like this:</p>
+      <strong>colour score</strong> from 0 (pure yellow) to 10 (deep orange). The neuron from step 3 works like this:</p>
     <p class="calc">score = (weight for size × size) + (weight for colour × colour score)<br>
       If the score is above the cutoff, say <b>orange</b>. Otherwise say <b>lemon</b>.</p>
     <p>So the neuron has three knobs: two weights and one cutoff. The question for this page is:
@@ -325,7 +325,7 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
   <div class="sec-body">
     <div class="cards">
       <div class="card"><p class="tag">The list of slopes</p><h3>Gradient</h3>
-        <p>One slope per knob, written as a list. It is a vector, like the fruit in step 1. Here it has three numbers.</p></div>
+        <p>One slope per knob, written as a list. It is a vector, like the fruit in step 2. Here it has three numbers.</p></div>
       <div class="card"><p class="tag">The step size</p><h3>Learning rate</h3>
         <p>How far the knobs move in each step. Too small is slow. Too big jumps over the valley.</p></div>
       <div class="card"><p class="tag">The rule</p><h3>Gradient descent</h3>
@@ -347,9 +347,9 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
     <div class="callout">
       <p class="k">Next</p>
       <p>A dot product gave a score. A cutoff turned the score into a decision. Gradient descent found the knobs.
-        Those three small ideas together are a machine that learns from examples. In step 4 you
+        Those three small ideas together are a machine that learns from examples. In step 5 you
         <strong>write that machine as a short Python program</strong> and run it.</p>
-      <a class="go" href="step4-python.html">Go to step 4: write it in Python →</a>
+      <a class="go" href="python.html">Go to step 5: write it in Python →</a>
     </div>
   </div>
 </section>
@@ -627,7 +627,7 @@ function fruitChart(id){
 <script>
 // Added by tools/import_lemon.py: remember in this browser that the step is done. Nothing is sent anywhere.
 (function () {
-  var STEP = "ml/lemon-3", KEY = "funground-progress", button = document.getElementById("fg-done");
+  var STEP = "ml/lemon-gradient-descent", KEY = "funground-progress", button = document.getElementById("fg-done");
   if (!button) return;
   function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function show(done) {

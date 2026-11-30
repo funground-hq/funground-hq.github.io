@@ -13,7 +13,7 @@ room needs, and what is still being written.
 |---|---|---|
 | give a first taste of coding | Steps 1 and 2 of [Learn to code](../learn/code.md): three changes to a sketch, then the same sketch as blocks | 20 to 30 minutes |
 | show what AI is, and where it fails | [Meet a model](../learn/ml/meet-a-model.md): five models and a "break it" task with three questions to discuss | 45 minutes |
-| show how a machine learns | Steps 1 to 3 of ["Lemon or orange?"](../learn/ml/lemon-or-orange/index.html): a score, a neuron tuned by hand, a neuron that tunes itself | 30 to 45 minutes |
+| show how a machine learns | Steps 2 to 4 of ["Lemon or orange?"](../learn/ml/lemon-or-orange/dot-product.html): a score, a neuron tuned by hand, a neuron that tunes itself | 30 to 45 minutes |
 | teach design through code | The course [Creative practice with funground](../course/index.md): 11 lessons, each with an assignment and questions for review | 60 to 90 minutes a lesson |
 | run a making session | The [projects](../guide/18_projects.md): each has three stages and ends with challenge cards | one to three sessions |
 

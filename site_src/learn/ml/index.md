@@ -31,29 +31,28 @@ your browser. Start with [what this part is about](meet-a-model.md).
 
 A basket holds 10 lemons and 10 oranges. Each fruit is two numbers: its size and its colour. You build a
 machine that reads those two numbers and says which fruit it is. Every step is one page with something to
-operate, and takes a few minutes. Do them in order. Start with [the problem](lemon-or-orange/index.html).
+operate, and takes a few minutes. Do them in order. Step 1 comes first because you may have used it already in "Teach by example". Start with [the problem](lemon-or-orange/index.html).
 
-- [Step 1: One score from two numbers](lemon-or-orange/step1-dot-product.html){ data-step="ml/lemon-1" } · Level 1 · the dot product
-- [Step 2: Build a neuron by hand](lemon-or-orange/step2-perceptron.html){ data-step="ml/lemon-2" } · Level 1 · the perceptron
-- [Step 3: Let the machine find its own knobs](lemon-or-orange/step3-gradient-descent.html){ data-step="ml/lemon-3" } · Level 2 · gradient descent
-- [Step 4: Write the same neuron in Python](lemon-or-orange/step4-python.html){ data-step="ml/lemon-4" } · Level 2 · a short program you run on the page
-- [Step 5: Many neurons working together](lemon-or-orange/step5-network.html){ data-step="ml/lemon-5" } · Level 3 · a neural network and backpropagation
+- [Step 1: Sort by remembering the examples](lemon-or-orange/nearest-neighbour.html){ data-step="ml/lemon-nearest-neighbour" } · Level 1 · nearest neighbour
+- [Step 2: One score from two numbers](lemon-or-orange/dot-product.html){ data-step="ml/lemon-dot-product" } · Level 1 · the dot product
+- [Step 3: Build a neuron by hand](lemon-or-orange/perceptron.html){ data-step="ml/lemon-perceptron" } · Level 1 · the perceptron
+- [Step 4: Let the machine find its own knobs](lemon-or-orange/gradient-descent.html){ data-step="ml/lemon-gradient-descent" } · Level 2 · gradient descent
+- [Step 5: Write the same neuron in Python](lemon-or-orange/python.html){ data-step="ml/lemon-python" } · Level 2 · a short program you run in Play
+- [Step 6: Many neurons working together](lemon-or-orange/network.html){ data-step="ml/lemon-network" } · Level 3 · a neural network and backpropagation
 
-## 3. Another way to sort
+## 3. Remembering, in Python
 
-No knobs and no training this time. The machine keeps every example and lets the closest ones vote. You have
-met this already: "Teach by example" in part 1 works the same way.
+Step 1 sorts by remembering the examples. Here is the same idea in a sketch you can run and change.
 
-- [Step 6: Sort by remembering the examples](lemon-or-orange/step6-nearest-neighbour.html){ data-step="ml/lemon-6" } · Level 2 · nearest neighbour
 - [The same idea in Python: teach with numbers](../../gallery/models/12_teach_with_numbers.md){ data-step="ml/numbers" } · Level 3 · a sketch that turns a pose into seven numbers and finds the nearest one it was taught
 
 ## 4. Machines that make
 
-Steps 1 to 6 built machines that sort. These three build machines that make new things.
+Steps 1 to 6 built machines that sort. These three build machines that make new things. They are look and play pages: the main text needs no maths, and the maths sits in boxes for whoever wants it.
 
-- [Step 7: Make new fruit](lemon-or-orange/step7-new-fruit.html){ data-step="ml/lemon-7" } · Level 2 · a Gaussian mixture model
-- [Step 8: Make new words, one letter at a time](lemon-or-orange/step8-new-words.html){ data-step="ml/lemon-8" } · Level 2 · how a chatbot builds its answer
-- [Step 9: A chart the machine draws itself](lemon-or-orange/step9-picture-map.html){ data-step="ml/lemon-9" } · Level 3 · a variational autoencoder
+- [Step 7: Make new fruit](lemon-or-orange/new-fruit.html){ data-step="ml/lemon-new-fruit" } · Level 2 · a Gaussian mixture model
+- [Step 8: Make new words, one letter at a time](lemon-or-orange/new-words.html){ data-step="ml/lemon-new-words" } · Level 2 · how a chatbot builds its answer
+- [Step 9: A chart the machine draws itself](lemon-or-orange/picture-map.html){ data-step="ml/lemon-picture-map" } · Level 3 · a variational autoencoder
 
 ## 5. Build with a model
 

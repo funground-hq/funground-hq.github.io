@@ -31,9 +31,9 @@ Six steps from [Learn to code](code.md). Do them in Play.
 Four steps from [How machines learn](ml/index.md).
 
 - [Teach by example](ml/meet-a-model.md#5-teach-by-example){ data-step="make/meet-5" } · Level 1 · 10 minutes
-- [Step 1: One score from two numbers](ml/lemon-or-orange/step1-dot-product.html){ data-step="make/lemon-1" } · Level 1
-- [Step 2: Build a neuron by hand](ml/lemon-or-orange/step2-perceptron.html){ data-step="make/lemon-2" } · Level 1
-- [Step 6: Sort by remembering the examples](ml/lemon-or-orange/step6-nearest-neighbour.html){ data-step="make/lemon-6" } · Level 2
+- [Step 1: Sort by remembering the examples](ml/lemon-or-orange/nearest-neighbour.html){ data-step="make/lemon-nearest-neighbour" } · Level 1
+- [Step 2: One score from two numbers](ml/lemon-or-orange/dot-product.html){ data-step="make/lemon-dot-product" } · Level 1
+- [Step 3: Build a neuron by hand](ml/lemon-or-orange/perceptron.html){ data-step="make/lemon-perceptron" } · Level 1
 
 ## 3. From the screen to card
 

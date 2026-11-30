@@ -180,15 +180,15 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
 
 <nav class="stepbar" aria-label="Steps">
 <a href="index.html">Start</a>
-<a href="step1-dot-product.html"><span class="n" style="border:0;padding:0;background:none">1</span>Dot product</a>
-<a href="step2-perceptron.html"><span class="n" style="border:0;padding:0;background:none">2</span>Neuron by hand</a>
-<a href="step3-gradient-descent.html"><span class="n" style="border:0;padding:0;background:none">3</span>Learning</a>
-<a href="step4-python.html"><span class="n" style="border:0;padding:0;background:none">4</span>Python</a>
-<a href="step5-network.html"><span class="n" style="border:0;padding:0;background:none">5</span>Network</a>
-<a href="step6-nearest-neighbour.html"><span class="n" style="border:0;padding:0;background:none">6</span>Neighbours</a>
-<a href="step7-new-fruit.html"><span class="n" style="border:0;padding:0;background:none">7</span>New fruit</a>
+<a href="nearest-neighbour.html"><span class="n" style="border:0;padding:0;background:none">1</span>Neighbours</a>
+<a href="dot-product.html"><span class="n" style="border:0;padding:0;background:none">2</span>Dot product</a>
+<a href="perceptron.html"><span class="n" style="border:0;padding:0;background:none">3</span>Neuron by hand</a>
+<a href="gradient-descent.html"><span class="n" style="border:0;padding:0;background:none">4</span>Learning</a>
+<a href="python.html"><span class="n" style="border:0;padding:0;background:none">5</span>Python</a>
+<a href="network.html"><span class="n" style="border:0;padding:0;background:none">6</span>Network</a>
+<a href="new-fruit.html"><span class="n" style="border:0;padding:0;background:none">7</span>New fruit</a>
 <span class="here" aria-current="page"><span class="n" style="border:0;padding:0;background:none">8</span>New words</span>
-<a href="step9-picture-map.html"><span class="n" style="border:0;padding:0;background:none">9</span>Picture map</a>
+<a href="picture-map.html"><span class="n" style="border:0;padding:0;background:none">9</span>Picture map</a>
 </nav>
 <header class="hero">
   <div class="topline"></div>
@@ -333,7 +333,7 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
     <p style="margin-top:18px">The third difference follows from the second. A counting table cannot work with a long memory.
       You saw the start of the problem at memory 3: most rows had been seen only once or twice, so the machine copied.
       With a memory of a thousand pieces, almost every row would never have been seen at all.</p>
-    <p>So a chatbot replaces the table with a <strong>neural network</strong>, built from the neurons of steps 2 and 5 and trained with the gradient descent of step 3.
+    <p>So a chatbot replaces the table with a <strong>neural network</strong>, built from the neurons of steps 3 and 6 and trained with the gradient descent of step 4.
       The network takes the context as input and gives a score for every possible next token. Because it works from weights and not from exact matches,
       it can give sensible scores for text it has never seen before.</p>
   </div>
@@ -351,7 +351,7 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
       <p class="k">Next</p>
       <p>A fruit was two numbers and a name was a short row of letters. A picture is a much longer list of numbers. In step 9 the machine
         <strong>squeezes pictures of handwritten digits into two numbers each</strong>, and draws its own chart of them.</p>
-      <a class="go" href="step9-picture-map.html">Go to step 9: a chart the machine draws itself →</a>
+      <a class="go" href="picture-map.html">Go to step 9: a chart the machine draws itself →</a>
     </div>
   </div>
 </section>
@@ -571,7 +571,7 @@ function drawSlip(row){
 <script>
 // Added by tools/import_lemon.py: remember in this browser that the step is done. Nothing is sent anywhere.
 (function () {
-  var STEP = "ml/lemon-8", KEY = "funground-progress", button = document.getElementById("fg-done");
+  var STEP = "ml/lemon-new-words", KEY = "funground-progress", button = document.getElementById("fg-done");
   if (!button) return;
   function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function show(done) {

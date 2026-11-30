@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Step 5: Many neurons working together (neural network)</title>
+<title>Step 6: Many neurons working together (neural network)</title>
 <style>
 :root{
   --paper:#FAF6EE; --paper-2:#F3EDE1; --card:#FFFDF8;
@@ -180,19 +180,19 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
 
 <nav class="stepbar" aria-label="Steps">
 <a href="index.html">Start</a>
-<a href="step1-dot-product.html"><span class="n" style="border:0;padding:0;background:none">1</span>Dot product</a>
-<a href="step2-perceptron.html"><span class="n" style="border:0;padding:0;background:none">2</span>Neuron by hand</a>
-<a href="step3-gradient-descent.html"><span class="n" style="border:0;padding:0;background:none">3</span>Learning</a>
-<a href="step4-python.html"><span class="n" style="border:0;padding:0;background:none">4</span>Python</a>
-<span class="here" aria-current="page"><span class="n" style="border:0;padding:0;background:none">5</span>Network</span>
-<a href="step6-nearest-neighbour.html"><span class="n" style="border:0;padding:0;background:none">6</span>Neighbours</a>
-<a href="step7-new-fruit.html"><span class="n" style="border:0;padding:0;background:none">7</span>New fruit</a>
-<a href="step8-new-words.html"><span class="n" style="border:0;padding:0;background:none">8</span>New words</a>
-<a href="step9-picture-map.html"><span class="n" style="border:0;padding:0;background:none">9</span>Picture map</a>
+<a href="nearest-neighbour.html"><span class="n" style="border:0;padding:0;background:none">1</span>Neighbours</a>
+<a href="dot-product.html"><span class="n" style="border:0;padding:0;background:none">2</span>Dot product</a>
+<a href="perceptron.html"><span class="n" style="border:0;padding:0;background:none">3</span>Neuron by hand</a>
+<a href="gradient-descent.html"><span class="n" style="border:0;padding:0;background:none">4</span>Learning</a>
+<a href="python.html"><span class="n" style="border:0;padding:0;background:none">5</span>Python</a>
+<span class="here" aria-current="page"><span class="n" style="border:0;padding:0;background:none">6</span>Network</span>
+<a href="new-fruit.html"><span class="n" style="border:0;padding:0;background:none">7</span>New fruit</a>
+<a href="new-words.html"><span class="n" style="border:0;padding:0;background:none">8</span>New words</a>
+<a href="picture-map.html"><span class="n" style="border:0;padding:0;background:none">9</span>Picture map</a>
 </nav>
 <header class="hero">
   <div class="topline"></div>
-  <p class="eyebrow">Step 5 of 9 · Lemon or orange?</p>
+  <p class="eyebrow">Step 6 of 9 · Lemon or orange?</p>
   <h1>Many neurons <em>working together</em></h1>
   <p class="lede">One neuron draws one straight line. On this page you meet a basket that no straight line can sort.
     You solve it with three neurons: <strong>two helpers that each draw a line, and a third that combines their answers</strong>.
@@ -210,7 +210,7 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
       <div class="card"><p class="tag">9 fruits</p><h3>Sweet limes (mosambi)</h3><p>As big as oranges, but yellow-green. Their colour score is low.</p></div>
       <div class="card"><p class="tag">8 fruits</p><h3>Kumquats</h3><p>A tiny citrus fruit, 2 to 4 cm wide, with deep orange skin. Their colour score is high.</p></div>
     </div>
-    <p style="margin-top:18px">The question is now: <strong>"Is this fruit an orange, or not?"</strong> Below is the neuron from step 2,
+    <p style="margin-top:18px">The question is now: <strong>"Is this fruit an orange, or not?"</strong> Below is the neuron from step 3,
       with its two weights and its cutoff. Try to get all 38 fruits right.</p>
     <div class="widget">
       <div class="cols">
@@ -290,9 +290,9 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
 <section>
   <div class="sec-head"><span class="sec-num">4</span><h2>Let the network find its own helpers</h2></div>
   <div class="sec-body">
-    <p>Now the machine trains all three neurons with gradient descent, exactly as in step 3. Two things change so that slopes exist everywhere:</p>
+    <p>Now the machine trains all three neurons with gradient descent, exactly as in step 4. Two things change so that slopes exist everywhere:</p>
     <ul class="rules">
-      <li><span class="mark">→</span><span><b>Every neuron gives a confidence from 0 to 1</b> through the squeeze from step 3, instead of a hard yes or no.</span></li>
+      <li><span class="mark">→</span><span><b>Every neuron gives a confidence from 0 to 1</b> through the squeeze from step 4, instead of a hard yes or no.</span></li>
       <li><span class="mark">→</span><span><b>Each helper may use both inputs.</b> So each helper has two weights and a cutoff, and its line can tilt.</span></li>
     </ul>
     <p style="margin-top:16px">That makes <strong>nine knobs</strong>: three for helper A, three for helper B, and three for the judge.
@@ -323,7 +323,7 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
 <section>
   <div class="sec-head"><span class="sec-num">5</span><h2>Nine slopes at once: passing the blame backwards</h2></div>
   <div class="sec-body">
-    <p>In step 4 the program found each slope by nudging one knob and working out the total error again.
+    <p>In step 5 the program found each slope by nudging one knob and working out the total error again.
       With nine knobs that still works. With millions of knobs it would mean millions of full error calculations for a single step.
       Networks use a faster method. It gets every slope from one pass forwards and one pass backwards.</p>
     <ul class="rules">
@@ -355,8 +355,9 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
     <div class="callout">
       <p class="k">Next</p>
       <p>Dot product, neuron, gradient descent, a program, a network. Large AI systems are built from these same parts.
-        Training a network took thousands of steps. In step 6 you meet a second way to sort, which needs <strong>no training at all</strong>.</p>
-      <a class="go" href="step6-nearest-neighbour.html">Go to step 6: sort by remembering →</a>
+        Training a network took thousands of steps. That finishes the machines that sort a fruit.
+        Next, in step 7, the machine does the opposite: it <strong>makes new fruit</strong>.</p>
+      <a class="go" href="new-fruit.html">Go to step 7: make new fruit →</a>
     </div>
   </div>
 </section>
@@ -667,7 +668,7 @@ let updateBlame = ()=>{};
 <script>
 // Added by tools/import_lemon.py: remember in this browser that the step is done. Nothing is sent anywhere.
 (function () {
-  var STEP = "ml/lemon-5", KEY = "funground-progress", button = document.getElementById("fg-done");
+  var STEP = "ml/lemon-network", KEY = "funground-progress", button = document.getElementById("fg-done");
   if (!button) return;
   function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function show(done) {

@@ -86,6 +86,10 @@ strong{font-weight:600;}
 .phase h3 a{color:var(--pine-deep);}
 .phase p{font-size:15.5px;color:var(--ink-soft);line-height:1.55;margin:0;}
 
+.maths{background:var(--card);border:2px dashed var(--ink-faint);border-radius:12px;padding:14px 18px;margin:18px 0;font-size:15.5px;line-height:1.6;}
+.maths__title{font-family:var(--serif);font-weight:600;font-size:16.5px;color:var(--pine-deep);margin:0 0 6px;}
+.maths p{margin:0 0 10px;}
+.maths p:last-child{margin-bottom:0;}
 .callout{background:var(--pine);color:#F4F0E6;border-radius:16px;padding:24px 26px;margin:24px 0 0;}
 .callout .k{font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:12px;color:#BBD8D0;margin:0 0 8px;}
 .callout p{margin:0 0 14px;}
@@ -180,14 +184,14 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
 
 <nav class="stepbar" aria-label="Steps">
 <a href="index.html">Start</a>
-<a href="step1-dot-product.html"><span class="n" style="border:0;padding:0;background:none">1</span>Dot product</a>
-<a href="step2-perceptron.html"><span class="n" style="border:0;padding:0;background:none">2</span>Neuron by hand</a>
-<a href="step3-gradient-descent.html"><span class="n" style="border:0;padding:0;background:none">3</span>Learning</a>
-<a href="step4-python.html"><span class="n" style="border:0;padding:0;background:none">4</span>Python</a>
-<a href="step5-network.html"><span class="n" style="border:0;padding:0;background:none">5</span>Network</a>
-<a href="step6-nearest-neighbour.html"><span class="n" style="border:0;padding:0;background:none">6</span>Neighbours</a>
-<a href="step7-new-fruit.html"><span class="n" style="border:0;padding:0;background:none">7</span>New fruit</a>
-<a href="step8-new-words.html"><span class="n" style="border:0;padding:0;background:none">8</span>New words</a>
+<a href="nearest-neighbour.html"><span class="n" style="border:0;padding:0;background:none">1</span>Neighbours</a>
+<a href="dot-product.html"><span class="n" style="border:0;padding:0;background:none">2</span>Dot product</a>
+<a href="perceptron.html"><span class="n" style="border:0;padding:0;background:none">3</span>Neuron by hand</a>
+<a href="gradient-descent.html"><span class="n" style="border:0;padding:0;background:none">4</span>Learning</a>
+<a href="python.html"><span class="n" style="border:0;padding:0;background:none">5</span>Python</a>
+<a href="network.html"><span class="n" style="border:0;padding:0;background:none">6</span>Network</a>
+<a href="new-fruit.html"><span class="n" style="border:0;padding:0;background:none">7</span>New fruit</a>
+<a href="new-words.html"><span class="n" style="border:0;padding:0;background:none">8</span>New words</a>
 <span class="here" aria-current="page"><span class="n" style="border:0;padding:0;background:none">9</span>Picture map</span>
 </nav>
 <header class="hero">
@@ -203,7 +207,7 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
   <div class="sec-head"><span class="sec-num">1</span><h2>A picture is a list of numbers</h2></div>
   <div class="sec-body">
     <p>The examples on this page are small pictures of handwritten digits, 8 squares wide and 8 squares high. Each square holds one number:
-      how much ink is in it, from <strong>0 (blank paper) to 16 (full ink)</strong>. So one picture is a list of 64 numbers. In the words of step 1, it is a vector with 64 numbers in it.</p>
+      how much ink is in it, from <strong>0 (blank paper) to 16 (full ink)</strong>. So one picture is a list of 64 numbers. In the words of step 2, it is a vector with 64 numbers in it.</p>
     <p>Pick a digit to see one example as a picture and as its 64 numbers.</p>
     <div class="widget">
       <div class="btns" id="pickA"></div>
@@ -231,9 +235,12 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
       <div class="card"><p class="tag">Network 1</p><h3>The encoder</h3><p>Takes the 64 numbers of a picture and gives out <b>2 numbers</b>. It squeezes.</p></div>
       <div class="card"><p class="tag">Network 2</p><h3>The decoder</h3><p>Takes those 2 numbers and gives out <b>64 numbers</b>, which is a picture again. It rebuilds.</p></div>
     </div>
-    <p style="margin-top:18px">The two networks are trained together with gradient descent, as in steps 3 and 5. The error is the difference between the original picture and the rebuilt one:
-      for each of the 64 squares, take the miss and square it, then add them all up. Nobody tells the encoder what its two numbers should mean.
+    <p style="margin-top:18px">The two networks are trained together with gradient descent, as in steps 4 and 6. The error is the difference between the original picture and the rebuilt one.
+      Nobody tells the encoder what its two numbers should mean.
       It has to find two numbers from which the decoder can rebuild the picture as well as possible.</p>
+    <aside class="maths" aria-label="The maths, if you want it"><p class="maths__title">The maths, if you want it</p>
+      <p>The error is worked out like this: for each of the 64 squares, take the miss and square it, then add them all up.</p>
+    </aside>
     <p>Pick a digit and compare the original with what comes back.</p>
     <div class="widget">
       <div class="btns" id="pickB"></div>
@@ -248,9 +255,11 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
     </div>
     <p style="margin-top:18px">The rebuilt picture is blurrier than the original, and small details are gone. Two numbers cannot hold everything that 64 numbers held.
       What they do hold is the main idea of the picture: which digit it is, and roughly how it is written.</p>
-    <p class="muted">About this model: the encoder and decoder each have one hidden layer of 64 neurons, about 8,800 knobs in total.
-      It was trained before this page was made, with 500 passes through the 1,797 pictures. That took about six seconds on an ordinary computer.
-      The trained knobs are stored inside this page, so everything you do here runs on your own device.</p>
+    <aside class="maths" aria-label="The maths, if you want it"><p class="maths__title">The maths, if you want it</p>
+      <p><b>About this model.</b> The encoder and decoder each have one hidden layer of 64 neurons, about 8,800 knobs in total.
+        It was trained before this page was made, with 500 passes through the 1,797 pictures. That took about six seconds on an ordinary computer.
+        The trained knobs are stored inside this page, so everything you do here runs on your own device.</p>
+    </aside>
   </div>
 </section>
 
@@ -294,9 +303,13 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
     <p>There is one extra trick in the training, and it is the reason dragging across the chart gives smooth results.</p>
     <p>If the two networks only had to rebuild each training picture, the encoder could scatter the pictures anywhere, with large gaps between them.
       The decoder would then never have practised on the gaps, and a point in a gap would decode to rubbish.</p>
-    <p>So during training the point is <strong>jiggled a little</strong> before it goes to the decoder: a small random amount is added to each of the two numbers,
-      made with a bell number from step 7. The decoder must still rebuild the right picture from the jiggled point. That forces nearby points to give similar pictures.
-      The training also pulls all points gently towards the middle of the chart, so the groups stay close together and leave few gaps.</p>
+    <p>So during training the point is <strong>jiggled a little</strong> before it goes to the decoder.
+      The decoder must still rebuild the right picture from the jiggled point. That forces nearby points to give similar pictures.
+      The training also pulls all points gently towards the middle of the chart.</p>
+    <aside class="maths" aria-label="The maths, if you want it"><p class="maths__title">The maths, if you want it</p>
+      <p><b>The jiggle.</b> A small random amount is added to each of the two numbers, made with a bell number from step 7.</p>
+      <p><b>The pull.</b> The training pulls all points gently towards the middle of the chart, so the groups stay close together and leave few gaps.</p>
+    </aside>
     <div class="cards">
       <div class="card"><p class="tag">Squeeze, then rebuild</p><h3>Autoencoder</h3><p>An encoder and a decoder trained together to reproduce their own input through a narrow middle.</p></div>
       <div class="card"><p class="tag">With the jiggle</p><h3>Variational autoencoder</h3><p>An autoencoder trained with the jiggle and the pull to the middle. Often shortened to VAE. The model on this page is one.</p></div>
@@ -327,7 +340,7 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
   <div class="sec-body">
     <p>Draw one digit in the box, large, with your finger or mouse. The page shrinks your drawing to 8 by 8 squares and gives it to the encoder.
       Your digit then gets a point on the chart like any other picture.</p>
-    <p>Once it is a point, we can use the method from step 6: find the stored examples that are <strong>closest to it on the chart</strong>.
+    <p>Once it is a point, we can use the method from step 1: find the stored examples that are <strong>closest to it on the chart</strong>.
       Those are the pictures the machine considers most similar to yours. Their vote is the machine's guess at what you wrote.</p>
     <div class="widget">
       <div class="cols">
@@ -350,7 +363,7 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
       </div>
     </div>
     <p style="margin-top:18px" class="muted">This guess is right less often than you might expect, and it helps to know why. Two numbers are a tight squeeze, so some groups overlap on the chart, especially 5, 8 and 7 near the middle.
-      Tested on the collection itself with the fair test from step 6, the vote of 5 neighbours is right for about 9 pictures in 10. Your drawing is also not made the same way as the examples, which were scanned from paper.
+      Tested on the collection itself with the fair test from step 1, the vote of 5 neighbours is right for about 9 pictures in 10. Your drawing is also not made the same way as the examples, which were scanned from paper.
       If it lands in the wrong group, look at "What the machine sees" to find out what it was given.</p>
     <p>Finding the nearest neighbours of an embedding is how "find similar" works in many systems: similar pictures, similar songs, similar documents.
       Those systems use far more than two numbers per item, but the lookup is the one you just used.</p>
@@ -635,7 +648,7 @@ function drawMap(canvas, z, marks){
 <script>
 // Added by tools/import_lemon.py: remember in this browser that the step is done. Nothing is sent anywhere.
 (function () {
-  var STEP = "ml/lemon-9", KEY = "funground-progress", button = document.getElementById("fg-done");
+  var STEP = "ml/lemon-picture-map", KEY = "funground-progress", button = document.getElementById("fg-done");
   if (!button) return;
   function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function show(done) {

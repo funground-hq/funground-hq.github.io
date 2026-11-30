@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Step 4: Write the neuron in Python</title>
+<title>Step 5: Write the neuron in Python</title>
 <style>
 :root{
   --paper:#FAF6EE; --paper-2:#F3EDE1; --card:#FFFDF8;
@@ -180,21 +180,21 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
 
 <nav class="stepbar" aria-label="Steps">
 <a href="index.html">Start</a>
-<a href="step1-dot-product.html"><span class="n" style="border:0;padding:0;background:none">1</span>Dot product</a>
-<a href="step2-perceptron.html"><span class="n" style="border:0;padding:0;background:none">2</span>Neuron by hand</a>
-<a href="step3-gradient-descent.html"><span class="n" style="border:0;padding:0;background:none">3</span>Learning</a>
-<span class="here" aria-current="page"><span class="n" style="border:0;padding:0;background:none">4</span>Python</span>
-<a href="step5-network.html"><span class="n" style="border:0;padding:0;background:none">5</span>Network</a>
-<a href="step6-nearest-neighbour.html"><span class="n" style="border:0;padding:0;background:none">6</span>Neighbours</a>
-<a href="step7-new-fruit.html"><span class="n" style="border:0;padding:0;background:none">7</span>New fruit</a>
-<a href="step8-new-words.html"><span class="n" style="border:0;padding:0;background:none">8</span>New words</a>
-<a href="step9-picture-map.html"><span class="n" style="border:0;padding:0;background:none">9</span>Picture map</a>
+<a href="nearest-neighbour.html"><span class="n" style="border:0;padding:0;background:none">1</span>Neighbours</a>
+<a href="dot-product.html"><span class="n" style="border:0;padding:0;background:none">2</span>Dot product</a>
+<a href="perceptron.html"><span class="n" style="border:0;padding:0;background:none">3</span>Neuron by hand</a>
+<a href="gradient-descent.html"><span class="n" style="border:0;padding:0;background:none">4</span>Learning</a>
+<span class="here" aria-current="page"><span class="n" style="border:0;padding:0;background:none">5</span>Python</span>
+<a href="network.html"><span class="n" style="border:0;padding:0;background:none">6</span>Network</a>
+<a href="new-fruit.html"><span class="n" style="border:0;padding:0;background:none">7</span>New fruit</a>
+<a href="new-words.html"><span class="n" style="border:0;padding:0;background:none">8</span>New words</a>
+<a href="picture-map.html"><span class="n" style="border:0;padding:0;background:none">9</span>Picture map</a>
 </nav>
 <header class="hero">
   <div class="topline"></div>
-  <p class="eyebrow">Step 4 of 9 · Lemon or orange?</p>
+  <p class="eyebrow">Step 5 of 9 · Lemon or orange?</p>
   <h1>Write the same neuron <em>in Python</em></h1>
-  <p class="lede">In steps 1 to 3 you used a dot product, a cutoff and the downhill rule through sliders and buttons.
+  <p class="lede">In steps 2 to 4 you used a dot product, a cutoff and the downhill rule through sliders and buttons.
     On this page the same three ideas are written as a <strong>short Python program</strong>. You read it piece by piece,
     run it in Play, funground's editor, and then change it to see what happens.</p>
 </header>
@@ -223,14 +223,14 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
     <pre class="code" data-part="0"></pre>
 
     <p class="kicker">Piece 2 · The neuron</p>
-    <p>This piece is steps 1 and 2 together. The line that starts with <code>score</code> is the dot product.
-      The line after it is the squeeze from step 3, which turns "score minus cutoff" into a confidence between 0 and 1.
+    <p>This piece is steps 2 and 3 together. The line that starts with <code>score</code> is the dot product.
+      The line after it is the squeeze from step 4, which turns "score minus cutoff" into a confidence between 0 and 1.
       The word <code>def</code> gives these lines a name, <code>confidence</code>, so that the rest of the program can use them.</p>
     <pre class="code" data-part="1"></pre>
 
     <p class="kicker">Piece 3 · The total error</p>
     <p>This piece goes through every fruit, works out the miss (confidence minus right answer), squares it,
-      and adds everything up. It is the "one number for how wrong the neuron is" from step 3.</p>
+      and adds everything up. It is the "one number for how wrong the neuron is" from step 4.</p>
     <pre class="code" data-part="2"></pre>
 
     <p class="kicker">Piece 4 · The three knobs</p>
@@ -239,10 +239,10 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
     <pre class="code" data-part="3"></pre>
 
     <p class="kicker">Piece 5 · Walk downhill</p>
-    <p>In step 3 the slope of a knob was "how much the error changes when that knob grows a tiny bit".
+    <p>In step 4 the slope of a knob was "how much the error changes when that knob grows a tiny bit".
       The program does exactly that. It works out the error where it stands. Then it nudges one knob by <code>tiny</code>,
       works out the error again, and divides the change by <code>tiny</code>. That gives the slope for that knob.
-      After finding all three slopes it moves every knob with the rule from step 3: new knob = old knob − (step size × slope).</p>
+      After finding all three slopes it moves every knob with the rule from step 4: new knob = old knob − (step size × slope).</p>
     <pre class="code" data-part="4"></pre>
 
     <p class="kicker">Piece 6 · The report</p>
@@ -284,14 +284,14 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
       <li><b>Take fewer steps</b>Change <code>steps = 4000</code> to <code>steps = 200</code>. Only 18 of 20 fruits are correct.
         The neuron was walking in the right direction but had not arrived.</li>
       <li><b>Take huge steps</b>Change <code>step_size = 0.005</code> to <code>step_size = 0.5</code>. The error stays at 10 and exactly half the fruits are wrong.
-        This is the "stuck on flat ground" case from step 3.</li>
+        This is the "stuck on flat ground" case from step 4.</li>
       <li><b>Add your own fruit</b>Add a line such as <code>(9.0, 1.0, 0),</code> inside the list. That is a very big, very yellow lemon. Does the neuron still sort the basket?
         Then try an awkward one: <code>(4.0, 4.0, 1),</code>, a small pale orange. One fruit now stays wrong, because no straight line fits all of them.</li>
       <li><b>Ask the neuron about a new fruit</b>Add this as the last line of the program: <code>print(confidence(6, 6, w_size, w_colour, cutoff))</code>.
         It prints how sure the trained neuron is that a 6 cm fruit with colour score 6 is an orange.</li>
     </ul>
     <p style="margin-top:18px" class="muted">One difference from real machine learning programs: they do not find slopes by nudging each knob. With millions of knobs
-      that would take far too long. They use a formula that gives all the slopes at once. Step 5 shows the idea behind it.</p>
+      that would take far too long. They use a formula that gives all the slopes at once. Step 6 shows the idea behind it.</p>
   </div>
 </section>
 
@@ -305,9 +305,9 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
     </ul>
     <div class="callout">
       <p class="k">Next</p>
-      <p>One neuron draws one straight line. In step 5 you meet a basket that no straight line can sort,
+      <p>One neuron draws one straight line. In step 6 you meet a basket that no straight line can sort,
         and you solve it with <strong>three neurons working together</strong>.</p>
-      <a class="go" href="step5-network.html">Go to step 5: many neurons working together →</a>
+      <a class="go" href="network.html">Go to step 6: many neurons working together →</a>
     </div>
   </div>
 </section>
@@ -435,7 +435,7 @@ $('copy').onclick = ()=>{
 <script>
 // Added by tools/import_lemon.py: remember in this browser that the step is done. Nothing is sent anywhere.
 (function () {
-  var STEP = "ml/lemon-4", KEY = "funground-progress", button = document.getElementById("fg-done");
+  var STEP = "ml/lemon-python", KEY = "funground-progress", button = document.getElementById("fg-done");
   if (!button) return;
   function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function show(done) {
