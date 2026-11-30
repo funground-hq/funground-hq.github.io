@@ -133,7 +133,7 @@ print(correct, "of", len(fruits), "correct")
 
 The last piece draws what the neuron learnt. `import funground as f` brings in funground, which draws.
 Each fruit is a circle: gold for a lemon, orange for an orange. Bigger fruit sit further right, and more orange
-fruit sit higher. The green line is where the score is exactly the cutoff. The neuron says "orange" above it and
+fruit sit higher. The line is where the score is exactly the cutoff. The neuron says "orange" above it and
 "lemon" below it.
 
 ```python

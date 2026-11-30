@@ -60,7 +60,7 @@ machine says "orange". Fruits it gets wrong have a red ring. **Your goal: 20 of 
 
 ## What the line on the chart is
 
-The green line marks every point where the score is **exactly equal** to the cutoff.
+The line marks every point where the score is **exactly equal** to the cutoff.
 On one side of the line the score is higher, so the machine says "orange". On the other side it says "lemon".
 
 <div class="lm-cards">
