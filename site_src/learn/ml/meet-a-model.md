@@ -76,7 +76,7 @@ and with **0** for "nothing", with no hand in the box. Then put a hand in the bo
 
 - Teach about ten examples of each.
 - **Notice:** you wrote no rule about thumbs. You gave examples with names. For a new picture, the sketch
-  finds the examples that look most like it and gives their name. Step 6 of "Lemon or orange?" shows this
+  finds the examples that look most like it and gives their name. Step 1 of "Lemon or orange?" shows this
   method on a chart.
 
 ## 6. Break it
