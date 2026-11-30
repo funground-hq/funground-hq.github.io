@@ -9,7 +9,8 @@ reference and an About page. The Play page is a browser editor: write a sketch, 
 The site is assembled, not written here. Almost everything on it comes from the `main` branch of
 [funground](https://github.com/funground-hq/funground):
 
-- `site_src/` holds the few pages written for this site: home, get started, play, about.
+- `site_src/` holds the pages written for this site: home, get started, play, about, the learning paths
+  (`learn/`) and the page for teachers (`teach/`).
 - `tools/assemble.py` copies those, plus funground's guide, reference, showcase and changelog, into one
   folder. It points links that leave the site at GitHub, and it writes the gallery: an index and one page
   for each example, with its picture, how it works and its full code.
@@ -20,6 +21,24 @@ The site is assembled, not written here. Almost everything on it comes from the 
   the site.
 
 To change the guide, the reference or an example's explanation, change it in funground, not here.
+
+## The learning paths
+
+`site_src/learn/` holds one page for each path: Learn to code, Creative coding, How machines learn and Make it
+physical. A path page is a list of steps in order. It links to guide chapters, gallery examples and course lessons;
+it does not copy them.
+
+- **A step** is a link with a name: `[Shapes](../guide/03_shapes.md){ data-step="creative/guide-03" }`. The name
+  must be unique on the site. `site_src/javascripts/progress.js` puts a tick box in front of every such link and keeps
+  the ticks in the browser's storage under one key, `funground-progress`. Nothing is sent anywhere.
+- **A step that is not written yet** goes under "Coming", in a `<span class="fg-soon">`, with no link.
+- **The doors** on the home page and on `learn/` are in `overrides/home.html` and `site_src/learn/index.md`; their
+  styles are in `site_src/stylesheets/learn.css`.
+- **"Lemon or orange?"**, the nine steps of the machine-learning path, are single HTML files in
+  `site_src/learn/ml/lemon-or-orange/`. They were written outside this repository and imported once; this repository
+  is now their source, so edit them here. Each page carries its own styles and script. Step 5's Python runs in Play:
+  its *Run in Play* button opens Play with the program in the link (D-188 b). Their code is CC0 and their text CC BY
+  4.0, credited to funground.
 
 ## Preview
 

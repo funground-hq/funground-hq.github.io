@@ -22,7 +22,9 @@ These files are on this website, so their licence texts are here too.
 
 ## Loaded by Play from a public server
 
-Play asks jsDelivr's servers for these when it starts. This website does not host or change them.
+Play asks jsDelivr's servers for these when it starts. No other page loads code from a public server: step 4 of
+"Lemon or orange?" (in the path How machines learn) runs its Python in Play. This website does not host or change
+them.
 
 | What | Version | Licence | Copyright | Full text |
 |---|---|---|---|---|
@@ -32,3 +34,8 @@ Play asks jsDelivr's servers for these when it starts. This website does not hos
 The models themselves (pose, hands, the person cut-out, sounds, speech and teaching) come with funground-ml. Their
 licences and the limits their makers set are in
 [THIRD_PARTY_LICENSES.md](https://github.com/funground-hq/funground/blob/main/THIRD_PARTY_LICENSES.md).
+
+## Sent to a funground Worker
+
+The five learning path pages send one count of their opening to a funground Worker on Cloudflare. Cloudflare, Inc.
+runs the server. What is sent and what is kept is on the [About](about.md#what-this-site-counts) page.

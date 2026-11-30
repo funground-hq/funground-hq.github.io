@@ -1,0 +1,51 @@
+/* The learning paths: the doors on the home page and on learn/, and the step lists of a path page.
+   Colours, type, radii and shadows are the tokens of funground.css. The rule of that file holds here too:
+   a shadow means "press me", so only the doors (they are links) have one. */
+
+/* The doors: one per path. Each is a link, so it is a tile. */
+.fg-doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); margin: var(--space-6) 0; }
+@media (max-width: 1100px) { .fg-doors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); } }
+/* On learn/ the page has a sidebar, so the doors stand two by two. */
+.fg-doors--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 560px) { .fg-doors, .fg-doors--two { grid-template-columns: minmax(0, 1fr); } }
+.fg-door, .md-typeset .fg-door { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-6); }
+.fg-door__title { font: 750 24px/1.15 var(--font-display); }
+.fg-door__who { font: 400 15px/1.45 var(--font-body); color: var(--ink-muted); }
+.fg-door__what { font: 400 17px/1.5 var(--font-body); flex: 1; }
+.fg-door__go { font: 700 15px/1.2 var(--font-body); color: var(--link); margin-top: var(--space-2); }
+.fg-tile.fg-door--code, .md-typeset .fg-tile.fg-door--code { border-top: 10px solid var(--tomato); }
+.fg-tile.fg-door--creative, .md-typeset .fg-tile.fg-door--creative { border-top: 10px solid var(--gold); }
+.fg-tile.fg-door--ml, .md-typeset .fg-tile.fg-door--ml { border-top: 10px solid var(--turquoise); }
+.fg-tile.fg-door--make, .md-typeset .fg-tile.fg-door--make { border-top: 10px solid var(--hotpink); }
+
+/* The line at the top of a path page: how far, and where next. progress.js fills it. */
+.fg-pathbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); min-height: 44px; padding: var(--space-3) var(--space-4); border: var(--outline-width) solid var(--ink); border-radius: var(--radius-md); background: var(--paper-raised); }
+.fg-pathbar:empty { display: none; }
+.fg-pathbar__count { font: 700 16px/1.3 var(--font-body); }
+
+/* A step in a path's list: a tick box, the link, then its level and time in quieter words. */
+.md-typeset .fg-step { list-style: none; margin-left: 0; padding-left: 0; }
+.md-typeset ul:has(> .fg-step) { margin-left: 0; padding-left: 0; }
+.fg-tick { width: 20px; height: 20px; margin: 0 10px 0 0; vertical-align: -4px; accent-color: var(--teal); cursor: pointer; }
+.fg-tick:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.fg-step:has(.fg-tick:checked) > a { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.fg-soon { color: var(--ink-muted); }
+
+/* The route on learn/ (E-53, D-185 b): one ordered list through the four paths, drawn as numbered stops on a
+   line in the path's colour. It is a list, so it reads in order without CSS; no stop is a tile, so no shadow. */
+.md-typeset ol.fg-route { list-style: none; counter-reset: fg-stop; margin: var(--space-6) 0; padding: 0; }
+.md-typeset .fg-route__stop { --stop: var(--tomato); position: relative; counter-increment: fg-stop;
+  display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0 0 var(--space-6) 64px; min-height: 48px; }
+.md-typeset .fg-route__stop::before { content: counter(fg-stop); position: absolute; left: 0; top: 0; width: 44px; height: 44px;
+  display: grid; place-items: center; box-sizing: border-box; border: var(--outline-width) solid var(--ink); border-radius: 50%;
+  background: var(--stop); color: #191970; font: 750 20px/1 var(--font-display); }
+.md-typeset .fg-route__stop:not(:last-child)::after { content: ""; position: absolute; left: 19px; top: 44px; bottom: 0;
+  width: 6px; background: var(--stop); }
+.md-typeset .fg-route__stop--creative { --stop: var(--gold); }
+.md-typeset .fg-route__stop--ml { --stop: var(--turquoise); }
+.md-typeset .fg-route__stop--make { --stop: var(--hotpink); }
+.md-typeset .fg-route__stop--soon::before { background: var(--paper); color: var(--ink); border-style: dashed; }
+.fg-route__path { font: 700 13px/1.3 var(--font-body); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-muted); }
+.md-typeset .fg-route__title { font: 750 20px/1.25 var(--font-display); }
+.md-typeset span.fg-route__title { color: var(--ink-muted); }
+.fg-route__what { font: 400 16px/1.5 var(--font-body); }

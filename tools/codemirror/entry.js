@@ -1,4 +1,4 @@
-// The code editor of the Play page: CodeMirror 6 with Python colours, line numbers and one marked error line.
+// The code editor of the Play page: CodeMirror 6 with Python colours, line numbers and one marked error line and one marked guide line.
 //
 // esbuild bundles this file and CodeMirror into ../../site_src/play/vendor/codemirror.js (see README.md here), so
 // the page loads one file from its own site and nothing from a CDN. play.js sees only createEditor() below.
@@ -37,6 +37,22 @@ const errorMark = StateField.define({
   provide: (field) => EditorView.decorations.from(field),
 });
 
+// The line a guide asks the learner to change (S-368, D-193 a): a soft gold band. It is moved along as the learner types and,
+// unlike the error, an edit on that line does not remove it. The page marks it again, and clearGuide() and setText() remove it.
+const showGuide = StateEffect.define();
+const guideLine = Decoration.line({ class: "cm-guide-line" });
+const guideMark = StateField.define({
+  create: () => Decoration.none,
+  update(marks, transaction) {
+    if (transaction.docChanged) marks = marks.map(transaction.changes);
+    for (const effect of transaction.effects) {
+      if (effect.is(showGuide)) marks = effect.value === null ? Decoration.none : Decoration.set(effect.value);
+    }
+    return marks;
+  },
+  provide: (field) => EditorView.decorations.from(field),
+});
+
 // Where `name` is on a line of text: as a whole word, the one after a dot if there is one (f.circl), else the first.
 function findName(text, name) {
   const isWord = (character) => character !== undefined && /\w/.test(character);
@@ -59,6 +75,9 @@ const pageTheme = EditorView.theme({
   ".cm-gutters": { backgroundColor: "var(--md-code-bg-color)", color: "var(--md-default-fg-color--light)", border: "none" },
   ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "transparent" },
   ".cm-error-line": { backgroundColor: "rgba(229, 57, 53, 0.22)" },
+  // Translucent gold (the site's #ffd700), so the code colours read on a light and on a dark editor. The error wins on a shared line.
+  ".cm-guide-line": { backgroundColor: "rgba(255, 215, 0, 0.24)", boxShadow: "inset 4px 0 0 #ffd700" },
+  ".cm-guide-line.cm-error-line": { backgroundColor: "rgba(229, 57, 53, 0.22)", boxShadow: "none" },
   ".cm-error-name": { textDecoration: "underline wavy var(--tomato, #e53935)", textUnderlineOffset: "3px", textDecorationThickness: "2px" },
 });
 
@@ -96,7 +115,8 @@ const darkColours = [syntaxHighlighting(codeColours), nightTheme];
  * @param {() => void} [options.onChange]  the learner changed the text (not setText)
  * @param {object} [options.completions]  the parsed completions.json; it may come later, through setCompletions()
  * @returns {{setCompletions: (data: object) => void, getText: () => string, setText: (text: string) => void, setDark: (dark: boolean) => void,
- *            markError: (line: number, name?: string) => void, clearError: () => void, goToLine: (line: number) => void,
+ *            markError: (line: number, name?: string) => void, clearError: () => void,
+ *            markGuide: (line: number) => void, clearGuide: () => void, revealGuide: () => void, goToLine: (line: number) => void,
  *            focus: () => void, blur: () => void, setEditable: (editable: boolean) => void, insert: (text: string) => void,
  *            undo: () => void, redo: () => void, indentMore: () => void, indentLess: () => void, revealCursor: () => void}}
  */
@@ -111,7 +131,7 @@ export function createEditor({ parent, text = "", dark = false, onChange, comple
       extensions: [
         lineNumbers(), history(), drawSelection(), highlightActiveLine(), indentOnInput(), bracketMatching(),
         keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
-        python(), errorMark, numberNudging, pageTheme, completionExtensions(() => suggestions),
+        python(), errorMark, guideMark, numberNudging, pageTheme, completionExtensions(() => suggestions),
         colours.of(dark ? darkColours : lightColours),
         editable.of([]),
         EditorView.updateListener.of((update) => {
@@ -128,7 +148,7 @@ export function createEditor({ parent, text = "", dark = false, onChange, comple
     setText(newText) {
       view.dispatch({
         changes: { from: 0, to: view.state.doc.length, insert: newText },
-        effects: showError.of(null),
+        effects: [showError.of(null), showGuide.of(null)],
         selection: { anchor: 0 },
         annotations: fromPage.of(true),
       });
@@ -144,6 +164,18 @@ export function createEditor({ parent, text = "", dark = false, onChange, comple
       view.dispatch({ effects: showError.of(ranges) });
     },
     clearError: () => view.dispatch({ effects: showError.of(null) }),
+    // The guide's line (S-368), counted from 1 as markError's is. It replaces the one marked before.
+    markGuide(line) {
+      const at = view.state.doc.line(Math.min(Math.max(line, 1), view.state.doc.lines));
+      view.dispatch({ effects: showGuide.of([guideLine.range(at.from)]) });
+    },
+    clearGuide: () => view.dispatch({ effects: showGuide.of(null) }),
+    // Scrolls the guide's line to the middle of what the editor shows. It does not focus the editor or move the selection:
+    // on a phone either would open the keyboard.
+    revealGuide() {
+      const marks = view.state.field(guideMark);
+      if (marks.size) view.dispatch({ effects: EditorView.scrollIntoView(marks.iter().from, { y: "center" }) });
+    },
     // Select a line (counted from 1), scroll it into view and give the editor the keys: "Go to line 11".
     goToLine(line) {
       const at = view.state.doc.line(Math.min(Math.max(line, 1), view.state.doc.lines));

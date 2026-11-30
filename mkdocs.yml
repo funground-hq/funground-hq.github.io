@@ -47,9 +47,13 @@ extra_css:
   - stylesheets/funground.css
   - stylesheets/gallery.css
   - stylesheets/play.css
+  - stylesheets/learn.css        # the learning paths: the doors and the step lists
+  - stylesheets/lemon.css        # the "Lemon or orange?" pages: charts, controls, lists (all under .fg-lemon)
 
 extra_javascript:
   - javascripts/reference-index.js   # old API.md#name links go on to the name's page (S-348)
+  - javascripts/progress.js          # the ticks on the path pages (learn/), kept in the browser only
+  - javascripts/count.js             # one cookie-free count of the path pages' opens, sent to a funground Worker (S-379)
 
 markdown_extensions:
   - attr_list
@@ -77,11 +81,30 @@ not_in_nav: |
   /changelog.md
   /reference/api/*.md
 
-# Five tabs (D-099): Learn holds Get started and the Guide; About and the Changelog are linked from the footer.
+# Six tabs: Learn holds the four paths (learn/), Get started, the Guide and the course; Teach is for teachers.
+# About and the Changelog are linked from the footer (D-099).
 nav:
   - Home: index.md
   - Learn:
+    - learn/index.md
     - Get started: get-started.md
+    - Learn to code: learn/code.md
+    - Creative coding: learn/creative.md
+    - How machines learn:
+        - learn/ml/index.md
+        - Meet a model: learn/ml/meet-a-model.md
+        - Lemon or orange?:
+            - learn/ml/lemon-or-orange/index.md
+            - "Step 1: Sort by remembering": learn/ml/lemon-or-orange/nearest-neighbour.md
+            - "Step 2: One score from two numbers": learn/ml/lemon-or-orange/dot-product.md
+            - "Step 3: Build a neuron by hand": learn/ml/lemon-or-orange/perceptron.md
+            - "Step 4: Let the machine learn": learn/ml/lemon-or-orange/gradient-descent.md
+            - "Step 5: Write it in Python": learn/ml/lemon-or-orange/python.md
+            - "Step 6: Many neurons working together": learn/ml/lemon-or-orange/network.md
+            - "Step 7: Make new fruit": learn/ml/lemon-or-orange/new-fruit.md
+            - "Step 8: Make new words": learn/ml/lemon-or-orange/new-words.md
+            - "Step 9: A chart the machine draws itself": learn/ml/lemon-or-orange/picture-map.md
+    - Make it physical: learn/make.md
     - Guide:
         - guide/index.md
         - "1. Getting started": guide/01_getting_started.md
@@ -135,9 +158,11 @@ nav:
         - "10. Rules, chance and generative work": course/10_rules_chance.md
         - "11. Make a small visual world": course/11_capstone.md
         - "Epilogue": course/epilogue.md
-  - Gallery: gallery/index.md      # one page, no sidebar
   - Play: play/index.md
+  - Gallery: gallery/index.md      # one page, no sidebar
+  - Teach: teach/index.md
   - Reference:
       - API reference: reference/API.md
       - Quick reference: reference/Quick_Reference.md
       - Compared with p5 and DrawBot: reference/Compared_with_p5_and_DrawBot.md
+      - Run on your computer: install.md
