@@ -4983,6 +4983,7 @@ print("written")
     const done = await page.locator(".fg-guide__done").innerText();
     assert(done === "You changed a program three times. That is what coding is. Back to Learn to code", `the done text is "${done}"`);
     assert((await page.locator(".fg-guide__done a").evaluate((a) => a.href)) === `${EDITOR}/learn/code/`, "the link does not reach Learn to code");
+    assert(!(await page.locator(".fg-lesson__back").isVisible()), "the head still has its own way back beside the done line's (maintainer, 30 Nov)");
     assert((await page.locator(".cm-guide-line").count()) === 0, "a line is still marked at the end");
     assert(!(await page.locator(".fg-guide__step").isVisible()), "the last step still shows");
     // The marks are all done.

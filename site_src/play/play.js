@@ -1245,6 +1245,7 @@ function showLesson() {
   closeKeep();
   if (guided) return startGuide();
   if (!info) return;
+  lessonBack.hidden = false;
   lessonBack.textContent = "Back to the lesson";
   lessonWhere.textContent = `Lesson ${info.number} · ${info.section}${info.stage === "extend" ? " · Extend" : ""}`;
   lessonBack.href = info.back;
@@ -1349,6 +1350,7 @@ function showGuide() {
   guideStep.hidden = done;
   guideStatus.hidden = done;
   guideDone.hidden = !done;
+  lessonBack.hidden = done;                                  // the done line carries the same link: one way back, not two
   guideNext.hidden = done || guideRun !== "passed";
   if (done) {
     guideDone.replaceChildren(`${guide.done} `, guideBackLink);
