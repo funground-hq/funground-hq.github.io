@@ -153,6 +153,7 @@ export function createSketchbook(hooks) {
   if (returned) {
     params.delete("code");
     params.delete("state");
+    params.delete("iss");      // GitHub names itself as the issuer too (RFC 9207)
     const rest = params.toString();
     history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
   }
