@@ -1,0 +1,268 @@
+/* The "Lemon or orange?" pages (learn/ml/lemon-or-orange/): the charts and the parts around them.
+ *
+ * Every rule is under .fg-lemon, the wrapper of each page's body, so nothing here reaches another page.
+ * Only the site's tokens (funground.css), its fonts and its component language are used: a 2px ink outline,
+ * panels with radius-md on --paper-raised, and no shadow except on buttons ("press me", see learn.css).
+ *
+ * Two parts:
+ *   1. The colours of this set of pages, as custom properties for day and night. The fruit keep fruit colours;
+ *      their edges turn light at night so they show on the dark paper. The chart colours come from the site's tokens,
+ *      so they follow the theme. lemon.js reads these with css().
+ *   2. The parts: the lede, the widget panel, the controls, the lists, the cards, the timeline, the callout.
+ *
+ * Declared like funground.css does: day on :root and the default scheme, night on Material's slate scheme (on <body>).
+ * An alias is declared in both blocks, because var() resolves where it is declared.
+ */
+
+/* ============================================================ 1. colours */
+
+:root, [data-md-color-scheme="default"] {
+  --lm-lemon: #ebcb3b;    --lm-lemon-edge: #8c7410;
+  --lm-orange: #e07b2a;   --lm-orange-edge: #8a4310;
+  --lm-lime: #b7ce4b;     --lm-lime-edge: #5e6f12;
+  --lm-kumquat: #f29a3a;  --lm-kumquat-edge: #8a4310;
+  --lm-chart-bg: var(--paper-code);
+  --lm-chart-frame: var(--ink);
+  --lm-grid: var(--dot);
+  --lm-axis: var(--ink-muted);
+  --lm-line: var(--teal);               /* the boundary, the lines to the neighbours, the sliders */
+  --lm-side: var(--lm-orange);          /* the shading where the machine says "orange" */
+  --lm-highlight: var(--teal);          /* the ring round the chosen fruit */
+  --lm-wrong: var(--link);              /* the wrong sticker, a wrong answer */
+  --lm-unknown: var(--paper-raised);    /* the unknown fruit's disc */
+}
+[data-md-color-scheme="slate"] {
+  --lm-lemon: #ebcb3b;    --lm-lemon-edge: #fff3a8;
+  --lm-orange: #e07b2a;   --lm-orange-edge: #ffd2a8;
+  --lm-lime: #b7ce4b;     --lm-lime-edge: #e6f5a0;
+  --lm-kumquat: #f29a3a;  --lm-kumquat-edge: #ffd2a8;
+  --lm-chart-bg: var(--paper-code);
+  --lm-chart-frame: var(--ink);
+  --lm-grid: var(--dot);
+  --lm-axis: var(--ink-muted);
+  --lm-line: var(--turquoise);
+  --lm-side: var(--lm-orange);
+  --lm-highlight: var(--turquoise);
+  --lm-wrong: var(--link);
+  --lm-unknown: var(--paper-raised);
+}
+
+/* ============================================================ 2. the parts */
+
+/* The top of a page: a small line above the lede. */
+.fg-lemon .lm-eyebrow { font: 700 0.7rem/1.3 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); margin: 0 0 var(--space-2); }
+.fg-lemon .lm-lede { font-size: 1.2em; line-height: 1.5; max-width: 62ch; margin: 0 0 var(--space-6); }
+.fg-lemon .lm-kicker { font: 700 0.7rem/1.3 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); margin: var(--space-6) 0 var(--space-2); }
+
+/* The widget: a panel with a chart and its controls. */
+.fg-lemon .lm-widget { margin: var(--space-6) 0; padding: var(--space-4); background: var(--paper-raised); border: var(--outline-width) solid var(--ink); border-radius: var(--radius-md); }
+.fg-lemon .lm-cols { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+@media (max-width: 700px) { .fg-lemon .lm-cols { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); } }
+.fg-lemon .lm-widget p { margin: 0 0 var(--space-3); }
+.fg-lemon .lm-label { font: 700 0.7rem/1.3 var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+.fg-lemon .lm-hint { font-size: 0.8em; color: var(--ink-muted); }
+
+/* The charts and diagrams are SVG, drawn by lemon.js or written in the page. */
+.fg-lemon svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.fg-lemon svg text { font-family: var(--font-body); }
+.fg-lemon svg.lm-chart { max-width: 640px; aspect-ratio: 1 / 1; }
+.fg-lemon svg.lm-tri { max-width: 520px; }
+.fg-lemon .lm-fill-lemon { fill: var(--lm-lemon); stroke: var(--lm-lemon-edge); stroke-width: 1.2; }
+.fg-lemon .lm-fill-orange { fill: var(--lm-orange); stroke: var(--lm-orange-edge); stroke-width: 1.2; }
+.fg-lemon .lm-fill-lime { fill: var(--lm-lime); stroke: var(--lm-lime-edge); stroke-width: 1.2; }
+.fg-lemon .lm-fill-kumquat { fill: var(--lm-kumquat); stroke: var(--lm-kumquat-edge); stroke-width: 1.2; }
+.fg-lemon .lm-swatch-side { fill: var(--lm-side); opacity: 0.3; }
+.fg-lemon .lm-swatch-unknown { fill: var(--lm-unknown); stroke: var(--ink); stroke-width: 1.4; }
+.fg-lemon .lm-tri__guide { stroke: var(--ink-muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.fg-lemon .lm-tri__hyp { stroke: var(--lm-line); stroke-width: 3; stroke-linecap: round; }
+.fg-lemon .lm-tri__name { font-size: 13px; font-weight: 700; fill: var(--ink); }
+.fg-lemon .lm-tri__side { font-size: 12.5px; fill: var(--ink-muted); }
+
+/* The key under a chart. lemon.js fills it from data-kinds and data-extra. */
+.fg-lemon .lm-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-2) 0 0; font-size: 0.8em; }
+.fg-lemon .lm-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.fg-lemon .lm-legend svg { width: 16px; height: 16px; flex: none; }
+
+/* Controls: a slider with its number, tick boxes, buttons, a short answer. */
+.fg-lemon .lm-knob { margin: 0 0 var(--space-3); }
+.fg-lemon .lm-knob label { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); font-weight: 700; }
+.fg-lemon .lm-knob output { font: 700 1.2em/1.2 var(--font-display); min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.fg-lemon input[type="range"] { width: 100%; height: 32px; margin: 0; accent-color: var(--lm-line); cursor: pointer; }
+.fg-lemon .lm-check { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0 0 var(--space-3); line-height: 1.4; cursor: pointer; }
+.fg-lemon .lm-check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--lm-line); }
+.fg-lemon .lm-btns { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-1) 0 var(--space-3); }
+.fg-lemon .lm-quiz { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 var(--space-2); }
+.fg-lemon .lm-quiz input[type="text"] { width: 6em; min-height: 42px; padding: var(--space-1) var(--space-3); font: inherit; color: var(--ink); background: var(--paper-code); border: var(--outline-width) solid var(--ink); border-radius: var(--radius-sm); }
+.fg-lemon .lm-quizmsg { min-height: 1.5em; margin: 0; font-weight: 700; }
+.fg-lemon .lm-quizmsg--err { color: var(--lm-wrong); }
+
+/* What the machine says: a boxed line of numbers, a status, a pair of readouts. */
+.fg-lemon .lm-calc, .fg-lemon .lm-status, .fg-lemon .lm-readout div { padding: var(--space-3) var(--space-4); background: var(--paper-code); border: var(--outline-width) solid var(--dot); border-radius: var(--radius-sm); }
+.fg-lemon .lm-calc { margin: 0 0 var(--space-3); line-height: 1.6; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fg-lemon .lm-calc b { font: 700 1.1em/1.4 var(--font-display); }
+.fg-lemon .lm-small { display: block; font-size: 0.85em; color: var(--ink-muted); }
+.fg-lemon .lm-small--gap { margin-top: 6px; }
+.fg-lemon p + .lm-calc { margin-top: var(--space-3); }
+.fg-lemon .lm-status { margin: 0; border-left: 8px solid var(--gold); line-height: 1.5; }
+.fg-lemon .lm-status b { display: block; font: 700 1.05em/1.4 var(--font-display); }
+.fg-lemon .lm-status--ok { border-left-color: var(--turquoise); }
+.fg-lemon .lm-status--bad { border-left-color: var(--hotpink); }
+.fg-lemon .lm-readout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin: 0 0 var(--space-3); }
+.fg-lemon .lm-readout div { padding: var(--space-2) var(--space-3); font-size: 0.8em; line-height: 1.3; color: var(--ink-muted); }
+.fg-lemon .lm-readout b { display: block; font: 700 1.5em/1.2 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.fg-lemon pre.lm-out { margin: 0 0 var(--space-3); min-height: 5.5em; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Lists: the rules (numbered or arrowed) and the traps. */
+.fg-lemon .lm-rules, .fg-lemon .lm-traps { display: grid; gap: var(--space-2); margin: var(--space-4) 0; padding: 0; list-style: none; }
+.fg-lemon .lm-rules li, .fg-lemon .lm-traps li { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); line-height: 1.5; }
+.fg-lemon .lm-rules li { display: flex; align-items: baseline; gap: var(--space-3); background: var(--paper-raised); border: var(--outline-width) solid var(--ink); }
+.fg-lemon .lm-mark { flex: none; display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border: var(--outline-width) solid var(--ink); border-radius: 50%; background: var(--turquoise); color: var(--on-tomato); font: 750 0.9em/1 var(--font-display); }
+.fg-lemon .lm-traps li { background: var(--paper-code); border: var(--outline-width) solid var(--dot); border-left: 8px solid var(--gold); }
+.fg-lemon .lm-traps li b { display: block; font: 700 1.05em/1.4 var(--font-display); }
+
+/* Cards: a short fact each. */
+.fg-lemon .lm-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin: var(--space-6) 0; }
+@media (max-width: 700px) { .fg-lemon .lm-cards { grid-template-columns: minmax(0, 1fr); } }
+.fg-lemon .lm-card { padding: var(--space-4); background: var(--paper-raised); border: var(--outline-width) solid var(--ink); border-top: 10px solid var(--turquoise); border-radius: var(--radius-md); }
+.fg-lemon .lm-card p { margin: 0; line-height: 1.5; }
+.fg-lemon .lm-card__tag { font: 700 0.65rem/1.3 var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+.fg-lemon .lm-card__title { font: 700 1.15em/1.3 var(--font-display); margin: 0 0 var(--space-2); }
+
+/* The list of steps on the start page: a line with a stop for each step, as on learn/. */
+.fg-lemon .lm-timeline { margin: var(--space-6) 0; }
+.fg-lemon .lm-phase { position: relative; padding: 0 0 var(--space-6) 40px; }
+.fg-lemon .lm-phase::before { content: ""; position: absolute; left: 0; top: 2px; width: 22px; height: 22px; box-sizing: border-box; border: var(--outline-width) solid var(--ink); border-radius: 50%; background: var(--turquoise); }
+.fg-lemon .lm-phase:not(:last-child)::after { content: ""; position: absolute; left: 10px; top: 28px; bottom: 4px; width: 2px; background: var(--ink); }
+.fg-lemon .lm-phase p { margin: 0; line-height: 1.5; }
+.fg-lemon .lm-when { font: 700 0.65rem/1.3 var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+.fg-lemon .lm-phase__title { font: 700 1.25em/1.3 var(--font-display); margin: 2px 0 var(--space-2); }
+
+/* The "Next" box and the "done" line. */
+.fg-lemon .lm-callout { margin: var(--space-6) 0; padding: var(--space-4) var(--space-6); background: var(--paper-raised); border: var(--outline-width) solid var(--ink); border-top: 10px solid var(--turquoise); border-radius: var(--radius-md); }
+.fg-lemon .lm-callout p { margin: 0 0 var(--space-3); }
+.fg-lemon .lm-callout p:last-child { margin-bottom: 0; }
+.fg-lemon .lm-callout__kicker { font: 700 0.7rem/1.3 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); }
+.fg-lemon .lm-done { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin: var(--space-8) 0 0; padding-top: var(--space-6); border-top: var(--outline-width) solid var(--dot); }
+.fg-lemon .md-button[data-done="true"], .fg-lemon .md-button[data-done="true"]:hover, .fg-lemon .md-button[data-done="true"]:focus-visible { background: var(--turquoise); color: var(--on-tomato); }
+@media print { .fg-lemon .lm-done { display: none; } }
+
+/* ---- Steps 2 and 3 (dot-product, perceptron) */
+.fg-lemon .lm-swatch-arrow { fill: none; stroke: var(--lm-line); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fg-lemon .lm-swatch-wrong { fill: none; stroke: var(--lm-wrong); stroke-width: 2; }
+.fg-lemon svg.lm-neuron { max-width: 560px; margin: 0 0 var(--space-3); }
+.fg-lemon .lm-nn__line { fill: none; stroke: var(--ink-muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.fg-lemon .lm-nn__in { fill: var(--paper-code); stroke: var(--gold); stroke-width: 2; }
+.fg-lemon .lm-nn__calc { fill: var(--paper-code); stroke: var(--lm-line); stroke-width: 2; }
+.fg-lemon .lm-nn__out { fill: var(--paper-raised); stroke: var(--ink); stroke-width: 2; }
+.fg-lemon .lm-nn__out--orange { fill: var(--lm-orange); fill-opacity: 0.3; stroke: var(--lm-orange-edge); }
+.fg-lemon .lm-nn__out--lemon { fill: var(--lm-lemon); fill-opacity: 0.3; stroke: var(--lm-lemon-edge); }
+.fg-lemon .lm-nn__label { font-size: 12px; font-weight: 500; fill: var(--ink-muted); }
+.fg-lemon .lm-nn__weight { font-size: 13px; font-weight: 700; fill: var(--ink-muted); }
+.fg-lemon .lm-nn__value { font-size: 16px; font-weight: 700; fill: var(--ink); }
+/* ---- end of steps 2 and 3 */
+
+/* ---- Steps 4 and 5 (gradient-descent, python) */
+.fg-lemon svg.lm-wide { max-width: 640px; }
+.fg-lemon .lm-term { font-family: var(--font-display); }
+.fg-lemon .lm-widget > .lm-knob, .fg-lemon .lm-widget > svg + .lm-knob { margin-top: var(--space-2); }
+.fg-lemon textarea.lm-code { display: block; width: 100%; min-height: 420px; margin: var(--space-2) 0 var(--space-3); padding: var(--space-3) var(--space-4); box-sizing: border-box; font: 0.85em/1.55 var(--md-code-font-family, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); color: var(--ink); background: var(--paper-code); border: var(--outline-width) solid var(--ink); border-radius: var(--radius-sm); resize: vertical; white-space: pre; overflow: auto; }
+.fg-lemon .lm-widget > .lm-status { margin-top: var(--space-3); }
+.fg-lemon .lm-widget > .lm-calc + .lm-hint { margin-top: var(--space-3); }
+/* ---- end of steps 4 and 5 */
+
+/* ---- Steps 6 and 7 (network, new-fruit) */
+/* The two clouds that step 7 finds: a fruit between them is a mix of the two colours (night is lighter, as the rest). */
+:root, [data-md-color-scheme="default"] { --lm-cloud-a: var(--teal); --lm-cloud-b: var(--orchid); --lm-cloud-none: var(--dot); }
+[data-md-color-scheme="slate"] { --lm-cloud-a: var(--turquoise); --lm-cloud-b: var(--orchid); --lm-cloud-none: var(--dot); }
+.fg-lemon svg.lm-net, .fg-lemon svg.lm-bell { max-width: 640px; }
+.fg-lemon .lm-note { color: var(--ink-muted); }
+.fg-lemon .lm-label--gap { margin-top: var(--space-4); }
+.fg-lemon .lm-calc--above, .fg-lemon .lm-btns--above, .fg-lemon .lm-check--above { margin-top: var(--space-3); }
+/* The diagrams of the network: size and colour go in, the helpers answer, the judge decides. */
+.fg-lemon .lm-net__arrow { fill: none; stroke: var(--ink-muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.fg-lemon .lm-net__wire { stroke: var(--ink-muted); stroke-width: 1.4; }
+.fg-lemon .lm-net__in { fill: var(--paper-code); stroke: var(--gold); stroke-width: 2; }
+.fg-lemon .lm-net__neuron { fill: var(--paper-code); stroke: var(--lm-line); stroke-width: 2; }
+.fg-lemon .lm-net__out { fill: var(--paper-raised); stroke: var(--dot); stroke-width: 2; }
+.fg-lemon .lm-net__out--yes { fill: color-mix(in srgb, var(--lm-orange) 30%, var(--paper-raised)); stroke: var(--lm-orange-edge); }
+.fg-lemon .lm-net__t, .fg-lemon .lm-net__label { fill: var(--ink); }
+.fg-lemon .lm-net__soft { fill: var(--ink-muted); }
+.fg-lemon .lm-net__blame { fill: var(--lm-wrong); }
+/* The small pictures in the legends. */
+.fg-lemon .lm-swatch-line { fill: none; stroke: var(--lm-line); stroke-width: 2; stroke-dasharray: 4 3; }
+.fg-lemon .lm-swatch-oval { fill: none; stroke: var(--lm-line); stroke-width: 1.6; }
+.fg-lemon .lm-swatch-oval--dashed { stroke: var(--ink-muted); stroke-width: 1.4; stroke-dasharray: 3 2; }
+.fg-lemon .lm-swatch-ghost-lemon { fill: var(--paper-raised); stroke: var(--lm-lemon-edge); stroke-width: 2; }
+.fg-lemon .lm-swatch-ghost-orange { fill: var(--paper-raised); stroke: var(--lm-orange); stroke-width: 2; }
+.fg-lemon .lm-swatch-faint { opacity: 0.5; }
+.fg-lemon .lm-swatch-a { fill: var(--lm-cloud-a); }
+.fg-lemon .lm-swatch-b { fill: var(--lm-cloud-b); }
+.fg-lemon .lm-swatch-none { fill: var(--lm-cloud-none); stroke: var(--ink-muted); stroke-width: 1; }
+/* ---- end of steps 6 and 7 */
+
+/* ---- Steps 8 and 9 (new-words, picture-map) */
+/* Colours of the ten digits on the picture map. */
+:root, [data-md-color-scheme="default"] {
+  --lm-digit-0: #00706b; --lm-digit-1: #b22222; --lm-digit-2: #191970; --lm-digit-3: #9932cc; --lm-digit-4: #a06a00;
+  --lm-digit-5: #2e7d32; --lm-digit-6: #c71585; --lm-digit-7: #5a4f7a; --lm-digit-8: #c4560f; --lm-digit-9: #1e6fb8;
+}
+[data-md-color-scheme="slate"] {
+  --lm-digit-0: #40e0d0; --lm-digit-1: #ffa07a; --lm-digit-2: #fdf5e6; --lm-digit-3: #ee82ee; --lm-digit-4: #ffd700;
+  --lm-digit-5: #98e08a; --lm-digit-6: #ff69b4; --lm-digit-7: #c4c0e6; --lm-digit-8: #ffb347; --lm-digit-9: #7fc4ff;
+}
+
+/* Step 8: the names, the bars of the table, the name so far, the batch of ten. */
+.fg-lemon .lm-names { max-height: 210px; overflow: auto; line-height: 1.9; font-size: 0.9em; color: var(--ink-muted); }
+.fg-lemon .lm-letter { min-width: 42px; min-height: 40px; padding: var(--space-1) var(--space-3); }
+.fg-lemon .lm-bars { display: grid; gap: 2px; }
+.fg-lemon .lm-bar { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 30px; margin: 0; padding: 2px var(--space-1); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: inherit; text-align: left; }
+.fg-lemon button.lm-bar { cursor: pointer; }
+.fg-lemon .lm-bar--picked { background: var(--paper-code); outline: var(--outline-width) solid var(--ink); }
+.fg-lemon .lm-bar__name { flex: none; width: 6.2em; text-align: right; font-weight: 700; }
+.fg-lemon .lm-bar__name--end { font-size: 0.8em; }
+.fg-lemon .lm-bar__track { flex: 1; height: 14px; overflow: hidden; background: var(--dot); border-radius: 7px; }
+.fg-lemon .lm-bar__fill { display: block; height: 100%; background: var(--lm-line); border-radius: 7px; }
+.fg-lemon .lm-bar--picked .lm-bar__fill { background: var(--lm-side); }
+.fg-lemon .lm-bar__n { flex: none; width: 2.2em; font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.fg-lemon .lm-sofar { min-height: 1.5em; margin: 0 0 var(--space-2); font: 700 2em/1.5 var(--font-display); letter-spacing: 0.02em; overflow-wrap: anywhere; }
+.fg-lemon .lm-cursor { color: var(--lm-side); }
+.fg-lemon .lm-batch { min-height: 14em; }
+.fg-lemon .lm-batch__row { display: flex; justify-content: space-between; gap: var(--space-3); }
+.fg-lemon .lm-batch__tag { display: inline; }
+.fg-lemon .lm-batch__tag--copy { color: var(--lm-wrong); }
+
+/* Step 9: the picture canvases, the grid of 64 numbers, the chart, the drawing box. */
+.fg-lemon canvas { max-width: 100%; }
+.fg-lemon .lm-digit { display: block; background: var(--lm-chart-bg); border: var(--outline-width) solid var(--dot); border-radius: var(--radius-sm); image-rendering: pixelated; image-rendering: crisp-edges; }
+.fg-lemon .lm-digit--xl { width: 200px; height: 200px; }
+.fg-lemon .lm-digit--lg { width: 132px; height: 132px; }
+.fg-lemon .lm-digit--sm { width: 96px; height: 96px; }
+.fg-lemon .lm-digit--xs { width: 56px; height: 56px; }
+.fg-lemon .lm-digit--fill { width: 100%; height: auto; aspect-ratio: 1; }
+.fg-lemon #decC { width: 150px; height: 150px; }
+.fg-lemon .lm-digitbtn { min-width: 44px; min-height: 40px; padding: var(--space-1) var(--space-3); }
+.fg-lemon .lm-numgrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; max-width: 300px; font: 0.8em/1.4 var(--font-mono); text-align: center; }
+.fg-lemon .lm-numgrid__cell { padding: 5px 0; border-radius: 4px; background: color-mix(in srgb, var(--ink) calc(var(--v) * 85%), transparent); color: var(--ink-muted); }
+.fg-lemon .lm-numgrid__cell--dark { color: var(--paper-raised); }
+.fg-lemon .lm-flow { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+.fg-lemon .lm-flow--small { gap: var(--space-3); margin-bottom: var(--space-2); }
+.fg-lemon .lm-flow__mid { min-width: 140px; }
+.fg-lemon .lm-flow p { margin: 0 0 var(--space-2); }
+.fg-lemon .lm-arrow { font-size: 1.4em; color: var(--ink-muted); }
+.fg-lemon .lm-calc--tight { margin: 0; text-align: center; }
+.fg-lemon .lm-gap { margin-top: var(--space-4); }
+.fg-lemon .lm-sel { min-height: 40px; padding: var(--space-1) var(--space-3); font: inherit; color: var(--ink); background: var(--paper-code); border: var(--outline-width) solid var(--ink); border-radius: var(--radius-sm); }
+.fg-lemon .lm-map { display: block; width: 100%; height: auto; border: var(--outline-width) solid var(--ink); border-radius: var(--radius-sm); }
+.fg-lemon .lm-map--live { touch-action: none; cursor: crosshair; }
+.fg-lemon .lm-map--small { max-width: 320px; }
+.fg-lemon .lm-pad { display: block; width: 100%; max-width: 260px; height: auto; aspect-ratio: 1; background: var(--paper-code); border: var(--outline-width) solid var(--ink); border-radius: var(--radius-md); touch-action: none; cursor: crosshair; }
+.fg-lemon .lm-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: var(--space-3); margin-bottom: var(--space-3); }
+.fg-lemon .lm-gallery__z { margin-top: 4px; font-size: 0.8em; color: var(--ink-muted); text-align: center; font-variant-numeric: tabular-nums; }
+.fg-lemon .lm-nbrs { display: flex; flex-wrap: wrap; gap: var(--space-3); min-height: 76px; margin-bottom: var(--space-3); }
+.fg-lemon .lm-nbr { text-align: center; }
+.fg-lemon .lm-nbr__text { margin-top: 3px; font-size: 0.8em; color: var(--ink-muted); }
+.fg-lemon .lm-maths { margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); background: var(--paper-code); border: var(--outline-width) solid var(--dot); border-left: 8px solid var(--orchid); border-radius: var(--radius-md); }
+.fg-lemon .lm-maths p { margin: 0 0 var(--space-2); }
+.fg-lemon .lm-maths p:last-child { margin-bottom: 0; }
+.fg-lemon .lm-maths__title { font: 700 0.7rem/1.3 var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+/* ---- end of steps 8 and 9 */

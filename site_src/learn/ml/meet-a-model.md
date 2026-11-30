@@ -105,5 +105,5 @@ in [Why a model is sometimes wrong](../../guide/20_models.md#why-a-model-is-some
 
 ## Next
 
-Go on to [Lemon or orange?](lemon-or-orange/index.html) and build a machine that learns, starting from two
+Go on to [Lemon or orange?](lemon-or-orange/index.md) and build a machine that learns, starting from two
 numbers.
