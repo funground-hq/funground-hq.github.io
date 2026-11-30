@@ -196,7 +196,7 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
   <h1>Write the same neuron <em>in Python</em></h1>
   <p class="lede">In steps 1 to 3 you used a dot product, a cutoff and the downhill rule through sliders and buttons.
     On this page the same three ideas are written as a <strong>short Python program</strong>. You read it piece by piece,
-    run it here in the browser, and then change it to see what happens.</p>
+    run it in Play, funground's editor, and then change it to see what happens.</p>
 </header>
 
 <section>
@@ -248,32 +248,30 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
     <p class="kicker">Piece 6 · The report</p>
     <p>When the steps are done, the program counts how many fruits the neuron gets right, and prints the three knobs.</p>
     <pre class="code" data-part="5"></pre>
+
+    <p class="kicker">Piece 7 · The picture</p>
+    <p>The last piece draws what the neuron learnt. <code>import funground as f</code> brings in funground, which draws.
+      Each fruit is a circle: gold for a lemon, orange for an orange. Bigger fruit sit further right, and more orange
+      fruit sit higher. The green line is where the score is exactly the cutoff. The neuron says "orange" above it and
+      "lemon" below it.</p>
+    <pre class="code" data-part="6"></pre>
   </div>
 </section>
 
 <section>
   <div class="sec-head"><span class="sec-num">3</span><h2>Run it</h2></div>
   <div class="sec-body">
-    <p>The box below holds the whole program, all six pieces in order. Press <strong>Run</strong>. The printed lines appear
-      under "Output". The chart shows the fruits from your program and the line that the trained knobs produce.</p>
+    <p>The box below holds the whole program, all seven pieces in order. Press <strong>Run in Play</strong>.
+      Play opens in a new tab with the program as it is in the box. Press <strong>Run</strong> there. The printed lines
+      appear under "Output", and the picture shows the fruits and the line that the trained knobs make.</p>
     <div class="widget">
       <label class="wlabel" for="code" style="display:block">The program (you can edit it)</label>
       <textarea class="code" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>
-      <div class="btns"><button class="primary" id="run">Run</button><button id="reset">Put the original program back</button><button id="copy">Copy the program</button></div>
+      <div class="btns"><button class="primary" id="run">Run in Play</button><button id="reset">Put the original program back</button><button id="copy">Copy the program</button></div>
       <div class="status" id="status" aria-live="polite"></div>
-      <div class="cols" style="margin-top:14px">
-        <div>
-          <p class="wlabel">Output</p>
-          <pre class="out" id="out">Nothing yet. Press Run.</pre>
-        </div>
-        <div>
-          <p class="wlabel">What the trained neuron does</p>
-          <svg id="chart" role="img" aria-label="Fruit chart with the dividing line found by the program"></svg>
-          <div class="legend" data-fruit><span><svg viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" rx="2" fill="#E07B2A" opacity=".22"/></svg>Says "orange" here</span></div>
-        </div>
-      </div>
-      <p class="hint">The first run downloads Python itself, about 10 MB, so it needs an internet connection and can take a little while.
-        Later runs start at once. If a changed program never finishes, the page stops responding: reload it to start again.</p>
+      <p class="hint">Change the program here or in Play. To try a change made here, press Run in Play again: each press
+        opens the program as it is now. The first run in Play downloads Python, so it needs an internet connection and can take
+        a little while. If a changed program never finishes, press <strong>Stop</strong> in Play.</p>
     </div>
   </div>
 </section>
@@ -289,7 +287,7 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
         This is the "stuck on flat ground" case from step 3.</li>
       <li><b>Add your own fruit</b>Add a line such as <code>(9.0, 1.0, 0),</code> inside the list. That is a very big, very yellow lemon. Does the neuron still sort the basket?
         Then try an awkward one: <code>(4.0, 4.0, 1),</code>, a small pale orange. One fruit now stays wrong, because no straight line fits all of them.</li>
-      <li><b>Ask the neuron about a new fruit</b>Add this as the last line: <code>print(confidence(6, 6, w_size, w_colour, cutoff))</code>.
+      <li><b>Ask the neuron about a new fruit</b>Add this as the last line of the program: <code>print(confidence(6, 6, w_size, w_colour, cutoff))</code>.
         It prints how sure the trained neuron is that a 6 cm fruit with colour score 6 is an orange.</li>
     </ul>
     <p style="margin-top:18px" class="muted">One difference from real machine learning programs: they do not find slopes by nudging each knob. With millions of knobs
@@ -319,95 +317,9 @@ header.hero,section{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;}
   The twenty fruits are made-up example data.</footer>
 </div>
 <script>
-// ---- Shared by every page: the fruit basket and the chart ----
-// Each fruit: size = width in cm, colour = colour score (0 yellow .. 10 deep orange), k = kind.
-const FRUITS = [
-  [2.5,2,'L'],[3,3.5,'L'],[3.5,1.5,'L'],[4,3,'L'],[4.5,2.5,'L'],[5,4,'L'],[6,1.5,'L'],[6.5,3,'L'],[3,5.5,'L'],[7,2,'L'],
-  [6,7,'O'],[7,8,'O'],[7.5,6.5,'O'],[8,7.5,'O'],[8.5,9,'O'],[6.5,8.5,'O'],[9,6,'O'],[5,8.5,'O'],[8.5,4.5,'O'],[7,6,'O']
-].map((f,i)=>({id:i,size:f[0],colour:f[1],k:f[2],t:f[2]==='O'?1:0}));
-const KIND = {L:'lemon',O:'orange'};
-const NS = 'http://www.w3.org/2000/svg';
+// The program, in seven pieces. Python runs in Play, funground's editor, not on this page (D-188 b):
+// "Run in Play" opens Play with the program in the link, the way Play's own Share button does.
 const $ = id => document.getElementById(id);
-function el(tag, attrs, parent){
-  const e = document.createElementNS(NS, tag);
-  for (const k in attrs) e.setAttribute(k, attrs[k]);
-  if (parent) parent.appendChild(e);
-  return e;
-}
-function fmt(v, d){ // tidy number: fixed decimals, no "-0"
-  const s = (+v).toFixed(d===undefined?1:d);
-  return (parseFloat(s)===0 ? s.replace('-','') : s).replace('-','−');
-}
-function css(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
-
-// A fruit marker: lemons are circles, oranges are diamonds (shape as well as colour).
-function fruitMark(parent, x, y, kind, r){
-  r = r || 7;
-  if (kind==='L') return el('circle',{cx:x,cy:y,r:r,fill:css('--lemon'),stroke:css('--lemon-edge'),'stroke-width':1.2},parent);
-  if (kind==='M') return el('circle',{cx:x,cy:y,r:r,fill:'#B7CE4B',stroke:'#5E6F12','stroke-width':1.2},parent);   // sweet lime
-  if (kind==='K') return el('circle',{cx:x,cy:y,r:r*0.7,fill:'#F29A3A',stroke:css('--orange-edge'),'stroke-width':1.2},parent); // kumquat
-  return el('rect',{x:x-r*0.88,y:y-r*0.88,width:r*1.76,height:r*1.76,rx:1.5,fill:css('--orange'),stroke:css('--orange-edge'),
-    'stroke-width':1.2,transform:'rotate(45 '+x+' '+y+')'},parent);
-}
-
-// The size / colour chart. Returns helpers and empty layers to draw into.
-function makeChart(svg){
-  const W=400,H=400,L=48,R=14,T=14,B=46;
-  svg.setAttribute('viewBox','0 0 '+W+' '+H);
-  svg.innerHTML='';
-  const sx = v => L + v/10*(W-L-R), sy = v => H-B - v/10*(H-T-B);
-  const ix = px => (px-L)/(W-L-R)*10, iy = py => (H-B-py)/(H-T-B)*10;
-  const id = 'clip'+Math.random().toString(36).slice(2,8);
-  const defs = el('defs',{},svg);
-  el('rect',{x:L,y:T,width:W-L-R,height:H-T-B},el('clipPath',{id:id},defs));
-  el('rect',{x:L,y:T,width:W-L-R,height:H-T-B,fill:css('--paper'),stroke:css('--rule')},svg);
-  const back = el('g',{'clip-path':'url(#'+id+')'},svg);
-  const grid = el('g',{},svg);
-  for (let v=0; v<=10; v+=2){
-    el('line',{x1:sx(v),y1:T,x2:sx(v),y2:H-B,stroke:css('--rule'),'stroke-width':v?0.8:0},grid);
-    el('line',{x1:L,y1:sy(v),x2:W-R,y2:sy(v),stroke:css('--rule'),'stroke-width':v?0.8:0},grid);
-    el('text',{x:sx(v),y:H-B+17,'text-anchor':'middle','font-size':12,fill:css('--ink-faint')},grid).textContent=v;
-    el('text',{x:L-8,y:sy(v)+4,'text-anchor':'end','font-size':12,fill:css('--ink-faint')},grid).textContent=v;
-  }
-  el('text',{x:(L+W-R)/2,y:H-8,'text-anchor':'middle','font-size':13,'font-weight':600,fill:css('--ink-soft')},grid).textContent='Size (cm)';
-  el('text',{x:14,y:(T+H-B)/2,'text-anchor':'middle','font-size':13,'font-weight':600,fill:css('--ink-soft'),
-    transform:'rotate(-90 14 '+(T+H-B)/2+')'},grid).textContent='Colour score';
-  const line = el('g',{'clip-path':'url(#'+id+')'},svg);
-  const fruit = el('g',{},svg);
-  const top = el('g',{},svg);
-  // convert a pointer event to chart values
-  function at(ev){
-    const r = svg.getBoundingClientRect();
-    return {size: ix((ev.clientX-r.left)/r.width*W), colour: iy((ev.clientY-r.top)/r.height*H)};
-  }
-  return {sx,sy,at,back,line,fruit,top,W,H,L,R,T,B};
-}
-function nearestFruit(p, maxDist){
-  let best=null, bd=maxDist;
-  for (const f of FRUITS){ const d=Math.hypot(f.size-p.size,f.colour-p.colour); if (d<bd){bd=d;best=f;} }
-  return best;
-}
-// The part of the 0..10 square where a*size + b*colour > cut, as polygon points in pixels (for shading).
-function sidePolygon(ch, a, b, cut){
-  const sq=[[0,0],[10,0],[10,10],[0,10]], out=[];
-  const val=p=>a*p[0]+b*p[1]-cut;
-  for (let i=0;i<4;i++){
-    const p=sq[i], q=sq[(i+1)%4], vp=val(p), vq=val(q);
-    if (vp>0) out.push(p);
-    if ((vp>0)!==(vq>0)){ const t=vp/(vp-vq); out.push([p[0]+t*(q[0]-p[0]), p[1]+t*(q[1]-p[1])]); }
-  }
-  return out.map(p=>ch.sx(p[0])+','+ch.sy(p[1])).join(' ');
-}
-// End points of the line a*size + b*colour = cut, long enough to cross the chart (it is clipped).
-function boundaryEnds(a, b, cut){
-  const n=Math.hypot(a,b); if (n<1e-9) return null;
-  const px=a*cut/(n*n), py=b*cut/(n*n), dx=-b/n, dy=a/n, far=40;
-  return [[px-dx*far,py-dy*far],[px+dx*far,py+dy*far]];
-}
-const LEGEND = '<span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#EBCB3B" stroke="#8C7410" stroke-width="1.2"/></svg>Lemon</span>'+
-  '<span><svg viewBox="0 0 16 16"><rect x="3.2" y="3.2" width="9.6" height="9.6" rx="1.5" fill="#E07B2A" stroke="#8A4310" stroke-width="1.2" transform="rotate(45 8 8)"/></svg>Orange</span>';
-document.querySelectorAll('.legend[data-fruit]').forEach(n=>{ n.insertAdjacentHTML('afterbegin', LEGEND); });
-
 const PARTS = [
 `import math
 
@@ -459,97 +371,63 @@ for size, colour, answer in fruits:
 print("weight for size  ", round(w_size, 2))
 print("weight for colour", round(w_colour, 2))
 print("cutoff           ", round(cutoff, 2))
-print(correct, "of", len(fruits), "correct")`];
+print(correct, "of", len(fruits), "correct")`,
+`# The picture: the fruits, and the line the trained knobs make.
+import funground as f
+
+f.size(400, 400)
+f.background("white")
+
+
+def x_of(size):
+    return 40 + size * 32
+
+
+def y_of(colour):
+    return 360 - colour * 32
+
+
+# The line is where the score is exactly the cutoff.
+# Work out its colour score at size 0 and at size 10, and join the two points.
+colour_at_0 = cutoff / w_colour
+colour_at_10 = (cutoff - w_size * 10) / w_colour
+f.stroke("seagreen")
+f.stroke_width(3)
+f.line(x_of(0), y_of(colour_at_0), x_of(10), y_of(colour_at_10))
+
+f.stroke("black")
+f.stroke_width(1)
+for size, colour, answer in fruits:
+    if answer == 1:
+        f.fill("darkorange")
+    else:
+        f.fill("gold")
+    f.circle(x_of(size), y_of(colour), 14)`];
 const START_CODE = PARTS.join('\n\n') + '\n';
 document.querySelectorAll('pre[data-part]').forEach(p=>{ p.textContent = PARTS[+p.dataset.part]; });
 const ed = $('code'); ed.value = START_CODE;
-
-// ---- chart ----
-const ch = makeChart($('chart'));
-const shade = el('polygon',{fill:css('--orange'),opacity:0.16},ch.back);
-const bline = el('line',{stroke:css('--pine'),'stroke-width':2.6,'stroke-linecap':'round'},ch.line);
-bline.style.display='none';
-function drawFruits(list){
-  ch.fruit.innerHTML='';
-  list.forEach(f=>fruitMark(ch.fruit, ch.sx(Math.min(10,Math.max(0,f[0]))), ch.sy(Math.min(10,Math.max(0,f[1]))), f[2]===1?'O':'L'));
-}
-function drawLine(w1,w2,cut){
-  if (![w1,w2,cut].every(v=>typeof v==='number' && isFinite(v))){ bline.style.display='none'; shade.setAttribute('points',''); return; }
-  shade.setAttribute('points', sidePolygon(ch,w1,w2,cut));
-  const e=boundaryEnds(w1,w2,cut);
-  if (!e){ bline.style.display='none'; return; }
-  bline.style.display='';
-  bline.setAttribute('x1',ch.sx(e[0][0])); bline.setAttribute('y1',ch.sy(e[0][1]));
-  bline.setAttribute('x2',ch.sx(e[1][0])); bline.setAttribute('y2',ch.sy(e[1][1]));
-}
-drawFruits(FRUITS.map(f=>[f.size,f.colour,f.t]));
-
-// ---- Python runner (Pyodide, loaded only when Run is first pressed) ----
-// Python runs in the browser through Pyodide. A copy next to the page (vendor/pyodide/) is tried first, then the public CDN.
-const PYO_SOURCES = ['vendor/pyodide/', 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'];
-let py = null, loading = null, busy = false;
 function setStatus(kind, html){ const s=$('status'); s.className='status'+(kind?' '+kind:''); s.innerHTML=html; }
-setStatus('', '<b>Ready</b>Press Run to start the program.');
-function loadFrom(base){
-  return new Promise((resolve, reject)=>{
-    const s = document.createElement('script'); s.src = base+'pyodide.js';
-    s.onload = ()=>{ window.loadPyodide({indexURL: new URL(base, location.href).href}).then(resolve).catch(reject); };
-    s.onerror = ()=>reject(new Error('could not load '+base));
-    document.head.appendChild(s);
-  });
+setStatus('', '<b>Ready</b>Press Run in Play to open the program in Play.');
+
+// The same packing as Play's links (play.js, encodeCode): deflate-raw, then base64 that is safe in a link.
+async function packed(text){
+  const stream = new Blob([new TextEncoder().encode(text)]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  let binary = ''; for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 }
-function loadPy(){
-  if (loading) return loading;
-  loading = PYO_SOURCES.reduce((p, base)=>p.catch(()=>loadFrom(base)), Promise.reject()).then(p=>{ py=p; return p; });
-  loading.catch(()=>{ loading=null; });
-  return loading;
-}
-const pause = ms => new Promise(r=>setTimeout(r,ms));
+const PLAY = new URL('../../../play/', location.href);
 $('run').onclick = async ()=>{
-  if (busy) return;
-  busy = true; $('run').textContent='Running…';
-  try {
-    if (!py){ setStatus('', '<b>Loading Python…</b>This happens once. It downloads about 10 MB.'); }
-    try { await loadPy(); }
-    catch (e){
-      setStatus('bad', '<b>Python could not be loaded</b>This page needs an internet connection to download Python the first time, unless a copy is stored next to the page. '+
-        'You can still use "Copy the program" and run it in any Python on your own computer.');
-      return;
-    }
-    setStatus('', '<b>Running…</b>'); await pause(40);
-    const lines = [];
-    py.setStdout({batched: s=>lines.push(s)}); py.setStderr({batched: s=>lines.push(s)});
-    const ns = py.globals.get('dict')();
-    let failed = null;
-    try { py.runPython(ed.value, {globals: ns}); }
-    catch (e){ failed = String(e.message||e).trim().split('\n').filter(l=>l.trim()); }
-    const num = k => { const v = ns.get(k); return typeof v==='number' ? v : null; };
-    let list = null;
-    try { const fr = ns.get('fruits'); if (fr && fr.toJs){ const a = fr.toJs(); fr.destroy();
-      if (Array.isArray(a) && a.length && a.every(f=>f && f.length===3 && [f[0],f[1],f[2]].every(v=>typeof v==='number'))) list = a.map(f=>[f[0],f[1],f[2]]); } } catch (e){}
-    const w1=num('w_size'), w2=num('w_colour'), cut=num('cutoff'), correct=num('correct');
-    ns.destroy();
-    if (list) drawFruits(list);
-    if (failed){
-      const where = failed.filter(l=>/File "<exec>", line \d+/.test(l)).pop();
-      const lineNo = where ? where.match(/line (\d+)/)[1] : null;
-      lines.push('', 'Python stopped with an error'+(lineNo?' on line '+lineNo+' of the program':'')+':', failed[failed.length-1]);
-      $('out').textContent = lines.join('\n');
-      drawLine(null);
-      setStatus('bad', '<b>The program has an error</b>Read the last line of the output. It says what Python did not understand'+(lineNo?', and the line number tells you where to look':'')+
-        '. Fix it, or press "Put the original program back".');
-      return;
-    }
-    $('out').textContent = lines.length ? lines.join('\n') : '(The program printed nothing.)';
-    drawLine(w1,w2,cut);
-    if (w1===null || w2===null || cut===null) setStatus('', '<b>Finished</b>The program ran, but it has no numbers called w_size, w_colour and cutoff, so no line is drawn.');
-    else if (list && correct===list.length) setStatus('ok', '<b>Finished. All '+list.length+' fruits are correct.</b>The chart shows the line that the program found by itself.');
-    else setStatus('', '<b>Finished</b>'+(correct!==null && list ? correct+' of '+list.length+' fruits are correct. ' : '')+'The chart shows the line for the knobs the program ended with.');
-  } finally { busy=false; $('run').textContent='Run'; }
+  const link = new URL(PLAY);
+  link.hash = new URLSearchParams({code: await packed(ed.value)}).toString();
+  const tab = window.open(link.href, '_blank');      // noopener would make it return null even when the tab opens
+  if (tab === null){ location.href = link.href; return; }      // no new tab allowed: open Play here instead
+  tab.opener = null;
+  setStatus('', '<b>Opened in Play</b>Press Run there. This tab keeps your program.');
 };
-$('reset').onclick = ()=>{ ed.value = START_CODE; setStatus('', '<b>Original program restored</b>Press Run to start it.'); };
+$('reset').onclick = ()=>{ ed.value = START_CODE; setStatus('', '<b>Original program restored</b>Press Run in Play to try it.'); };
 $('copy').onclick = ()=>{
-  const done = ()=>setStatus('ok', '<b>Copied</b>Paste it into any Python editor to run it there.');
+  const done = ()=>setStatus('ok', '<b>Copied</b>Paste it into Play, or into any Python with funground installed.');
   const manual = ()=>{ ed.focus(); ed.select(); setStatus('', '<b>Select and copy</b>The program is selected. Use your device\'s copy command.'); };
   try { navigator.clipboard.writeText(ed.value).then(done, manual); } catch (e){ manual(); }
 };

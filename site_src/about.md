@@ -13,6 +13,9 @@ the maintainer set the goals and reviewed the work. How the AI was used is writt
   [LICENSE](https://github.com/funground-hq/funground/blob/main/LICENSE) file.
 - The gallery examples and the guide's example code are CC0: public domain. Copy them, change
   them, use them for anything.
+- "Lemon or orange?", the steps of [How machines learn](learn/ml/lemon-or-orange/index.html): their code is
+  CC0, and their text is under Creative Commons Attribution 4.0 (CC BY 4.0). Share or change the text as you like;
+  credit it to funground.
 - funground's dependencies and fonts keep their own licences. They are listed in
   [THIRD_PARTY_LICENSES.md](https://github.com/funground-hq/funground/blob/main/THIRD_PARTY_LICENSES.md).
 - This website and Play are built with other free software and fonts: CodeMirror, Blockly, Pyodide,

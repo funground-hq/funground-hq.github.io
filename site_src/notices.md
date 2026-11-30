@@ -22,14 +22,13 @@ These files are on this website, so their licence texts are here too.
 
 ## Loaded by Play from a public server
 
-Play asks jsDelivr's servers for these when it starts. Step 4 of "Lemon or orange?" (in the path How machines
-learn) asks for its own copy of Pyodide the first time its Run button is pressed. This website does not host or
-change them.
+Play asks jsDelivr's servers for these when it starts. No other page loads code from a public server: step 4 of
+"Lemon or orange?" (in the path How machines learn) runs its Python in Play. This website does not host or change
+them.
 
 | What | Version | Licence | Copyright | Full text |
 |---|---|---|---|---|
 | Pyodide, Python in the browser, and the packages it brings (micropip, pillow, pygame-ce, fonttools) | 314.0.7 | MPL-2.0 (each package its own) | the Pyodide contributors | [Pyodide's LICENSE](https://github.com/pyodide/pyodide/blob/main/LICENSE) |
-| Pyodide, as loaded by step 4 of "Lemon or orange?" | 0.26.4 | MPL-2.0 | the Pyodide contributors | [Pyodide's LICENSE](https://github.com/pyodide/pyodide/blob/main/LICENSE) |
 | ONNX Runtime Web, which runs the models in your browser | 1.30.0 | MIT | Microsoft Corporation | [ONNX Runtime's LICENSE](https://github.com/microsoft/onnxruntime/blob/main/LICENSE) |
 
 The models themselves (pose, hands, the person cut-out, sounds, speech and teaching) come with funground-ml. Their

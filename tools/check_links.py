@@ -6,7 +6,9 @@ Checks, and exits 1 if any fails:
 
 * every page named in the ``nav`` of mkdocs.yml exists;
 * every relative link and image in every page points at a file that exists;
-* with a funground checkout given: there is one gallery page for each example.
+* with a funground checkout given: there is one gallery page for each example;
+* no page or script outside ``play/`` names a public code server (jsDelivr, unpkg, cdnjs). Python runs in Play
+  only (D-188 b): a page that needs it opens Play, as step 4 of "Lemon or orange?" does.
 
 ``mkdocs build --strict`` makes the same demands, so this finds the problems without MkDocs.
 Standard library only.
@@ -19,6 +21,7 @@ import sys
 from pathlib import Path
 
 LINK = re.compile(r"\]\(([^)\s]+)\)")
+CODE_SERVER = re.compile(r"https?://(?:cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com)")
 NAV_PAGE = re.compile(r"^\s*(?:-\s*)?(?:[^:#]+:\s*|-\s*)?\"?([\w./-]+\.md)\"?\s*$")
 
 
@@ -63,6 +66,12 @@ def main(argv: list[str]) -> int:
             wanted = posixpath.normpath(posixpath.join(here, path))
             if wanted.startswith("..") or not (docs / wanted).exists():
                 problems.append(f"{page.relative_to(docs).as_posix()}: broken link {target}")
+
+    for page in sorted(docs.rglob("*")):
+        if page.suffix not in (".md", ".html", ".js") or page.relative_to(docs).parts[0] == "play":
+            continue
+        if CODE_SERVER.search(page.read_text(encoding="utf-8", errors="replace")):
+            problems.append(f"{page.relative_to(docs).as_posix()}: loads code from a public server; only Play may (D-188 b)")
 
     gallery_pages = [p for p in (docs / "gallery").glob("*/*.md")]
     if len(argv) == 3:

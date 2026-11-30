@@ -34,10 +34,11 @@ it does not copy them.
 - **A step that is not written yet** goes under "Coming", in a `<span class="fg-soon">`, with no link.
 - **The doors** on the home page and on `learn/` are in `overrides/home.html` and `site_src/learn/index.md`; their
   styles are in `site_src/stylesheets/learn.css`.
-- **"Lemon or orange?"**, the nine steps of the machine-learning path, are single HTML files written outside this
-  repository. `python tools/import_lemon.py <folder with the built pages>` copies them to
-  `site_src/learn/ml/lemon-or-orange/` and makes four small changes, listed at the top of that script. Run it
-  again when the pages change; do not edit the copies by hand.
+- **"Lemon or orange?"**, the nine steps of the machine-learning path, are single HTML files in
+  `site_src/learn/ml/lemon-or-orange/`. They were written outside this repository and imported once; this repository
+  is now their source, so edit them here. Each page carries its own styles and script. Step 4's Python runs in Play:
+  its *Run in Play* button opens Play with the program in the link (D-188 b). Their code is CC0 and their text CC BY
+  4.0, credited to funground.
 
 ## Preview
 
