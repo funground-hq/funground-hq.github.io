@@ -52,7 +52,9 @@ body:has(.fg-play) .md-main { overflow: hidden; }
 .fg-play__picture.is-zoomed { display: block; overflow: auto; }          /* zoomed in past the room: scroll to see it all */
 .fg-play__picture.is-zoomed .fg-play__frame { margin: 0 auto; max-width: none; }  /* wider than the room: scroll sideways too */
 .fg-play__frame { overflow: hidden; box-sizing: content-box; }
-.fg-play__frame iframe { transform-origin: 0 0; }                         /* play.js sets the size and the scale */
+/* play.js sets the size and the scale. max-width: none, because Material caps every iframe at 100% of its box (.md-typeset iframe)
+   and the frame is already the scaled size: below 1:1 the sketch was narrowed, then scaled again, leaving strips at the right and bottom. */
+.fg-play__frame iframe { transform-origin: 0 0; max-width: none; }
 
 /* While Python loads (or starts again), the status dot is a spinning ring, so the wait is visibly a wait. */
 .fg-play .fg-status--loading::before { background: transparent; border: 2px solid var(--gold); border-top-color: var(--ink); animation: fg-spin 0.9s linear infinite; }
@@ -305,11 +307,13 @@ html.fg-focus .fg-play__leavefocus { margin-left: auto; }
    now (an outline) and to do (quiet). The editor marks the line to change in gold (entry.js, .cm-guide-line). */
 .fg-lesson--guide .fg-lesson__lead, .fg-lesson--guide .fg-lesson__predict, .fg-lesson--guide .fg-lesson__compare,
 .fg-lesson--guide .fg-lesson__extend, .fg-lesson--guide .fg-lesson__keep, .fg-lesson--guide .fg-lesson__form { display: none; }
-.fg-guide__marks { display: flex; gap: var(--space-2); list-style: none; margin: var(--space-1) 0 0; padding: 0; }
-.fg-guide__marks li { box-sizing: border-box; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--dot); color: var(--ink-muted);
+/* As specific as Material's own list rules (.md-typeset ol:not([hidden]), [dir=ltr] .md-typeset ol li), which load first:
+   without that they win, and the marks stack in a column with a margin each. */
+.fg-guide ol.fg-guide__marks { display: flex; gap: var(--space-2); list-style: none; margin: var(--space-1) 0 0; padding: 0; }
+.fg-guide ol.fg-guide__marks li { margin: 0; box-sizing: border-box; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--dot); color: var(--ink-muted);
   font: 700 12px/19px var(--font-body); text-align: center; }
-.fg-guide__marks li[data-state="now"] { border-color: var(--ink); color: var(--ink); }
-.fg-guide__marks li[data-state="done"] { background: var(--gold); border-color: var(--gold); color: #191970; }
+.fg-guide ol.fg-guide__marks li[data-state="now"] { border-color: var(--ink); color: var(--ink); }
+.fg-guide ol.fg-guide__marks li[data-state="done"] { background: var(--gold); border-color: var(--gold); color: #191970; }
 .fg-guide .fg-guide__step { border-left-color: var(--gold); }
 .fg-guide__step { font-size: 15px; }
 .fg-guide__status { color: var(--ink-muted); }

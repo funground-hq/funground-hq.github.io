@@ -4912,6 +4912,9 @@ print("written")
     assert(await page.locator(".fg-lesson").isVisible(), "no panel");
     assert((await page.locator(".fg-lesson__where").innerText()) === "Learn to code · Your first five minutes", "the panel does not say where it is");
     assert((await page.locator(".fg-guide__step").innerText()).startsWith("Change 1 of 3."), `the step says ${await page.locator(".fg-guide__step").innerText()}`);
+    // The marks are one row of small circles: Material's own list rules once stacked them in a column (maintainer, 30 Nov).
+    const marks = await page.locator(".fg-guide__marks li").evaluateAll((items) => items.map((li) => li.getBoundingClientRect().top));
+    assert(marks.length === 3 && marks.every((top) => Math.abs(top - marks[0]) < 2), `the marks are not in one row: tops ${marks}`);
     assert(!(await page.locator("#fg-play-help").isVisible()), "the help opened on a guided visit");
     assert((await page.evaluate(() => localStorage.getItem("funground.play.helpSeen"))) === null, "a guided visit marked the help as seen");
     for (const hidden of [".fg-lesson__predict", ".fg-lesson__compare", ".fg-lesson__keep"]) {
