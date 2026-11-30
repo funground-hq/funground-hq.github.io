@@ -21,6 +21,7 @@
 
 import { createEditor } from "./vendor/codemirror.js";
 import { createBlocksView } from "./blocks.js";
+import { createBoard } from "./board.js";
 import { GUIDES } from "./guides.js";
 import * as myFiles from "./myfiles.js";
 import { createSketchbook } from "./sketchbook.js";
@@ -668,6 +669,8 @@ const askBox = element("div", { class: "fg-play__ask", role: "group", "aria-labe
   askTitle, askText, element("span", { class: "fg-play__askbuttons" }, askDownload, askLater));
 askTitle.id = "fg-play-asktitle";
 picture.append(askBox);
+// A USB board (S-343): a sketch's `import serial` reaches a board through Web Serial on this page (board.js).
+const board = createBoard({ picture, tell: (message) => tell(message), say: (text, kind) => setStatus(text, kind, "board") });
 
 /** "the pose model" or "the pose and hand models", and their megabytes together. */
 function askedModels() {
@@ -2554,6 +2557,7 @@ const handlers = {
   },
   ready() {
     previewReady = true;
+    board.ready();
     hideFocus();                                 // a preview that has just loaded has no camera open
     runButton.disabled = false;
     tellGuides();
@@ -2603,6 +2607,7 @@ const handlers = {
     restartLine = null;
   },
   model: showModel,
+  serial: (message) => board.message(message),
   error(message) {
     endStill();
     errorPlace = showError(message.text);
@@ -2641,6 +2646,7 @@ const handlers = {
   },
   finished(message) {
     runGoing = false;
+    board.finished();
     clearModel();
     if (message.reason !== "ended") drawn = false;          // stopped or failed: its picture is gone ("ended" is a script that has drawn)
     if (restartLine !== null && status.textContent === restartLine) {
