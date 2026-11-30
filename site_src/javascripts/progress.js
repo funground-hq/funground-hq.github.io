@@ -6,8 +6,8 @@
 //
 // - The ticks are kept in the browser's storage only, under one key, "funground-progress": {"creative/02": true}.
 //   Nothing is sent anywhere, there is no account, and another browser or device starts empty.
-// - The "Lemon or orange?" pages write the same key from their own "Mark this step as done" button
-//   (tools/import_lemon.py), so a step finished there shows as done here.
+// - The "Lemon or orange?" pages write the same key from their own "Mark this step as done" button,
+//   so a step finished there shows as done here.
 // - Storage can be missing or blocked (a private window): the page then works as a plain list and forgets its ticks.
 // - Without JavaScript the page is the same list of links, with no tick boxes.
 

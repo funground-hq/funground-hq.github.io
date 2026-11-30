@@ -52,6 +52,7 @@ extra_css:
 extra_javascript:
   - javascripts/reference-index.js   # old API.md#name links go on to the name's page (S-348)
   - javascripts/progress.js          # the ticks on the path pages (learn/), kept in the browser only
+  - javascripts/count.js             # one cookie-free count of the path pages' opens, sent to a funground Worker (S-379)
 
 markdown_extensions:
   - attr_list

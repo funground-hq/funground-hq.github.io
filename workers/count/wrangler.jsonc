@@ -1,0 +1,16 @@
+{
+  "name": "funground-count",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "account_id": "01a694457d301ce68e06de5162eb222c",
+  "workers_dev": true,
+  "observability": { "enabled": false },
+  "d1_databases": [
+    {
+      "binding": "COUNTS",
+      "database_name": "funground-count",
+      // The maintainer creates the database and puts its id here (see README.md).
+      "database_id": "SET-AT-DEPLOY"
+    }
+  ]
+}

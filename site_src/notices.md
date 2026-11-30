@@ -34,3 +34,8 @@ them.
 The models themselves (pose, hands, the person cut-out, sounds, speech and teaching) come with funground-ml. Their
 licences and the limits their makers set are in
 [THIRD_PARTY_LICENSES.md](https://github.com/funground-hq/funground/blob/main/THIRD_PARTY_LICENSES.md).
+
+## Sent to a funground Worker
+
+The five learning path pages send one count of their opening to a funground Worker on Cloudflare. Cloudflare, Inc.
+runs the server. What is sent and what is kept is on the [About](about.md#what-this-site-counts) page.
