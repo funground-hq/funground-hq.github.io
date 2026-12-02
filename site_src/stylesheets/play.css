@@ -348,10 +348,15 @@ html.fg-embed .fg-play { position: fixed; inset: 0; height: auto; min-height: 0;
 html.fg-embed .fg-play__word, html.fg-embed .fg-play__filemenu, html.fg-embed .fg-play__focus, html.fg-embed .fg-play__leavefocus,
 html.fg-embed .fg-play__picker, html.fg-embed .fg-play__how, html.fg-embed .fg-play__guides, html.fg-embed .fg-play__link,
 html.fg-embed .fg-play__help, html.fg-embed .fg-play__notice, html.fg-embed .fg-msg__more, html.fg-embed .fg-msg__chip,
-html.fg-embed .fg-play__files, html.fg-embed .fg-play__ftabs, html.fg-embed .fg-play__fileform, html.fg-embed .fg-lesson, html.fg-embed .fg-play__divider, html.fg-embed .fg-play__fab,
+html.fg-embed .fg-play__files, html.fg-embed .fg-play__ftabs, html.fg-embed .fg-play__fileform, html.fg-embed:not(.fg-embed-lesson) .fg-lesson, html.fg-embed .fg-play__divider, html.fg-embed .fg-play__fab,
 html.fg-embed .fg-play__share, html.fg-embed .fg-play__reset,
 html.fg-embed .fg-play__bar > .fg-iconbtn { display: none !important; }
 html.fg-embed .fg-play__openplay { text-decoration: none; color: var(--ink); white-space: nowrap; }
+
+/* A lesson in an embed (S-402, play.js puts fg-embed-lesson on <html>): the lesson's page holds the frame, so the panel keeps its marks, the
+   step, the status and Next change, and loses its head (the title, the way back, Show and Hide) and the way out to the full Play page. */
+html.fg-embed-lesson .fg-lesson__head, html.fg-embed-lesson .fg-play__openplay { display: none !important; }
+html.fg-embed-lesson .fg-lesson { max-height: none; flex: none; }
 
 /* The layout: two equal columns, the code left. */
 html.fg-embed .fg-play__work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; }

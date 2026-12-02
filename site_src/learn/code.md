@@ -15,6 +15,11 @@ does. Each step then explains why.
 
 <p class="fg-pathbar" data-pathbar></p>
 
+## Start with the lessons
+
+Short [lessons](../lessons/index.md), one new idea each. In each one Play opens with a sketch, and shows you
+the changes to make beside the code.
+
 ## 1. Your first five minutes
 
 Open Play. A sketch is waiting for you: a circle that follows your mouse or your finger. Press **Run**, then

@@ -18,6 +18,8 @@
 // --debug         print what every page and frame writes to the console, and every failed request
 // --runner <dir>  use this funground-web runner/ folder (with its runtime/ built) instead of the one in RUNNER below, to test a
 //                 runner change that is on another branch or in another worktree. The FUNGROUND_RUNNER environment variable does the same
+// --funground <dir> use this funground checkout (its docs, its examples and funground/completions.json) instead of FUNGROUND, to test the
+//                 site against a branch that has more (the lessons, S-402). The FUNGROUND_CHECKOUT environment variable does the same
 // --preview <dir> use this funground-run.github.io folder as the preview instead of PREVIEW_REPO, to test a preview change that is on
 //                 another branch or in another worktree. The FUNGROUND_PREVIEW environment variable does the same
 // --phone <dir>   S-311 (PHONE_ONLY=landscape or portrait in the environment does just one): open Play on a phone (390 x 844 portrait, then 844 x 390 landscape, touch, 3x) with Chrome's fake camera,
@@ -42,7 +44,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE = path.resolve(HERE, "..");
 const PREVIEW_REPO = process.argv.includes("--preview") ? process.argv[process.argv.indexOf("--preview") + 1]
   : process.env.FUNGROUND_PREVIEW ?? "C:/Projects/funground-run.github.io";
-const FUNGROUND = "C:/Projects/playground";      // a checkout with funground/completions.json (S-196)
+const FUNGROUND = process.argv.includes("--funground") ? process.argv[process.argv.indexOf("--funground") + 1]
+  : process.env.FUNGROUND_CHECKOUT ?? "C:/Projects/playground";      // a checkout with funground/completions.json (S-196)
 const RUNNER = process.argv.includes("--runner") ? process.argv[process.argv.indexOf("--runner") + 1]
   : process.env.FUNGROUND_RUNNER ?? "C:/Projects/funground-web/runner";
 const PYTHON = "C:/Projects/playground/.venv/Scripts/python.exe";
@@ -5038,6 +5041,193 @@ print("written")
     } finally {
       await phoneContext.close();
     }
+  });
+
+  // ---- the lessons (S-402): play/?lesson=code/04_shapes opens the lesson's sketch and shows its steps from lessons.json
+  const lessonQuery = (id) => `&lesson=${id}`;
+  const stepText = (page) => page.locator(".fg-guide__step").innerText();
+
+  await check(136, "?lesson=code/04_shapes opens its sketch with the lesson's steps; a change step passes on a Run, the way back is the lesson page (S-402)", async () => {
+    const page = await freshEditor(lessonQuery("code/04_shapes"));
+    await noAutoRun(page);
+    assert((await page.locator(".fg-play__choose").inputValue()) === "code-04_shapes", "the lesson's sketch is not open");
+    assert((await editorText(page)).includes("f.rect(40, 60, 160, 100)"), "the editor does not show 04_shapes");
+    assert((await page.locator(".fg-lesson__where").innerText()) === "Learn to code · Lesson 4: Shapes", `the panel says "${await page.locator(".fg-lesson__where").innerText()}"`);
+    assert((await stepText(page)).startsWith("Change 1 of 3."), `the step says ${await stepText(page)}`);
+    assert((await stepText(page)).includes("On the f.rect line, change 40 to 200."), `the step says ${await stepText(page)}`);
+    assert((await page.locator(".fg-lesson__back").getAttribute("href")) === "../lessons/code/04_shapes/", "the head does not lead to the lesson page");
+    const marked = await guideLines(page);
+    assert(marked.length === 1 && marked[0].includes("f.rect("), `the marked lines are ${JSON.stringify(marked)}`);
+    assert(new URL(page.url()).searchParams.get("lesson") === "code/04_shapes", "the address lost the lesson");
+    await changeCode(page, "f.rect(40,", "f.rect(200,");
+    await sleep(300);
+    assert(!(await nextButton(page).isVisible()), "typing passed the step before a Run");
+    await runButton(page).click();
+    await waitForGuideStatus(page, "The rectangle moved.");
+    await nextButton(page).click();
+    await changeCode(page, "f.circle(320, 110, 100)", "f.circle(320, 110, 200)");
+    await runButton(page).click();
+    await waitForGuideStatus(page, "The circle is a new size.");
+    await nextButton(page).click();
+    await changeCode(page, "160, 80", "160, 160");
+    await runButton(page).click();
+    await waitForGuideStatus(page, "The oval changed shape.");
+    assert((await nextButton(page).innerText()) === "Finish", "the last button is not Finish");
+    await nextButton(page).click();
+    const done = await page.locator(".fg-guide__done").innerText();
+    assert(done === "Now read why it works on the lesson page. Back to the lesson", `the done text is "${done}"`);
+    assert((await page.locator(".fg-guide__done a").evaluate((a) => a.href)) === `${EDITOR}/lessons/code/04_shapes/`, "the done link does not reach the lesson page");
+    await page.close();
+  });
+
+  await check(137, "a step with nth marks and follows the nth matching line: lesson 5's first step is the second f.fill line (S-402)", async () => {
+    const page = await freshEditor(lessonQuery("code/05_colour"));
+    await noAutoRun(page);
+    const marked = await guideLines(page);
+    assert(marked.length === 1 && marked[0].includes("f.fill(0, 120, 255)"), `the marked lines are ${JSON.stringify(marked)}`);
+    // Changing the first f.fill line is not the step.
+    await changeCode(page, 'f.fill("tomato")', 'f.fill("plum")');
+    await runButton(page).click();
+    await waitForGuideStatus(page, "That line still has 0, 120, 255. Change it, then press Run.");
+    await changeCode(page, "0, 120, 255", "0, 200, 0");
+    await runButton(page).click();
+    await waitForGuideStatus(page, "You mixed a new colour.");
+    await nextButton(page).click();
+    assert((await guideLines(page)).length === 0, "an edit step marks a line");
+    await page.close();
+  });
+
+  await check(138, "an edit step passes on a Run of changed text, a look step shows Next change at once (lesson 2 on the starter sketch) (S-402)", async () => {
+    const page = await freshEditor(lessonQuery("code/02_blocks_and_python"));
+    await noAutoRun(page);
+    assert((await page.locator(".fg-play__choose").inputValue()) === "starter", "a lesson with no sketch did not open the starter");
+    assert((await stepText(page)).startsWith("Change 1 of 4."), `the step says ${await stepText(page)}`);
+    assert(await nextButton(page).isVisible() && (await nextButton(page).innerText()) === "Next change", "a look step does not show Next change at once");
+    assert(!(await page.locator(".fg-guide__status").isVisible()), "a look step has a status line");
+    assert((await guideLines(page)).length === 0, "a look step marks a line");
+    await nextButton(page).click();
+    assert((await stepText(page)).startsWith("Change 2 of 4."), "step 2 is not shown");
+    assert(!(await nextButton(page).isVisible()), "an edit step shows Next change before it passed");
+    assert((await guideStatus(page)) === "Make the change, then press Run.", `the status says "${await guideStatus(page)}"`);
+    await runButton(page).click();
+    await waitForGuideStatus(page, "Nothing is different yet. Make a change, then press Run.");
+    await changeCode(page, "mouse_y, 80)", "mouse_y, 150)");
+    await sleep(300);
+    assert(!(await nextButton(page).isVisible()), "typing passed an edit step before a Run");
+    await runButton(page).click();
+    await waitForGuideStatus(page, "The block changed, and so did the Python.");
+    await nextButton(page).click();
+    assert(await nextButton(page).isVisible(), "step 3 (look) does not show Next change");
+    await page.close();
+  });
+
+  await check(139, "an error step passes when a Run ends with that error and says what it saw otherwise (lesson 7) (S-402)", async () => {
+    const page = await freshEditor(lessonQuery("code/07_errors"));
+    await noAutoRun(page);
+    assert((await page.locator(".fg-play__choose").inputValue()) === "code-06_setup_and_draw", "lesson 7 did not open the sketch from lesson 6");
+    assert((await stepText(page)).startsWith("Change 1 of 3."), `the step says ${await stepText(page)}`);
+    assert((await guideStatus(page)) === "Make the mistake, then press Run.", `the status says "${await guideStatus(page)}"`);
+    await runButton(page).click();
+    await waitForGuideStatus(page, "It ran without an IndentationError. Make the change, then press Run.");
+    assert(!(await nextButton(page).isVisible()), "an error step passed on a Run with no error");
+    await changeCode(page, "    f.size(640, 400)", "f.size(640, 400)");
+    await runButton(page).click();
+    await waitForGuideStatus(page, "That is an IndentationError. Read its last line.");
+    await nextButton(page).click();
+    // Step 2 asks for an AttributeError: the mistake of step 1 is still there, and is another error.
+    await runButton(page).click();
+    await waitForGuideStatus(page, "The sketch stopped, but not with an AttributeError. Read the message, then try again.");
+    await changeCode(page, "f.size(640, 400)", "    f.size(640, 400)");
+    await changeCode(page, "f.circle(", "f.circel(");
+    await runButton(page).click();
+    await waitForGuideStatus(page, "That is an AttributeError, and Python guessed what you meant.");
+    assert(await nextButton(page).isVisible(), "no Next change after the error step passed");
+    await page.close();
+  });
+
+  await check(140, "an unknown lesson, ?guide=first-five in an embed and a sketch the guide does not belong to show no guide; ?guide=first-five still does; the lessons are listed under Lessons (S-402)", async () => {
+    for (const query of ["&lesson=nothing", "&lesson=nothing&embed=1", "&guide=first-five&embed=1"]) {
+      const page = await freshEditor(query);
+      assert(!(await page.locator(".fg-lesson").isVisible()), `the lesson panel shows for "${query}"`);
+      assert((await page.locator(".fg-lesson--guide").count()) === 0, `the guide is on for "${query}"`);
+      assert((await page.locator(".cm-guide-line").count()) === 0, `a line is marked for "${query}"`);
+      await page.close();
+    }
+    const page = await freshEditor(lessonQuery("code/04_shapes"));
+    const lessons = await page.locator(".fg-play__choose optgroup[label=Lessons] option").count();
+    assert(lessons >= 8, `the Lessons group has ${lessons} sketches`);
+    // Choosing another sketch ends the guide, and the address forgets the lesson.
+    await page.locator(".fg-play__choose").selectOption("starter");
+    await page.waitForFunction(() => !location.search.includes("lesson="));
+    assert((await page.locator(".fg-lesson--guide").count()) === 0, "the guide stays on another sketch");
+    await page.close();
+    const first = await freshEditor("&guide=first-five");
+    assert((await first.locator(".fg-lesson__where").innerText()) === "Learn to code · Your first five minutes", "?guide=first-five lost its panel");
+    await first.close();
+  });
+
+  // ---- the lesson page holds Play (S-402): the page has a frame of play/?lesson=<id>&embed=1, and the frame shows the steps
+
+  await check(141, "a lesson page has a frame of Play in place of its steps and its Open it line; lessons 1 and 2 get one too (S-402)", async () => {
+    const page = readFileSync(path.join(docs, "lessons", "code", "04_shapes.md"), "utf8");
+    assert(page.includes('<iframe class="fg-lesson-play" src="../../../play/?lesson=code/04_shapes&amp;embed=1" title="Play: Lesson 4, Shapes"'), "the page has no frame of Play");
+    assert(!page.includes("Open it:") && !page.includes("<!-- step") && !/^1\. /m.test(page.split("## Why it works")[0]), "the page still has its Open it line or its steps");
+    assert(page.includes("## Change it\n\nPress Run after each change.\n\n<iframe"), "the heading and its sentence are not above the frame");
+    assert(page.includes("## Why it works"), "the page lost its explanation");
+    for (const name of ["01_first_sketch", "02_blocks_and_python", "07_errors"]) {
+      assert(readFileSync(path.join(docs, "lessons", "code", `${name}.md`), "utf8").includes(`play/?lesson=code/${name}&amp;embed=1"`), `${name} has no frame`);
+    }
+    return "04, 01, 02 and 07 have their frame";
+  });
+
+  await check(142, "?lesson=code/04_shapes&embed=1: the steps show with no way back and no Open in Play, a step passes on a Run, nothing is written to the browser (S-402)", async () => {
+    const page = await openEditor(lessonQuery("code/04_shapes") + "&embed=1");
+    assert(await page.locator(".fg-lesson").isVisible(), "the lesson panel is hidden in the embed");
+    assert((await editorText(page)).includes("f.rect(40, 60, 160, 100)"), "the embed does not show 04_shapes");
+    assert((await stepText(page)).startsWith("Change 1 of 3."), `the step says ${await stepText(page)}`);
+    assert(await page.locator(".fg-guide__marks").isVisible(), "no marks");
+    for (const hidden of [".fg-lesson__head", ".fg-lesson__where", ".fg-lesson__back", ".fg-play__openplay", ".fg-play__share", ".fg-play__reset"]) {
+      assert(!(await page.locator(hidden).isVisible()), `${hidden} shows in a lesson's embed`);
+    }
+    assert((await page.locator(".fg-guide__link").count()) === 0 || !(await page.locator(".fg-guide__link").isVisible()), "the way back shows");
+    const marked = await guideLines(page);
+    assert(marked.length === 1 && marked[0].includes("f.rect("), `the marked lines are ${JSON.stringify(marked)}`);
+    await changeCode(page, "f.rect(40,", "f.rect(200,");
+    await runButton(page).click();
+    await waitForGuideStatus(page, "The rectangle moved.");
+    await nextButton(page).click();
+    await changeCode(page, "f.circle(320, 110, 100)", "f.circle(320, 110, 200)");
+    await runButton(page).click();
+    await waitForGuideStatus(page, "The circle is a new size.");
+    await nextButton(page).click();
+    await changeCode(page, "160, 80", "160, 160");
+    await runButton(page).click();
+    await waitForGuideStatus(page, "The oval changed shape.");
+    await nextButton(page).click();
+    const done = await page.locator(".fg-guide__done").innerText();
+    assert(done === "Done. Read why it works below.", `the done text is "${done}"`);
+    assert((await page.locator(".fg-guide__done a").count()) === 0, "the done line has a link");
+    const stored = await page.evaluate(() => Object.keys(localStorage).filter((name) => name.startsWith("funground")));
+    assert(stored.length === 0, `the embed wrote ${stored}`);
+    await page.close();
+  });
+
+  await check(143, "in a lesson's embed lesson 2 has its Code | Blocks switch and Python on blocks; lesson 7 shows the error's message (S-402)", async () => {
+    const page = await openEditor(lessonQuery("code/02_blocks_and_python") + "&embed=1");
+    assert(await page.locator(".fg-play__views").isVisible(), "the Code | Blocks switch is hidden in the embed");
+    const file = await page.locator(".fg-play__name").isVisible();
+    await page.locator(".fg-play__view", { hasText: "Blocks" }).click();
+    await page.getByText("Python on blocks").waitFor({ timeout: 20000 });
+    assert(await page.getByText("Python on blocks").isVisible(), "Python on blocks is not offered");
+    await page.close();
+    const errors = await openEditor(lessonQuery("code/07_errors") + "&embed=1");
+    await changeCode(errors, "    f.size(640, 400)", "f.size(640, 400)");
+    await runButton(errors).click();
+    await waitForGuideStatus(errors, "That is an IndentationError. Read its last line.");
+    const said = await errors.locator(".fg-msg").innerText();
+    assert(said.includes("IndentationError"), `the message area says "${said}"`);
+    await errors.close();
+    return `the file name ${file ? "shows" : "is hidden"} in the embed`;
   });
 } finally {
   await browser.close();
