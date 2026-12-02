@@ -106,7 +106,7 @@ nav:
         - "12. Your own function": lessons/code/12_your_own_function.md
         - "13. The mouse": lessons/code/13_the_mouse.md
         - "14. Keys": lessons/code/14_keys.md
-        - "15. Make your own": lessons/code/15_make_your_own.md
+        - "15. Put it all together": lessons/code/15_put_it_together.md
     - Creative coding: learn/creative.md
     - How machines learn:
         - learn/ml/index.md
