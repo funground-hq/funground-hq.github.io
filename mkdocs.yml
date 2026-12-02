@@ -91,7 +91,7 @@ nav:
     - Get started: get-started.md
     - Learn to code: learn/code.md
     - Creative coding: learn/creative.md
-    - How machines learn:
+    - Machine learning and AI:
         - learn/ml/index.md
         - Meet a model: learn/ml/meet-a-model.md
         - Lemon or orange?:

@@ -98,7 +98,7 @@ projects.
 ## Where next
 
 You can now read and change a sketch. Go on to [Creative coding](creative.md) for colour, type, print and
-sound, or to [How machines learn](ml/index.md) to see what a model is.
+sound, or to [Machine learning and AI](ml/index.md) to see what a model is.
 
 ## Coming
 
