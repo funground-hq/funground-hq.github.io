@@ -6,6 +6,9 @@ title: Make it physical
 
 **At the end you can** make a sketch move something real: a servo, a light, a piece of cut card.
 
+**You tinker with** sizes and angles. Change a slider in a sketch and the box you cut from card changes
+size. Change an angle and a servo turns.
+
 **It is for you if** you like to build, or you have a small board such as an ESP32.
 
 **You need** a computer with funground installed for the board steps: see

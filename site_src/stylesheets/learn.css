@@ -87,3 +87,8 @@
 .md-typeset .fg-hub__soon { grid-area: soon; margin: 0; padding: var(--space-4) var(--space-6); border: var(--outline-width) dashed var(--ink); border-radius: var(--radius-md); color: var(--ink-muted); font-size: 17px; line-height: 1.5; }
 @media (max-width: 1100px) { .fg-hub { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "centre centre" "a b" "c d" "soon soon"; gap: var(--space-4); } .fg-hub__spoke::after { display: none; } }
 @media (max-width: 560px) { .fg-hub { grid-template-columns: minmax(0, 1fr); grid-template-areas: "centre" "a" "b" "c" "d" "soon"; } .fg-hub__centre .fg-door__title { font-size: 32px; } }
+/* On learn/ the page has a sidebar, so the hub is stacked: the middle on top, the four boxes two by two, no bars. */
+.fg-hub--stack { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "centre centre" "a b" "c d" "soon soon"; gap: var(--space-6); margin: var(--space-6) 0; }
+.fg-hub--stack .fg-hub__spoke::after { display: none; }
+.fg-hub--stack .fg-hub__centre .fg-door__title { font-size: 32px; }
+@media (max-width: 560px) { .fg-hub--stack { grid-template-columns: minmax(0, 1fr); grid-template-areas: "centre" "a" "b" "c" "d" "soon"; gap: var(--space-4); } }
