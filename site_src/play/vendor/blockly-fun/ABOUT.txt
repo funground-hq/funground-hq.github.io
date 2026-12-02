@@ -9,5 +9,5 @@ The blocks view of Play (`../../blocks.js`, story S-288). These files are `npm r
 | `blockly_fun/` | The converter (Python to blocks), sent to the preview's Python with each `check`; and `next_blocks.py`, which `tools/assemble.py` runs to make `play/next_blocks.json` (S-314), never sent to a page |
 | `media/` | Blockly's icons and sounds |
 
-Built from blockly-fun commit e47e594 (main: S-314 and S-360, the next-block guess with mode and scope; sprint 03, the wider forms and eight new blocks; BF-Q-16, eight blocks of each kind on the phone's list). To update: build there and copy `dist/` here whole.
+Built from blockly-fun commit b801a51 (branch bf-cut-paste on main 03941a8: BF-D-057, Cut, Copy and Paste on the phone's bar, and the old Copy is Duplicate; before it, S-314 and S-360, the next-block guess with mode and scope; sprint 03, the wider forms and eight new blocks; BF-Q-16, eight blocks of each kind on the phone's list). To update: build there and copy `dist/` here whole.
 Licences: blockly-fun Apache-2.0, Blockly Apache-2.0.
