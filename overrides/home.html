@@ -15,8 +15,9 @@
 
       <section class="fg-hero">
         <div>
-          <h1>Draw, animate and make sound with <span class="fg-mark">Python</span>.</h1>
-          <p class="fg-lead">Write a few lines, press Run, and the visual you designed appears. Installation is optional.</p>
+          <span class="fg-label">In Python, in your browser</span>
+          <h1>Learn creative coding by <span class="fg-mark">tinkering</span>.</h1>
+          <p class="fg-lead">Change one thing and see what happens. Start with a few lines of Python that draw, move or make sound. Go on from there to machines that learn, things you cut from card, and small boards.</p>
           <div class="fg-hero__ctas">
             <a class="fg-btn fg-btn--primary" href="{{ 'play/' | url }}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Try it in your browser</a>
             <a class="fg-btn fg-btn--secondary" href="{{ 'play/' | url }}?guide=first-five">Five-minute guided start</a>
@@ -25,7 +26,7 @@
 
         <div class="fg-sketch" id="first-sketch">
           <div class="fg-sketch__code">
-            <pre class="fg-code"><span class="ln"><span class="k">import</span> funground <span class="k">as</span> f</span><span class="ln"></span><span class="ln">f.size(<span class="n">640</span>, <span class="n">400</span>)</span><span class="ln">f.background(<span class="s">"midnightblue"</span>)</span><span class="ln">f.fill(<mark data-fill-name>"tomato"</mark>)</span><span class="ln">f.circle(<span class="n">320</span>, <span class="n">200</span>, <span class="n">120</span>)</span><span class="ln">f.show()</span></pre>
+            <pre class="fg-code"><span class="ln"><span class="k">import</span> funground <span class="k">as</span> f</span><span class="ln"></span><span class="ln">f.size(<span class="n">640</span>, <span class="n">400</span>)</span><span class="ln">f.background(<span class="s">"midnightblue"</span>)</span><span class="ln">f.fill(<mark data-fill-name>"tomato"</mark>)</span><span class="ln">f.circle(<span class="n">320</span>, <span class="n">200</span>, <mark data-size-num>120</mark>)</span><span class="ln">f.show()</span></pre>
           </div>
           <div class="fg-sketch__stage">
             <svg viewBox="0 0 640 400" role="img" aria-label="A coloured circle on a midnight blue background"><rect width="640" height="400" fill="#191970"/><circle cx="320" cy="200" r="120" fill="#ff6347" data-fill-circle/></svg>
@@ -36,6 +37,11 @@
             <button class="fg-chip" style="--chip-dot: #008080;" aria-pressed="false" data-colour="teal">teal</button>
             <button class="fg-chip" style="--chip-dot: #ffd700;" aria-pressed="false" data-colour="gold">gold</button>
             <button class="fg-chip" style="--chip-dot: #ff69b4;" aria-pressed="false" data-colour="hotpink">hotpink</button>
+            <span class="fg-sketch__break"></span>
+            <span>Change the size:</span>
+            <button class="fg-chip fg-chip--plain" aria-pressed="false" data-size="60">60</button>
+            <button class="fg-chip fg-chip--plain" aria-pressed="true" data-size="120">120</button>
+            <button class="fg-chip fg-chip--plain" aria-pressed="false" data-size="180">180</button>
             <span class="spacer"></span>
             <a href="{{ 'play/' | url }}?example=basics/01_first_sketch">Open this sketch in Play ›</a>
           </div>
@@ -43,33 +49,55 @@
       </section>
 
       <!-- The four learning paths (learn/). Each door is a link, so it is a tile: site_src/stylesheets/learn.css. -->
+      <!-- The loop: the four moves every step on the site is built from. A list, not links, so it is flat. -->
       <section class="fg-band" style="padding-top: 24px;">
-        <div class="fg-band__head"><h2>Where do you want to start?</h2><a href="{{ 'learn/' | url }}">All four paths ›</a></div>
-        <div class="fg-doors">
-          <a class="fg-tile fg-door fg-door--code" href="{{ 'learn/code/' | url }}">
-            <span class="fg-door__title">Learn to code</span>
-            <span class="fg-door__who">New to coding, or you know Scratch</span>
-            <span class="fg-door__what">Make a picture move in five minutes, with blocks or with text.</span>
-            <span class="fg-door__go">Start here ›</span>
-          </a>
-          <a class="fg-tile fg-door fg-door--creative" href="{{ 'learn/creative/' | url }}">
+        <div class="fg-band__head"><h2>How every page works</h2><p class="fg-muted">Try it on the circle above. The same four moves run through the whole site.</p></div>
+        <ol class="fg-loop">
+          <li class="fg-loop__move"><span class="fg-loop__title">Run it</span><span class="fg-loop__what">You start with something small that already works.</span></li>
+          <li class="fg-loop__move"><span class="fg-loop__title">Change it</span><span class="fg-loop__what">One thing only: a number, a colour, an example.</span></li>
+          <li class="fg-loop__move"><span class="fg-loop__title">See it</span><span class="fg-loop__what">Look at what happened. Is it what you expected?</span></li>
+          <li class="fg-loop__move"><span class="fg-loop__title">Ask why</span><span class="fg-loop__what">The lesson answers that. Then you change the next thing.</span></li>
+        </ol>
+        <p class="fg-muted" style="margin-top: 12px;">Some sketches flash, use a camera, or leave the screen as card or a turning servo. <a href="{{ 'safety/' | url }}">Safety and responsibility ›</a></p>
+      </section>
+
+      <!-- The hub: creative coding in the middle, and the places a sketch leads to around it. Every box but the
+           "coming" one is a link, so each is a tile. Styles: site_src/stylesheets/learn.css. -->
+      <section class="fg-band">
+        <div class="fg-band__head"><h2>At the heart of funground: creative coding and tinkering</h2><a href="{{ 'learn/' | url }}">All the paths ›</a></div>
+        <div class="fg-hub">
+          <a class="fg-tile fg-door fg-hub__centre" href="{{ 'learn/creative/' | url }}">
+            <span class="fg-label">Start here, or come back here</span>
             <span class="fg-door__title">Creative coding</span>
-            <span class="fg-door__who">Artists, designers, and anyone who already codes</span>
-            <span class="fg-door__what">Posters, type, animation, print and sound. A short way in from p5.js, Processing or DrawBot.</span>
+            <span class="fg-door__what">A sketch is a few lines of Python that draw, move or make sound. You change a line and the picture changes. Posters, patterns, type, animation and ragas all start this way.</span>
+            <span class="fg-door__what fg-muted">Everything around this box starts from a sketch too.</span>
             <span class="fg-door__go">Open the path ›</span>
           </a>
-          <a class="fg-tile fg-door fg-door--ml" href="{{ 'learn/ml/' | url }}">
-            <span class="fg-door__title">How machines learn</span>
+          <a class="fg-tile fg-door fg-door--code fg-hub__spoke fg-hub__spoke--a" href="{{ 'learn/code/' | url }}">
+            <span class="fg-door__title">Learn to code</span>
+            <span class="fg-door__who">New to coding, or you know Scratch</span>
+            <span class="fg-door__what">The sketch is your first program. Learn Python one small idea at a time, with blocks or with text.</span>
+            <span class="fg-door__go">Start here ›</span>
+          </a>
+          <a class="fg-tile fg-door fg-door--ml fg-hub__spoke fg-hub__spoke--b" href="{{ 'learn/ml/' | url }}">
+            <span class="fg-door__title">Machine learning and AI</span>
             <span class="fg-door__who">Curious about AI</span>
-            <span class="fg-door__what">Teach your camera two things. Then build a learning machine in nine small steps.</span>
+            <span class="fg-door__what">A sketch that sees your hand. Then build a learning machine yourself, in nine small steps.</span>
             <span class="fg-door__go">Meet a model ›</span>
           </a>
-          <a class="fg-tile fg-door fg-door--make" href="{{ 'learn/make/' | url }}">
-            <span class="fg-door__title">Make it physical</span>
-            <span class="fg-door__who">You like to build</span>
-            <span class="fg-door__what">From the screen to servos, sensors and laser-cut card.</span>
-            <span class="fg-door__go">See what is there ›</span>
+          <a class="fg-tile fg-door fg-door--make fg-hub__spoke fg-hub__spoke--c" href="{{ 'learn/make/' | url }}#3-from-the-screen-to-card">
+            <span class="fg-door__title">Make it in 2D</span>
+            <span class="fg-door__who">You like paper, card and scissors</span>
+            <span class="fg-door__what">A sketch that leaves the screen: a print at the right size, or a box you cut from card.</span>
+            <span class="fg-door__go">From the screen to card ›</span>
           </a>
+          <a class="fg-tile fg-door fg-door--make fg-hub__spoke fg-hub__spoke--d" href="{{ 'learn/make/' | url }}#4-from-the-screen-to-a-board">
+            <span class="fg-door__title">Talk to a board</span>
+            <span class="fg-door__who">You have an ESP32, or want one</span>
+            <span class="fg-door__what">A sketch that turns a servo. This part is the newest, and most of it is still being built.</span>
+            <span class="fg-door__go">From the screen to a board ›</span>
+          </a>
+          <p class="fg-hub__soon"><b>Coming soon: make it in 3D.</b> Take the same sizes from a sketch to a 3D printer.</p>
         </div>
       </section>
 
@@ -80,7 +108,8 @@
           <div class="fg-teacher">
             <h2>Teach a computer</h2>
             <p>Show your camera a thumbs up and a thumbs down, ten times each, and it learns to tell them apart. You write no rule: you give it examples with names.</p>
-            <p>A model does not see you. It gives back numbers, like the points of a body. Then build one yourself, with lemons and oranges, in nine small steps.</p>
+            <p>Then try to fool it. Where a model fails shows you what it learnt, and what it did not.</p>
+            <p>After that, build one yourself, with lemons and oranges, in nine small steps.</p>
             <a class="fg-btn fg-btn--primary" href="{{ 'learn/ml/meet-a-model/' | url }}">Meet a model</a>
           </div>
           <img class="fg-teach__img" src="{{ 'gallery/images/models-01_stick_figure.png' | url }}" alt="A photograph of a man walking, and beside it the stick figure a pose model found in it">
@@ -98,7 +127,7 @@
       </section>
 
       <section class="fg-band">
-        <div class="fg-band__head"><h2>Three things you can do today</h2><p class="fg-muted">Each one is a short chapter in the guide.</p></div>
+        <div class="fg-band__head"><h2>Draw, animate and make sound with Python</h2><p class="fg-muted">Under the site is a small Python library. Each of these is a short chapter in the guide.</p></div>
         <div class="fg-cards-3">
           <article class="fg-card">
             <img class="fg-card__img" src="{{ 'gallery/images/paths-01_star.png' | url }}" alt="A star drawn with a path">
@@ -106,6 +135,7 @@
               <h3>Draw</h3>
               <p>Shapes, colour, text and paths. Every picture is a few lines you can read.</p>
               <pre class="fg-code"><span class="ln">f.fill(<span class="s">"gold"</span>)</span><span class="ln">f.square(<span class="n">80</span>, <span class="n">80</span>, <span class="n">160</span>)</span><span class="ln">f.fill(<span class="s">"hotpink"</span>)</span><span class="ln">f.circle(<span class="n">400</span>, <span class="n">200</span>, <span class="n">140</span>)</span></pre>
+              <p class="fg-change"><b>Then change it:</b> make <code>160</code> smaller.</p>
               <a href="{{ 'guide/03_shapes/' | url }}">Chapter 3: Shapes ›</a>
             </div>
           </article>
@@ -115,6 +145,7 @@
               <h3>Animate</h3>
               <p>A <code>draw()</code> function runs sixty times a second. Change a number each time and things move.</p>
               <pre class="fg-code"><span class="ln"><span class="k">def</span> draw():</span><span class="ln">    f.background(<span class="s">"oldlace"</span>)</span><span class="ln">    f.translate(<span class="n">320</span>, <span class="n">200</span>)</span><span class="ln">    f.rotate(f.frame_count * <span class="n">2</span>)</span><span class="ln">    f.square(<span class="n">-60</span>, <span class="n">-60</span>, <span class="n">120</span>)</span></pre>
+              <p class="fg-change"><b>Then change it:</b> make the <code>2</code> a <code>10</code>.</p>
               <a href="{{ 'guide/07_animation_and_time/' | url }}">Chapter 7: Animation and time ›</a>
             </div>
           </article>
@@ -124,6 +155,7 @@
               <h3>Make sound</h3>
               <p>Tunes from text, a tabla theka, and thirteen Hindustani ragas with their aroha and pakad built in.</p>
               <pre class="fg-code"><span class="ln">yaman = f.raga(<span class="s">"Yaman"</span>)</span><span class="ln">f.melody(yaman.aroha, sa=<span class="s">"D4"</span>).play()</span><span class="ln">f.tala(<span class="s">"Teentaal"</span>, tempo=<span class="n">100</span>).loop()</span></pre>
+              <p class="fg-change"><b>Then change it:</b> make the tempo <code>160</code>.</p>
               <a href="{{ 'guide/17_ragas_and_talas/' | url }}">Chapter 17: Ragas and talas ›</a>
             </div>
           </article>
@@ -213,10 +245,12 @@
           <div class="fg-install">
             <span class="fg-label">For teachers</span>
             <h2 style="font-size: 32px;">Made for learning and teaching</h2>
-            <p>funground was made to make learning and teaching Python engaging: a few lines draw a picture, play a
-              tune or move on screen, so every lesson has something to look at and talk about.</p>
+            <p>funground teaches by tinkering, with a guide beside it. Every lesson has something small that works,
+              one thing to change, and something to look at and talk about. The steps come in order, each with a level
+              and a time.</p>
             <ul style="margin: 0; padding-left: 22px;">
               <li><a href="{{ 'teach/' | url }}">Teach</a>: what is ready to use with a group today, and what a room needs.</li>
+              <li><a href="{{ 'safety/' | url }}">Safety and responsibility</a>: flashing, sound, cameras, sharing, and cutting and wiring things.</li>
               <li><a href="{{ 'learn/' | url }}">The four paths</a>: steps in order, each with a level and a time.</li>
               <li><a href="{{ 'guide/' | url }}">The guide</a>: short chapters, each building on the last, with projects.</li>
               <li><a href="{{ 'course/' | url }}">The course</a>: lessons in looking and making, with assignments.</li>
@@ -233,11 +267,20 @@
 </div>
 
 <script>
-  // The hero: a chip changes the colour name in the code and the circle's fill. Nothing else moves on this page.
+  // The hero: a chip changes the colour name or the size in the code, and the circle with it. Nothing else moves on this page.
   (function () {
     var hex = { tomato: "#ff6347", teal: "#008080", gold: "#ffd700", hotpink: "#ff69b4" };
     var panel = document.getElementById("first-sketch");
     if (!panel) return;
+    var sizes = panel.querySelectorAll("[data-size]");
+    sizes.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var size = chip.getAttribute("data-size");
+        sizes.forEach(function (other) { other.setAttribute("aria-pressed", String(other === chip)); });
+        panel.querySelector("[data-size-num]").textContent = size;
+        panel.querySelector("[data-fill-circle]").setAttribute("r", size);
+      });
+    });
     var chips = panel.querySelectorAll("[data-colour]");
     chips.forEach(function (chip) {
       chip.addEventListener("click", function () {

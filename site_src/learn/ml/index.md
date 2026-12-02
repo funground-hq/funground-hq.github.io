@@ -7,11 +7,17 @@ title: How machines learn
 **At the end you can** say what a model is, why it is sometimes wrong, and how a machine learns from
 examples. You will have built a small learning machine yourself, first by hand and then in Python.
 
+**You tinker with** a model. First you change the examples you show it, and watch its guesses change. Then
+you turn the three knobs of a small machine you build by hand, until it sorts lemons from oranges.
+
 **It is for you if** you are curious about AI. You need no maths beyond multiplying and adding, and no
 programming experience for the first two parts.
 
 **You need** a browser. Chrome works best. The first part uses a camera and a microphone. It still works
 without them, on photos.
+
+**Be fair.** Ask before you point the camera at someone, and never use a guess to judge a person. See
+[Safety and responsibility](../../safety.md).
 
 <p class="fg-pathbar" data-pathbar></p>
 

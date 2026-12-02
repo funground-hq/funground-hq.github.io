@@ -49,3 +49,46 @@
 .md-typeset .fg-route__title { font: 750 20px/1.25 var(--font-display); }
 .md-typeset span.fg-route__title { color: var(--ink-muted); }
 .fg-route__what { font: 400 16px/1.5 var(--font-body); }
+
+/* The loop: the four moves every step is built from (run it, change it, see it, ask why). It is on the home page
+   and, as one line, on learn/. A list, so it reads in order without CSS; no move is a link, so no shadow. */
+[dir] .md-typeset ol.fg-loop { list-style: none; counter-reset: fg-move; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); margin: 0; padding: 0; }
+[dir] .md-typeset ol.fg-loop > .fg-loop__move { counter-increment: fg-move; position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--space-3) var(--space-3); align-items: center; align-content: start; margin: 0; padding: var(--space-6); background: var(--paper-raised); border: var(--outline-width) solid var(--ink); border-radius: var(--radius-lg); }
+.md-typeset .fg-loop__move::before { content: counter(fg-move); width: 44px; height: 44px; display: grid; place-items: center; box-sizing: border-box; border: var(--outline-width) solid var(--ink); border-radius: 50%; background: var(--gold); color: #191970; font: 750 20px/1 var(--font-display); }
+.md-typeset .fg-loop__move:not(:last-child)::after { content: "\203A"; position: absolute; right: calc(-1 * var(--space-6)); top: 50%; width: var(--space-6); text-align: center; transform: translateY(-50%); font: 700 30px/1 var(--font-body); color: var(--ink-muted); }
+.fg-loop__title { font: 750 24px/1.15 var(--font-display); }
+.fg-loop__what { grid-column: 1 / -1; font: 400 17px/1.5 var(--font-body); }
+@media (max-width: 1100px) { [dir] .md-typeset ol.fg-loop { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); } .md-typeset .fg-loop__move:not(:last-child)::after { display: none; } }
+@media (max-width: 560px) { [dir] .md-typeset ol.fg-loop { grid-template-columns: minmax(0, 1fr); } }
+/* On learn/: the same four moves on one line, names only. */
+[dir] .md-typeset ol.fg-loop--line { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: var(--space-4) 0 var(--space-6); }
+[dir] .md-typeset ol.fg-loop--line > .fg-loop__move { grid-template-columns: 36px auto; padding: 0; background: none; border: 0; border-radius: 0; }
+.md-typeset .fg-loop--line .fg-loop__move::before { width: 36px; height: 36px; font-size: 17px; }
+.md-typeset .fg-loop--line .fg-loop__move:not(:last-child)::after { display: block; right: calc(-1 * var(--space-6)); font-size: 22px; }
+.fg-loop--line .fg-loop__title { font-size: 19px; }
+/* "Then change it": the one thing to change, under a card's code. */
+.md-typeset .fg-change { margin: 0; font-size: 15px; line-height: 1.5; }
+/* The hero's bar: the size chips start a new line. */
+.fg-sketch__break { flex-basis: 100%; height: 0; }
+/* The home headline: the marked words stay on one line. */
+.fg-hero h1 .fg-mark { white-space: nowrap; }
+
+/* The hub on the home page: creative coding in the middle, two paths on each side, and what is coming below.
+   The short bars join each side box to the middle. On a narrow screen it is one column, middle first, no bars. */
+.fg-hub { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "a centre c" "b centre d" "soon soon soon"; gap: var(--space-6) 40px; }
+.fg-hub__centre, .md-typeset .fg-hub__centre { grid-area: centre; justify-content: center; gap: var(--space-3); padding: var(--space-8, 32px); border-top: 10px solid var(--gold); background: var(--paper-raised); }
+.fg-hub__centre .fg-door__title { font-size: 40px; line-height: 1.05; }
+.fg-hub__centre .fg-door__what { flex: 0 1 auto; }
+.fg-hub__spoke--a { grid-area: a; } .fg-hub__spoke--b { grid-area: b; } .fg-hub__spoke--c { grid-area: c; } .fg-hub__spoke--d { grid-area: d; }
+.fg-hub__spoke, .md-typeset .fg-hub__spoke { position: relative; overflow: visible; }
+.fg-hub__spoke::after { content: ""; position: absolute; top: 50%; width: 40px; height: 6px; margin-top: -3px; background: var(--ink); pointer-events: none; }
+.fg-hub__spoke--a::after, .fg-hub__spoke--b::after { left: 100%; }
+.fg-hub__spoke--c::after, .fg-hub__spoke--d::after { right: 100%; }
+.md-typeset .fg-hub__soon { grid-area: soon; margin: 0; padding: var(--space-4) var(--space-6); border: var(--outline-width) dashed var(--ink); border-radius: var(--radius-md); color: var(--ink-muted); font-size: 17px; line-height: 1.5; }
+@media (max-width: 1100px) { .fg-hub { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "centre centre" "a b" "c d" "soon soon"; gap: var(--space-4); } .fg-hub__spoke::after { display: none; } }
+@media (max-width: 560px) { .fg-hub { grid-template-columns: minmax(0, 1fr); grid-template-areas: "centre" "a" "b" "c" "d" "soon"; } .fg-hub__centre .fg-door__title { font-size: 32px; } }
+/* On learn/ the page has a sidebar, so the hub is stacked: the middle on top, the four boxes two by two, no bars. */
+.fg-hub--stack { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "centre centre" "a b" "c d" "soon soon"; gap: var(--space-6); margin: var(--space-6) 0; }
+.fg-hub--stack .fg-hub__spoke::after { display: none; }
+.fg-hub--stack .fg-hub__centre .fg-door__title { font-size: 32px; }
+@media (max-width: 560px) { .fg-hub--stack { grid-template-columns: minmax(0, 1fr); grid-template-areas: "centre" "a" "b" "c" "d" "soon"; gap: var(--space-4); } }

@@ -6,6 +6,9 @@ title: Learn to code
 
 **At the end you can** write a Python sketch of your own that draws, moves and reacts.
 
+**You tinker with** a sketch: a number, a colour or a block. Change one, press Run, and see what the picture
+does. Each step then explains why.
+
 **It is for you if** you are new to coding, or you know Scratch and want to move to Python.
 
 **You need** a browser. Chrome works best. There is nothing to install.

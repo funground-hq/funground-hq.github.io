@@ -5,35 +5,58 @@ hide: [toc]
 
 # Learn
 
-Four paths start here. Pick the one that fits you today. Every path begins in your browser, with nothing to
-install, and you can change path at any time.
+You learn creative coding here by tinkering. A sketch is a few lines of Python that draw, move or make
+sound. Every step gives you one that already works. You change one thing, you see what happens, and the step
+explains why.
 
-<div class="fg-doors fg-doors--two">
-  <a class="fg-tile fg-door fg-door--code" href="code/">
-    <span class="fg-door__title">Learn to code</span>
-    <span class="fg-door__who">New to coding, or you know Scratch</span>
-    <span class="fg-door__what">Make a picture move in five minutes. Then learn Python one small idea at a time, with blocks or with text.</span>
-    <span class="fg-door__go">Start here ›</span>
-  </a>
-  <a class="fg-tile fg-door fg-door--creative" href="creative/">
+<ol class="fg-loop fg-loop--line">
+  <li class="fg-loop__move"><span class="fg-loop__title">Run it</span></li>
+  <li class="fg-loop__move"><span class="fg-loop__title">Change it</span></li>
+  <li class="fg-loop__move"><span class="fg-loop__title">See it</span></li>
+  <li class="fg-loop__move"><span class="fg-loop__title">Ask why</span></li>
+</ol>
+
+Creative coding is in the middle. The boxes around it are where a sketch can take you: to Python, to a machine
+that learns, to a box cut from card, to a board. The four moves are the same in every box. Pick the one that fits
+you today. Every path begins in your browser, with nothing to install, and you can change path at any time.
+
+<div class="fg-hub fg-hub--stack">
+  <a class="fg-tile fg-door fg-hub__centre" href="creative/">
+    <span class="fg-label">Start here, or come back here</span>
     <span class="fg-door__title">Creative coding</span>
     <span class="fg-door__who">Artists, designers, musicians, and anyone who already codes</span>
-    <span class="fg-door__what">Posters, type, patterns, animation, print and sound. There is a short way in if you know p5.js, Processing or DrawBot.</span>
+    <span class="fg-door__what">A sketch is a few lines of Python that draw, move or make sound. You change a rule, and the poster, the pattern or the tune changes with it. There is a short way in if you know p5.js, Processing or DrawBot.</span>
     <span class="fg-door__go">Open the path ›</span>
   </a>
-  <a class="fg-tile fg-door fg-door--ml" href="ml/">
-    <span class="fg-door__title">How machines learn</span>
+  <a class="fg-tile fg-door fg-door--code fg-hub__spoke fg-hub__spoke--a" href="code/">
+    <span class="fg-door__title">Learn to code</span>
+    <span class="fg-door__who">New to coding, or you know Scratch</span>
+    <span class="fg-door__what">The sketch is your first program. You change a number, a colour or a block, and a picture moves. Then you learn Python one small idea at a time.</span>
+    <span class="fg-door__go">Start here ›</span>
+  </a>
+  <a class="fg-tile fg-door fg-door--ml fg-hub__spoke fg-hub__spoke--b" href="ml/">
+    <span class="fg-door__title">Machine learning and AI</span>
     <span class="fg-door__who">Curious about AI</span>
-    <span class="fg-door__what">Teach your camera two things and watch it guess. Then build a learning machine yourself, in nine small steps.</span>
-    <span class="fg-door__go">Meet a model ›</span>
+    <span class="fg-door__what">A sketch that sees your hand. You change the examples you show it, and its guesses change. Then you build a learning machine yourself, in nine small steps.</span>
+    <span class="fg-door__go">How machines learn ›</span>
   </a>
-  <a class="fg-tile fg-door fg-door--make" href="make/">
-    <span class="fg-door__title">Make it physical</span>
-    <span class="fg-door__who">You have a small board, or you like to build</span>
-    <span class="fg-door__what">From the screen to servos, sensors and laser-cut card. This path is the newest, and most of it is still being built.</span>
-    <span class="fg-door__go">See what is there ›</span>
+  <a class="fg-tile fg-door fg-door--make fg-hub__spoke fg-hub__spoke--c" href="make/#3-from-the-screen-to-card">
+    <span class="fg-door__title">Make it in 2D</span>
+    <span class="fg-door__who">You like paper, card and scissors</span>
+    <span class="fg-door__what">A sketch that leaves the screen. You change a slider, and a box you cut from card changes size.</span>
+    <span class="fg-door__go">From the screen to card ›</span>
   </a>
+  <a class="fg-tile fg-door fg-door--make fg-hub__spoke fg-hub__spoke--d" href="make/#4-from-the-screen-to-a-board">
+    <span class="fg-door__title">Talk to a board</span>
+    <span class="fg-door__who">You have a small board such as an ESP32, or want one</span>
+    <span class="fg-door__what">A sketch that turns a servo. This part is the newest, and most of it is still being built.</span>
+    <span class="fg-door__go">From the screen to a board ›</span>
+  </a>
+  <p class="fg-hub__soon"><b>Coming soon: make it in 3D.</b> Take the same sizes from a sketch to a 3D printer.</p>
 </div>
+
+"Make it in 2D" and "Talk to a board" are two parts of one path, [Make it physical](make.md). So there are four
+paths: Learn to code, Creative coding, How machines learn and Make it physical.
 
 ## Not sure? Follow the route
 
@@ -93,9 +116,13 @@ that uses a model you taught. Take one stop at a time; each one is a few sitting
 ## How the paths work
 
 - **A path is a list of steps, in order.** Each step is one page. Most take 5 to 30 minutes.
+- **A step gives you something to change.** Look for "Try it" in the guide and "Break it" in How machines learn.
+  Guess what will happen before you press Run. If your guess is wrong, find out why.
 - **Each step has a level.** Level 1 is a start. Level 2 builds on it. Level 3 is a stretch.
 - **Tick a step when you finish it.** The path page then shows how far you have come and where to go next.
   The ticks are kept in this browser only. There is no account, and nothing is sent to us.
 - **The times are rough.** They count reading and the exercises. Take as long as you like.
+- **Tinker safely.** [Safety and responsibility](../safety.md) says what to watch for when a sketch flashes,
+  uses a camera, is shared, or leaves the screen.
 
 Some steps are still being written. They are marked "coming", so you always know what is there today.

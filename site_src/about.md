@@ -1,7 +1,42 @@
 # About
 
-funground is creative coding for learners: a small Python library for drawing, animation and sound.
-It is made by Samir Joshi. AI assistants (Anthropic's Claude) wrote much of the code and the text, and
+funground is a place to learn creative coding by tinkering. Creative coding means writing a few lines of Python that
+draw, move or make sound. Tinkering means you start with something small that works, change one thing, and see
+what happens. The lesson comes after that, as the answer to "why did that happen?"
+
+Creative coding is in the middle. From a sketch you can go on to learning Python properly, to machine learning
+and AI, to things you print or cut from card, and to small boards. The same four moves run through all of it: run
+it, change it, see it, ask why. Only the thing you change is different.
+
+| You change | You see | You learn |
+|---|---|---|
+| a number, a colour or a block in a sketch | the picture or the sound change | Python, and designing with code |
+| the examples you show a camera, then the knobs of a small learning machine you build | the machine's guesses change | how machines learn, and the maths behind it |
+| a slider on a box | its panels change size, ready to cut from card | measuring and making |
+| an angle sent to a small board | a servo turns | electronics (the newest part; most of it is still being built) |
+
+## Why it exists
+
+Learning to code can look hard, and learning how AI works can look harder. Too much arrives at once: a
+programming language, the maths, the setup, the hardware. funground gives you one small thing at a time. Most of
+it runs in your browser, with nothing to install. The steps come in order, each with a level and a time, so
+tinkering here has a guide beside it.
+
+Along the way you practise what teachers call computational thinking: breaking a problem into small steps,
+noticing patterns, and testing a guess.
+
+## What it is made of
+
+- **A small Python library** for drawing, animation and sound, in the spirit of Processing, p5.js and DrawBot.
+- **[Play](play/index.md)**, an editor in the browser. It shows a sketch as code or as blocks.
+- **[Four learning paths](learn/index.md)**: Learn to code, Creative coding, How machines learn, Make it physical.
+- **[The guide](guide/index.md), [a course](course/index.md) and [the gallery](gallery/index.md)**. The examples are
+  yours to copy and change.
+- **[Safety and responsibility](safety.md)**: how to tinker safely, and fairly to other people.
+
+## Who makes it
+
+funground is made by Samir Joshi. AI assistants (Anthropic's Claude) wrote much of the code and the text, and
 the maintainer set the goals and reviewed the work. How the AI was used is written down in
 [AI-USAGE.md](https://github.com/funground-hq/funground/blob/main/AI-USAGE.md).
 
