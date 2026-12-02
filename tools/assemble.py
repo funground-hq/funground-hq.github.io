@@ -247,7 +247,24 @@ def lesson_trail(text: str, page: str) -> str:
     that keeps its place in the menu (maintainer, 2 Dec). The trail's links are the site's pages, relative to ``page``."""
     up = "../" * page.count("/")
     trail = f"[Learn]({up}learn/index.md) › [Learn to code]({up}learn/code.md) › [Lessons]({up}lessons/index.md)\n{{: .fg-trail }}\n\n"
-    return "---\nhide: [navigation, toc]\n---\n\n" + trail + text
+    text = SITE_LINK.sub(lambda m: f"]({up}{site_page(m.group(1))}{m.group(2) or ''})" if site_page(m.group(1))
+                         else m.group(0), text)
+    # The last lesson has no "## Next": it says the course ends there, so the footer's Next link goes too (maintainer, 3 Dec).
+    hide = "navigation, toc" if "\n## Next\n" in text else "navigation, toc, footer"
+    return f"---\nhide: [{hide}]\n---\n\n" + trail + text
+
+
+SITE_LINK = re.compile(r"\]\(https://funground-hq\.github\.io/([^)#\s]*)(#[^)\s]*)?\)")
+
+
+def site_page(address: str) -> str | None:
+    """The site's own page (from site_src/) at an address such as ``learn/creative/``, or None. A lesson in funground can link
+    a page that lives only on the site by its full address; on the site that becomes a link MkDocs checks and that works locally."""
+    stem = address.strip("/")
+    for candidate in (f"{stem}.md", f"{stem}/index.md" if stem else "index.md"):
+        if (SITE_SRC / candidate).is_file():
+            return candidate
+    return None
 
 
 def fix_link(target: str, source: str, page: str, copies: dict[str, str], funground: Path) -> str:
