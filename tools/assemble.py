@@ -84,11 +84,13 @@ COURSE_AREA = "course"
 # The Learn to code lessons (S-402): each "Change it" item of a lesson page is followed by a hidden comment,
 # <!-- step KIND key="value" ... -->, that Play's lesson panel reads. The kinds, and the attributes each one needs.
 LESSON_PAGES = "docs/lessons/code"
-LESSON_DONE = "Now read why it works on the lesson page."
-LESSON_DONE_EMBED = "Done. Read why it works below."          # in the frame on the lesson page itself
+LESSON_DONE = "Now read on, on the lesson page, to see how it works."
+LESSON_DONE_EMBED = "Done. Read on below to see how it works."          # in the frame on the lesson page itself
 STEP = re.compile(r"<!-- step (\w+)((?: \w+=(?:\"[^\"]*\"|'[^']*'))*) -->")
 STEP_PAIR = re.compile(r"(\w+)=(?:\"([^\"]*)\"|'([^']*)')")
-STEP_KINDS = {"change": {"anchor", "old", "praise"}, "edit": {"praise"}, "error": {"error", "praise"}, "look": set()}
+# "run" is the step before the changes, in a lesson's "## Run it" section: press Run and try the sketch as it is.
+STEP_KINDS = {"change": {"anchor", "old", "praise"}, "edit": {"praise"}, "error": {"error", "praise"}, "look": set(), "run": set()}
+RUN_IT = re.compile(r"^## Run it\s*$(.*?)(?=^## |\Z)", re.M | re.S)
 OPEN_IT = "**Open it:**"
 
 LINK = re.compile(r"(\]\()([^)\s]+)(\))")        # the (target) of a markdown link or image
@@ -227,6 +229,13 @@ def embed_play(text: str, page: str, lesson_id: str) -> str:
     frame = (f'<iframe class="fg-lesson-play" src="{play}&amp;embed=1" title="{title}" loading="lazy" '
              f'allow="autoplay; microphone; camera">This lesson needs a frame. <a href="{play}">Open it in Play</a>.</iframe>')
     text = re.sub(rf"^{re.escape(OPEN_IT)}.*\n+", "", text, flags=re.M)
+    run_it = RUN_IT.search(text)
+    if run_it:
+        # A lesson that starts with "## Run it" (maintainer, 2 Dec): Play goes under that section's words, in place of its
+        # step comment, and the "## Change it" section goes: Play's panel shows its changes one at a time.
+        words = re.sub(r"^[ \t]*<!-- step .*-->[ \t]*\n", "", run_it.group(1), flags=re.M).rstrip()
+        text = text[:run_it.start(1)] + words + "\n\n" + frame + "\n\n" + text[run_it.end(1):]
+        return re.sub(r"^## Change it\s*$.*?(?=^## |\Z)", "", text, flags=re.M | re.S)
     section = re.search(r"^## Change it\s*$.*?(?=^\d+\. )(.*?)(?=^## |\Z)", text, re.M | re.S)
     if section is None:
         raise SystemExit(f"{page}: no numbered steps under '## Change it' to put Play in")
@@ -633,6 +642,15 @@ def lesson_steps(text: str, source: str) -> list[dict]:
     if section is None:
         raise SystemExit(f"{source}: no '## Change it' section")
     steps = []
+    run_it = RUN_IT.search(text)
+    if run_it:
+        found = STEP.search(run_it.group(1))
+        if found is None or found.group(1) != "run":
+            raise SystemExit(f'{source}: the "Run it" section needs one comment like <!-- step run praise="..." -->')
+        values = {key: double or single for key, double, single in STEP_PAIR.findall(found.group(2))}
+        first = run_it.group(1).strip().split("\n\n")[0]             # the panel shows the first paragraph: what to do
+        words = " ".join(line.strip() for line in first.splitlines() if line.strip() and "<!-- step" not in line)
+        steps.append({"kind": "run", "text": plain_text(words), **values})
     for number, item in enumerate(re.split(r"^(?=\d+\. )", section.group(1), flags=re.M)[1:], 1):
         comments = [line.strip() for line in item.splitlines() if "<!-- step" in line]
         words = [line.strip() for line in item.splitlines() if line.strip() and "<!-- step" not in line]

@@ -1438,7 +1438,7 @@ function guideSay(step, line) {
       error: `It ran without ${withArticle(step.error)}. Make the change, then press Run.` }[kind];
   }
   return { change: "I check your code when you press Run.", edit: "Make the change, then press Run.",
-    error: "Make the mistake, then press Run." }[kind] ?? "";
+    error: "Make the mistake, then press Run.", run: "Press Run when the line at the top says Ready." }[kind] ?? "";
 }
 
 function showGuide() {
@@ -1447,8 +1447,12 @@ function showGuide() {
   const done = guideAt === steps.length;
   const step = steps[guideAt];
   const line = done ? 0 : guideLineOf(step);
-  guideMarks.replaceChildren(...steps.map((each, i) => {
-    const state = i < guideAt ? "done" : i === guideAt ? "now" : "todo";
+  // A "run" step (press Run and try the sketch as it is) comes before the changes and is not one of them: the marks and
+  // "Change 1 of 3" count the changes only (maintainer, 2 Dec).
+  const changes = steps.filter((each) => guideKind(each) !== "run");
+  const changeAt = steps.slice(0, guideAt).filter((each) => guideKind(each) !== "run").length;
+  guideMarks.replaceChildren(...changes.map((each, i) => {
+    const state = i < changeAt ? "done" : i === changeAt && !done && guideKind(step) !== "run" ? "now" : "todo";
     const words = { done: "done", now: "now", todo: "to do" }[state];
     return element("li", { "data-state": state, "aria-label": `Change ${i + 1}, ${words}` }, state === "done" ? "✓" : String(i + 1));
   }));
@@ -1462,8 +1466,9 @@ function showGuide() {
     mainEditor.editor.clearGuide();
     return;
   }
-  guideStep.replaceChildren(element("strong", {}, `Change ${guideAt + 1} of ${steps.length}.`), ` ${step.text}`);
-  guideNext.textContent = guideAt === steps.length - 1 ? "Finish" : "Next change";
+  const label = guideKind(step) === "run" ? "Run it." : `Change ${changeAt + 1} of ${changes.length}.`;
+  guideStep.replaceChildren(element("strong", {}, label), ` ${step.text}`);
+  guideNext.textContent = guideAt === steps.length - 1 ? "Finish" : guideKind(step) === "run" ? "First change" : "Next change";
   const say = guideSay(step, line);
   if (guideStatus.textContent !== say) guideStatus.textContent = say;                // the same words are not read out again on every key
   if (line) mainEditor.editor.markGuide(line);
@@ -1477,7 +1482,7 @@ function checkGuide() {
   const kind = guideKind(step);
   const line = guideLineOf(step);
   const code = line ? codeOf(mainText().split("\n")[line - 1]) : "";
-  const met = kind === "change" ? line !== 0 && !stillHas(code, step.old) : kind === "edit" && mainText() !== guideBase;
+  const met = kind === "change" ? line !== 0 && !stillHas(code, step.old) : kind === "edit" ? mainText() !== guideBase : kind === "run";
   guideRun = met ? "passed" : "tried";
   guidePassedThisRun = met;
   showGuide();
