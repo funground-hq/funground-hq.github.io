@@ -105,3 +105,6 @@
 /* The trail above a lesson's title (S-402): its place in the menu, which a lesson page hides to give Play the width. */
 .md-typeset p.fg-trail { margin: 0 0 var(--space-2); font-size: 0.85em; color: var(--ink-muted); }
 .md-typeset p.fg-trail a { color: inherit; }
+
+/* The last page of a path keeps the footer's Previous link but not its Next (overrides/main.html). */
+.fg-last-of-path .md-footer__link--next { display: none; }

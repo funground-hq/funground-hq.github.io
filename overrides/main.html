@@ -36,3 +36,13 @@
     </div>
   {% endif %}
 {% endblock %}
+
+{#
+  The last page of a path (front matter "last_of_path: true", such as the last lesson) ends the path: its footer keeps
+  Previous but drops Next, which would lead into another path as if it came next (maintainer, 3 Dec). learn.css hides it.
+#}
+{% block footer %}
+  {% if page.meta and page.meta.last_of_path %}<div class="fg-last-of-path">{% endif %}
+  {% include "partials/footer.html" %}
+  {% if page.meta and page.meta.last_of_path %}</div>{% endif %}
+{% endblock %}

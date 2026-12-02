@@ -5075,7 +5075,7 @@ print("written")
     assert((await nextButton(page).innerText()) === "Finish", "the last button is not Finish");
     await nextButton(page).click();
     const done = await page.locator(".fg-guide__done").innerText();
-    assert(done === "Now read why it works on the lesson page. Back to the lesson", `the done text is "${done}"`);
+    assert(done === "Now read on, on the lesson page, to see how it works. Back to the lesson", `the done text is "${done}"`);
     assert((await page.locator(".fg-guide__done a").evaluate((a) => a.href)) === `${EDITOR}/lessons/code/04_shapes/`, "the done link does not reach the lesson page");
     await page.close();
   });
@@ -5205,7 +5205,7 @@ print("written")
     await waitForGuideStatus(page, "The oval changed shape.");
     await nextButton(page).click();
     const done = await page.locator(".fg-guide__done").innerText();
-    assert(done === "Done. Read why it works below.", `the done text is "${done}"`);
+    assert(done === "Done. Read on below to see how it works.", `the done text is "${done}"`);
     assert((await page.locator(".fg-guide__done a").count()) === 0, "the done line has a link");
     const stored = await page.evaluate(() => Object.keys(localStorage).filter((name) => name.startsWith("funground")));
     assert(stored.length === 0, `the embed wrote ${stored}`);
@@ -5228,6 +5228,21 @@ print("written")
     assert(said.includes("IndentationError"), `the message area says "${said}"`);
     await errors.close();
     return `the file name ${file ? "shows" : "is hidden"} in the embed`;
+  });
+
+  await check(144, "a lesson that starts with Run it: the panel says Run it. before the changes, the marks count the changes only, a Run passes it and First change leads to Change 1 of 3 (S-402, maintainer 2 Dec)", async () => {
+    const page = await openEditor(lessonQuery("code/13_the_mouse") + "&embed=1");
+    assert((await stepText(page)).startsWith("Run it."), `the step says ${await stepText(page)}`);
+    const marks = await page.locator(".fg-guide__marks li").evaluateAll((items) => items.map((item) => item.dataset.state));
+    assert(JSON.stringify(marks) === '["todo","todo","todo"]', `the marks are ${JSON.stringify(marks)}`);
+    assert((await guideLines(page)).length === 0, "a line is marked for the Run it step");
+    await runButton(page).click();
+    await waitForGuideStatus(page, "It runs. Move the mouse over the picture, then hold a button down.");
+    await page.getByRole("button", { name: "First change" }).click();
+    assert((await stepText(page)).startsWith("Change 1 of 3."), `after Run it the step says ${await stepText(page)}`);
+    const now = await page.locator(".fg-guide__marks li").evaluateAll((items) => items.map((item) => item.dataset.state));
+    assert(JSON.stringify(now) === '["now","todo","todo"]', `the marks are ${JSON.stringify(now)}`);
+    await page.close();
   });
 } finally {
   await browser.close();
