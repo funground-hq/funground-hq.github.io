@@ -249,9 +249,10 @@ def lesson_trail(text: str, page: str) -> str:
     trail = f"[Learn]({up}learn/index.md) › [Learn to code]({up}learn/code.md) › [Lessons]({up}lessons/index.md)\n{{: .fg-trail }}\n\n"
     text = SITE_LINK.sub(lambda m: f"]({up}{site_page(m.group(1))}{m.group(2) or ''})" if site_page(m.group(1))
                          else m.group(0), text)
-    # The last lesson has no "## Next": it says the course ends there, so the footer's Next link goes too (maintainer, 3 Dec).
-    hide = "navigation, toc" if "\n## Next\n" in text else "navigation, toc, footer"
-    return f"---\nhide: [{hide}]\n---\n\n" + trail + text
+    # The last lesson has no "## Next": it says the course ends there, so the footer drops its Next link and keeps
+    # Previous (overrides/main.html; maintainer, 3 Dec).
+    last = "" if "\n## Next\n" in text else "last_of_path: true\n"
+    return f"---\nhide: [navigation, toc]\n{last}---\n\n" + trail + text
 
 
 SITE_LINK = re.compile(r"\]\(https://funground-hq\.github\.io/([^)#\s]*)(#[^)\s]*)?\)")
