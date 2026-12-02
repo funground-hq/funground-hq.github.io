@@ -92,3 +92,16 @@
 .fg-hub--stack .fg-hub__spoke::after { display: none; }
 .fg-hub--stack .fg-hub__centre .fg-door__title { font-size: 32px; }
 @media (max-width: 560px) { .fg-hub--stack { grid-template-columns: minmax(0, 1fr); grid-template-areas: "centre" "a" "b" "c" "d" "soon"; gap: var(--space-4); } }
+
+/* A lesson's "Look it up" line (S-402): under Next, quieter, so the next lesson is the way on and the guide a side door. */
+.md-typeset p.fg-lookup { margin-top: var(--space-8); font-size: 0.85em; color: var(--ink-muted); }
+.md-typeset p.fg-lookup a { color: inherit; text-decoration: underline; }
+
+/* The Play on a lesson page (S-402): a frame of play/?lesson=<id>&embed=1 that fills the page's width. Tall enough for the steps, the code and
+   the picture side by side; under 720px the frame stacks the code over the picture, so it is taller still. */
+.md-typeset iframe.fg-lesson-play { display: block; width: 100%; height: 70vh; min-height: 520px; border: 1.5px solid var(--ink); border-radius: var(--radius-sm); }
+@media (max-width: 719px) { .md-typeset iframe.fg-lesson-play { height: 85vh; min-height: 640px; } }
+
+/* The trail above a lesson's title (S-402): its place in the menu, which a lesson page hides to give Play the width. */
+.md-typeset p.fg-trail { margin: 0 0 var(--space-2); font-size: 0.85em; color: var(--ink-muted); }
+.md-typeset p.fg-trail a { color: inherit; }

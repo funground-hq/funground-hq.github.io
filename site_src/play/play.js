@@ -35,8 +35,10 @@ const embed = new URLSearchParams(location.search).get("embed") === "1";
 if (embed) document.documentElement.classList.add("fg-embed");
 
 // A guide (S-368, D-193 a): play/?guide=first-five opens the starter sketch and shows guides.js's steps in the lesson panel. Not in an embed.
+// A lesson (S-402): play/?lesson=code/04_shapes does the same with the steps of lessons.json and the lesson's own sketch (read below,
+// once the examples are known). A lesson also works in an embed (a lesson page holds Play in a frame, S-402); ?guide= does not.
 const guideName = new URLSearchParams(location.search).get("guide");
-const guide = !embed && Object.hasOwn(GUIDES, guideName) ? GUIDES[guideName] : null;
+let guide = !embed && Object.hasOwn(GUIDES, guideName) ? GUIDES[guideName] : null;
 
 // Play on a phone (BF-15, BF-D-049). The screen's size decides what a phone is: a screen whose narrow side is under 600 CSS px.
 // A tablet or a touch laptop is not a phone and keeps the page it always had. It is decided here, and again when the window
@@ -153,6 +155,24 @@ try {
   throw new Error("The Play page has no runner: the site was assembled without --runner.");
 }
 const runtime = new URL("runner/runtime/examples/", import.meta.url);
+
+// The lesson the address asks for, as a guide: lessons.json (written by tools/assemble.py from the lesson pages) beside examples.json.
+// A lesson that is not there, or a list that cannot be read, leaves Play as it is without a guide. `sketch` is the id of the lesson's own
+// sketch; null is the starter sketch.
+// In an embed the page around the frame is the lesson: the guide has no way back, and says "done_embed" at the end.
+const lessonName = new URLSearchParams(location.search).get("lesson");
+if (lessonName) {
+  try {
+    const response = await fetch("lessons.json");
+    const found = response.ok ? (await response.json()).find((each) => each.id === lessonName) : null;
+    if (found) {
+      guide = { ...found, done: embed ? found.done_embed : found.done, backWords: "Back to the lesson" };
+      if (embed) document.documentElement.classList.add("fg-embed-lesson");      // play.css shows the lesson panel's steps
+    }
+  } catch {
+    // no list of lessons: no guide
+  }
+}
 
 const BLANK = "blank";
 const STARTER = "starter";        // the sketch a first visit opens (S-200): starter.py beside this file
@@ -383,6 +403,8 @@ const camFocusButton = element("button", { class: "fg-btn fg-play__phoneonly fg-
 const moreButton = element("button", { class: "fg-btn fg-play__phoneonly fg-play__more", type: "button", "aria-haspopup": "true",
   "aria-expanded": "false", "aria-label": "More", title: "Auto-run, Guides, Share, Save picture and Reset" }, "⋯");
 const moreAuto = element("input", { type: "checkbox", checked: "" });
+// A lesson page says "Press Run after each change": in its frame Auto-run starts off, so each run is the learner's (maintainer, 2 Dec).
+if (embed && guide) autoRun.checked = moreAuto.checked = false;
 const moreItem = (text, title) => element("button", { class: "fg-play__minebtn", type: "button", title }, text);
 const moreGuides = moreItem("Guides", "Show a grid and the mouse's x and y over the picture");
 const moreShare = moreItem("Share", "Copy a link that holds the code");
@@ -1137,7 +1159,10 @@ function showReset() {
 function writeAddress() {
   const address = new URL(location.href);
   address.searchParams.delete("example");
-  if (!guideOn()) address.searchParams.delete("guide");
+  if (!guideOn()) {
+    address.searchParams.delete("guide");
+    address.searchParams.delete("lesson");
+  }
   if (key !== SHARED) address.hash = "";
   if (current) address.searchParams.set("example", current.id);
   history.replaceState(null, "", address);
@@ -1314,13 +1339,22 @@ lessonToggle.addEventListener("click", () => {
 //
 // The guide shows one change at a time and marks the line to change in the editor. The step's line is found by its anchor on
 // every edit. A step passes only when a Run has started the sketch and its line no longer has the old text: never while typing.
+//
+// A step has a `kind` (S-402; a step with none, as in guides.js, is a "change"):
+//   change  the line with `anchor` (the `nth` such line, 1 if there is no nth) no longer has `old`
+//   edit    the sketch's text is not what it was when the step began
+//   error   a Run ends with an error of the type `error` (an IndentationError)
+//   look    nothing to check: it has passed at once
 
 let guideAt = 0;                  // the step shown (steps.length: all done)
-let guideRun = "waiting";         // "waiting" (no Run yet on this step), "tried" (it ran, the line is not changed), "stopped" (the Run ended in an error), "passed"
+let guideRun = "waiting";         // "waiting" (no Run yet on this step), "tried" (it ran, the step is not met), "stopped" (the Run ended in an error), "passed"
 let guidePassedThisRun = false;   // the step passed on "started", which comes before the first draw(): an error in this same Run takes it back
+let guideBase = "";               // the sketch's text when the step began, for an "edit" step
+let runErrorType = "";            // the type of the last error of this Run ("IndentationError"), or ""
 
-// A guide goes with the starter sketch only: another sketch shows the panel as usual.
-const guideOn = () => guide !== null && key === STARTER;
+// A guide goes with its own sketch: the starter, or the lesson's. Another sketch shows the panel as usual.
+const guideOn = () => guide !== null && key === (guide.sketch ?? STARTER);
+const guideKind = (step) => step.kind ?? "change";
 
 // The part of a line before its comment: a # inside a string ("#ff0000") does not start one.
 function codeOf(line) {
@@ -1338,8 +1372,18 @@ function codeOf(line) {
   return line;
 }
 
-// The 1-based number of the first line whose code has the step's anchor, or 0.
-const guideLineOf = (step) => mainText().split("\n").findIndex((line) => codeOf(line).includes(step.anchor)) + 1;
+// The 1-based number of the line a "change" step names: the nth line (the first, if the step has no nth) whose code has its anchor, or 0.
+function guideLineOf(step) {
+  if (guideKind(step) !== "change") return 0;
+  const lines = mainText().split("\n");
+  let seen = 0;
+  for (let i = 0; i < lines.length; i++) {
+    if (!codeOf(lines[i]).includes(step.anchor)) continue;
+    seen += 1;
+    if (seen === (step.nth ?? 1)) return i + 1;
+  }
+  return 0;
+}
 
 // Does the code still have `text` as it was? As a whole: 80 is not in 800 or 1.80.
 function stillHas(code, text) {
@@ -1350,13 +1394,20 @@ function stillHas(code, text) {
   return false;
 }
 
+// A step begins: no Run yet. A "look" step has nothing to check, so it has passed already.
+function beginGuideStep() {
+  guideRun = guide.steps[guideAt]?.kind === "look" ? "passed" : "waiting";
+  guideBase = mainText();
+}
+
 function startGuide() {
   guideAt = 0;
-  guideRun = "waiting";
+  beginGuideStep();
   guideBackLink.href = guide.back;
+  guideBackLink.textContent = guide.backWords ?? "Back to Learn to code";
   lessonWhere.textContent = guide.where;
   lessonBack.href = guide.back;
-  lessonBack.textContent = "Back to the step";
+  lessonBack.textContent = guide.backWords ?? "Back to the step";
   lessonPanel.classList.add("is-open");                      // on a phone the head opens the rest: a guided visit starts open
   showLessonStage();
   showGuide();
@@ -1368,6 +1419,26 @@ function startGuide() {
 function revealGuideLine() {
   mainEditor.editor.revealGuide();
   editorBox.scrollIntoView({ block: "nearest" });
+}
+
+const withArticle = (name) => `${/^[AEIOU]/.test(name) ? "an" : "a"} ${name}`;
+
+// The line under the step: what to do next, in plain words, or the praise once it has passed.
+function guideSay(step, line) {
+  const kind = guideKind(step);
+  if (guideRun === "passed") return step.praise ?? "";
+  if (kind === "change" && line === 0) return "I cannot find that line. Press Reset to start again, or choose the starter sketch.";
+  if (guideRun === "stopped") {
+    return kind === "error" ? `The sketch stopped, but not with ${withArticle(step.error)}. Read the message, then try again.`
+      : "The sketch stopped. Read the message, fix it, then press Run.";
+  }
+  if (guideRun === "tried") {
+    return { change: `That line still has ${step.old}. Change it, then press Run.`,
+      edit: "Nothing is different yet. Make a change, then press Run.",
+      error: `It ran without ${withArticle(step.error)}. Make the change, then press Run.` }[kind];
+  }
+  return { change: "I check your code when you press Run.", edit: "Make the change, then press Run.",
+    error: "Make the mistake, then press Run." }[kind] ?? "";
 }
 
 function showGuide() {
@@ -1382,22 +1453,18 @@ function showGuide() {
     return element("li", { "data-state": state, "aria-label": `Change ${i + 1}, ${words}` }, state === "done" ? "✓" : String(i + 1));
   }));
   guideStep.hidden = done;
-  guideStatus.hidden = done;
+  guideStatus.hidden = done || guideKind(step) === "look";                   // a "look" step has nothing to say but Next change
   guideDone.hidden = !done;
   lessonBack.hidden = done;                                  // the done line carries the same link: one way back, not two
   guideNext.hidden = done || guideRun !== "passed";
   if (done) {
-    guideDone.replaceChildren(`${guide.done} `, guideBackLink);
+    guideDone.replaceChildren(...(embed ? [guide.done] : [`${guide.done} `, guideBackLink]));
     mainEditor.editor.clearGuide();
     return;
   }
   guideStep.replaceChildren(element("strong", {}, `Change ${guideAt + 1} of ${steps.length}.`), ` ${step.text}`);
   guideNext.textContent = guideAt === steps.length - 1 ? "Finish" : "Next change";
-  const say = guideRun === "passed" ? step.praise
-    : line === 0 ? "I cannot find that line. Press Reset to start again, or choose the starter sketch."
-    : guideRun === "stopped" ? "The sketch stopped. Read the message, fix it, then press Run."
-    : guideRun === "tried" ? `That line still has ${step.old}. Change it, then press Run.`
-    : "I check your code when you press Run.";
+  const say = guideSay(step, line);
   if (guideStatus.textContent !== say) guideStatus.textContent = say;                // the same words are not read out again on every key
   if (line) mainEditor.editor.markGuide(line);
   else mainEditor.editor.clearGuide();
@@ -1407,16 +1474,34 @@ function showGuide() {
 function checkGuide() {
   if (!guideOn() || guideAt === guide.steps.length || guideRun === "passed") return;
   const step = guide.steps[guideAt];
+  const kind = guideKind(step);
   const line = guideLineOf(step);
   const code = line ? codeOf(mainText().split("\n")[line - 1]) : "";
-  guideRun = line && !stillHas(code, step.old) ? "passed" : "tried";
-  guidePassedThisRun = guideRun === "passed";
+  const met = kind === "change" ? line !== 0 && !stillHas(code, step.old) : kind === "edit" && mainText() !== guideBase;
+  guideRun = met ? "passed" : "tried";
+  guidePassedThisRun = met;
+  showGuide();
+}
+
+// A Run ended in an error. An "error" step of that type passes; any other step is stopped, unless it has passed already
+// (and not in this very Run).
+function guideStopped(type) {
+  if (!guideOn() || guideAt === guide.steps.length) return;
+  const step = guide.steps[guideAt];
+  if (guideKind(step) === "error" && type === step.error) {
+    guideRun = "passed";
+    guidePassedThisRun = false;
+  } else if (guideRun !== "passed" || guidePassedThisRun) {
+    guideRun = "stopped";
+  } else {
+    return;
+  }
   showGuide();
 }
 
 guideNext.addEventListener("click", () => {
   guideAt += 1;
-  guideRun = "waiting";
+  beginGuideStep();
   showGuide();
   revealGuideLine();
   (guideAt === guide.steps.length ? guideDone : guideStep).focus({ preventScroll: true });      // keyboard and screen-reader users land on the new words
@@ -2605,6 +2690,7 @@ const handlers = {
   model: showModel,
   error(message) {
     endStill();
+    runErrorType = describeError(message.text).type;
     errorPlace = showError(message.text);
     // An error before "started" (setup() did not finish) leaves the picture's size unknown: the caption must not still
     // give the last sketch's size.
@@ -2647,10 +2733,7 @@ const handlers = {
       // A sketch whose Python failed (S-333) finishes after "restarting": the wait for the new Python is the news, and the
       // error is already in the output.
     } else if (message.reason === "error") {
-      if (guideOn() && (guideRun !== "passed" || guidePassedThisRun)) {
-        guideRun = "stopped";
-        showGuide();
-      }
+      guideStopped(runErrorType);
       setStatus(errorPlace === null ? "Your sketch stopped with an error." : `Your sketch stopped with an error on ${placeText(errorPlace)}.`, "error");
     } else if (message.reason === "ended") {
       setStatus(`Finished in ${((performance.now() - startedAt) / 1000).toFixed(1)} s.`, "ready");
@@ -2682,6 +2765,7 @@ async function runSketch() {
   if (lesson()) showLessonStage();
   clearOutput();
   errorPlace = null;
+  runErrorType = "";
   startedThisRun = false;
   hintDone = false;
   // With files the main file is main.py, as in the folder Download makes, so a traceback names the file the learner has.
@@ -3059,8 +3143,8 @@ shareButton.addEventListener("click", async () => {
 // ---- start
 
 async function openFromAddress() {
-  if (guide) {                          // a guided visit opens the starter sketch (and its draft), whatever else the address says
-    await open(STARTER);
+  if (guide) {                          // a guided visit opens its sketch (the starter, or the lesson's) and its draft, whatever else the address says
+    await open(guide.sketch ?? STARTER);
     return;
   }
   const code = sharedCode();
@@ -3075,7 +3159,7 @@ async function openFromAddress() {
     }
   }
   const example = new URLSearchParams(location.search).get("example");
-  if (embed) {                          // always what the address says: no starter, no last sketch, no draft
+  if (embed) {                          // always what the address says: no starter, no last sketch, no draft (a lesson's guide has opened its sketch above)
     await open(examples.some((e) => e.id === example) ? example : BLANK, true);
     return;
   }
