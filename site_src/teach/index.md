@@ -18,6 +18,9 @@ funground teaches creative coding by guided tinkering.
 
 Every step uses the same four moves: run it, change it, see it, ask why.
 
+[Safety and responsibility](../safety.md) says what to watch for while tinkering: flashing, sound, cameras,
+sharing, and the steps that cut card or wire a board.
+
 ## What you can teach today
 
 | You want to | Use | Time |

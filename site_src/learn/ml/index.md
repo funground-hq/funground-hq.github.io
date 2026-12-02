@@ -16,6 +16,9 @@ programming experience for the first two parts.
 **You need** a browser. Chrome works best. The first part uses a camera and a microphone. It still works
 without them, on photos.
 
+**Be fair.** Ask before you point the camera at someone, and never use a guess to judge a person. See
+[Safety and responsibility](../../safety.md).
+
 <p class="fg-pathbar" data-pathbar></p>
 
 ## 1. Meet a model

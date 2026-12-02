@@ -14,6 +14,9 @@ size. Change an angle and a servo turns.
 **You need** a computer with funground installed for the board steps: see
 [Run on your computer](../install.md). A sketch in the browser cannot reach a board on a USB cable.
 
+**Stay safe.** Read [Safety and responsibility](../safety.md) with an adult first. It says who should use a craft
+knife at what age, and why a beginner sends a laser-cutter file to an expert instead of running the machine.
+
 This is the newest path. Two builds are on the site today, and one of them has not yet been tried on a real
 board. The page says so plainly at each step.
 

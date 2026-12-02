@@ -52,7 +52,7 @@ you today. Every path begins in your browser, with nothing to install, and you c
     <span class="fg-door__what">A sketch that turns a servo. This part is the newest, and most of it is still being built.</span>
     <span class="fg-door__go">From the screen to a board ›</span>
   </a>
-  <p class="fg-hub__soon"><b>Coming: make it in 3D.</b> Take the same sizes from a sketch to a 3D printer.</p>
+  <p class="fg-hub__soon"><b>Coming soon: make it in 3D.</b> Take the same sizes from a sketch to a 3D printer.</p>
 </div>
 
 "Make it in 2D" and "Talk to a board" are two parts of one path, [Make it physical](make.md). So there are four
@@ -122,5 +122,7 @@ that uses a model you taught. Take one stop at a time; each one is a few sitting
 - **Tick a step when you finish it.** The path page then shows how far you have come and where to go next.
   The ticks are kept in this browser only. There is no account, and nothing is sent to us.
 - **The times are rough.** They count reading and the exercises. Take as long as you like.
+- **Tinker safely.** [Safety and responsibility](../safety.md) says what to watch for when a sketch flashes,
+  uses a camera, is shared, or leaves the screen.
 
 Some steps are still being written. They are marked "coming", so you always know what is there today.

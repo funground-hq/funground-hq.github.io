@@ -5,7 +5,7 @@ repo_url: https://github.com/funground-hq/funground
 repo_name: funground-hq/funground
 copyright: >-
   funground is free software (LGPL-2.1). The examples are CC0.
-  &nbsp;·&nbsp; <a href="/about/">About</a> &nbsp;·&nbsp; <a href="/changelog/">Changelog</a>
+  &nbsp;·&nbsp; <a href="/about/">About</a> &nbsp;·&nbsp; <a href="/safety/">Safety</a> &nbsp;·&nbsp; <a href="/changelog/">Changelog</a>
 
 # tools/assemble.py builds docs/ from site_src/ and a funground checkout. Do not edit docs/.
 docs_dir: docs
@@ -77,6 +77,7 @@ extra:
 not_in_nav: |
   /gallery/*/*.md
   /about.md
+  /safety.md
   /notices.md
   /changelog.md
   /reference/api/*.md

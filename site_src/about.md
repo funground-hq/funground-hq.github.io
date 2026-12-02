@@ -32,6 +32,7 @@ noticing patterns, and testing a guess.
 - **[Four learning paths](learn/index.md)**: Learn to code, Creative coding, How machines learn, Make it physical.
 - **[The guide](guide/index.md), [a course](course/index.md) and [the gallery](gallery/index.md)**. The examples are
   yours to copy and change.
+- **[Safety and responsibility](safety.md)**: how to tinker safely, and fairly to other people.
 
 ## Who makes it
 
