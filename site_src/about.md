@@ -22,6 +22,9 @@ programming language, the maths, the setup, the hardware. funground gives you on
 it runs in your browser, with nothing to install. The steps come in order, each with a level and a time, so
 tinkering here has a guide beside it.
 
+Along the way you practise what teachers call computational thinking: breaking a problem into small steps,
+noticing patterns, and testing a guess.
+
 ## What it is made of
 
 - **A small Python library** for drawing, animation and sound, in the spirit of Processing, p5.js and DrawBot.

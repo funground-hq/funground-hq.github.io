@@ -1,6 +1,7 @@
 # Get started
 
-You need a browser and five minutes. There is nothing to install.
+You need a browser and five minutes. There is nothing to install. You will do what every page on this site
+asks you to do: run something small, change one thing, and see what happens.
 
 ## 1. Run a sketch
 
@@ -22,6 +23,8 @@ Prefer blocks to typing? Next to the file name, switch from **Code** to **Blocks
 Python.
 
 ## 3. Pick a path
+
+Every path starts from a sketch like this one.
 
 - New to coding, or you know Scratch: [Learn to code](learn/code.md).
 - You want to make posters, patterns, animation and sound: [Creative coding](learn/creative.md).

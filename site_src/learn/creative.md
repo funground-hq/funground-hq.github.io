@@ -7,6 +7,9 @@ title: Creative coding
 **At the end you can** make posters, patterns, animations, printed pieces and sound with a few lines of
 Python, and choose between versions with a designer's eye.
 
+**You tinker with** the rules of a picture or a tune: a size, a colour, a spacing, a count, a tempo. Change
+one, run it again, and put the two versions side by side.
+
 **It is for you if** you draw, design or make music and want to use code, or if you already code and want
 to make pictures. If you have never written code, take [Learn to code](code.md) first.
 
@@ -27,6 +30,8 @@ These four pages are optional, so they have no tick box.
 - [Converting a sketch with an AI assistant](../guide/21_converting_with_an_ai_assistant.md) · about 50 minutes
 
 ## 1. Draw
+
+Each chapter ends with **Try it**: a short list of changes to make to the code you have just run.
 
 - [The sketch: setup, draw and run](../guide/02_the_sketch.md){ data-step="creative/guide-02" } · Level 1 · about 20 minutes
 - [Shapes](../guide/03_shapes.md){ data-step="creative/guide-03" } · Level 1 · about 15 minutes
@@ -55,7 +60,8 @@ These four pages are optional, so they have no tick box.
 ## 5. Design with code
 
 The course "Creative practice with funground" teaches you to look, choose and make. Each lesson asks one
-visual question, and takes 60 to 90 minutes. It needs no art or design training.
+visual question, and takes 60 to 90 minutes. It needs no art or design training. Each lesson has experiments:
+you change one thing in a picture and compare the two versions.
 
 - [About the course, and how to work through a lesson](../course/index.md){ data-step="creative/course-00" } · Level 1
 - [Lesson 1: Look, frame and compose](../course/01_look_frame_compose.md){ data-step="creative/course-01" } · Level 1

@@ -7,6 +7,17 @@ title: Teach
 This page is for teachers, club leaders and parents. It says what is ready to use with a group today, what a
 room needs, and what is still being written.
 
+## How funground teaches
+
+funground teaches creative coding by guided tinkering.
+
+- **Tinkering** means a learner starts with something small that works, changes one thing, and sees what
+  happens. The explanation comes after that, as the answer to "why did that happen?"
+- **Guided** means the steps come in order, each with a level and a time. A session has a start and an end, and
+  you can say what the group will have done by the end of it.
+
+Every step uses the same four moves: run it, change it, see it, ask why.
+
 ## What you can teach today
 
 | You want to | Use | Time |
@@ -33,7 +44,8 @@ without asking.
 
 ## How a session can run
 
-The course uses one routine in every lesson, and it suits any step on this site.
+The course uses one routine in every lesson, and it suits any step on this site. It is the same tinkering a
+learner does alone, with a prediction before each change and a choice after it.
 
 1. **Look** at the picture the sketch makes.
 2. **Predict** what one change will do, before making it.
@@ -44,6 +56,18 @@ The course uses one routine in every lesson, and it suits any step on this site.
 
 In Play, **Share** makes a link that holds a learner's code. Ask learners to send you the link: it is the
 simplest way to collect work.
+
+## What learners practise
+
+Tinkering builds the habits that are often called computational thinking:
+
+- breaking a problem into small steps;
+- noticing a pattern, and using it again;
+- predicting what a change will do before making it;
+- finding out why a result was different from the prediction.
+
+The site has no lesson named after these habits. Learners practise them in every step, each time they predict,
+change and compare.
 
 ## What stays private
 
