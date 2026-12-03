@@ -43,27 +43,14 @@
             <button class="fg-chip fg-chip--plain" aria-pressed="true" data-size="120">120</button>
             <button class="fg-chip fg-chip--plain" aria-pressed="false" data-size="180">180</button>
             <span class="spacer"></span>
-            <a href="{{ 'play/' | url }}?example=basics/01_first_sketch">Open this sketch in Play ›</a>
+            <a href="{{ 'play/' | url }}?example=basics-01_first_sketch">Open this sketch in Play ›</a>
           </div>
         </div>
       </section>
 
-      <!-- The four learning paths (learn/). Each door is a link, so it is a tile: site_src/stylesheets/learn.css. -->
-      <!-- The loop: the four moves every step on the site is built from. A list, not links, so it is flat. -->
-      <section class="fg-band" style="padding-top: 24px;">
-        <div class="fg-band__head"><h2>How every page works</h2><p class="fg-muted">Try it on the circle above. The same four moves run through the whole site.</p></div>
-        <ol class="fg-loop">
-          <li class="fg-loop__move"><span class="fg-loop__title">Run it</span><span class="fg-loop__what">You start with something small that already works.</span></li>
-          <li class="fg-loop__move"><span class="fg-loop__title">Change it</span><span class="fg-loop__what">One thing only: a number, a colour, an example.</span></li>
-          <li class="fg-loop__move"><span class="fg-loop__title">See it</span><span class="fg-loop__what">Look at what happened. Is it what you expected?</span></li>
-          <li class="fg-loop__move"><span class="fg-loop__title">Ask why</span><span class="fg-loop__what">The lesson answers that. Then you change the next thing.</span></li>
-        </ol>
-        <p class="fg-muted" style="margin-top: 12px;">Some sketches flash, use a camera, or leave the screen as card or a turning servo. <a href="{{ 'safety/' | url }}">Safety and responsibility ›</a></p>
-      </section>
-
       <!-- The hub: creative coding in the middle, and the places a sketch leads to around it. Every box but the
            "coming" one is a link, so each is a tile. Styles: site_src/stylesheets/learn.css. -->
-      <section class="fg-band">
+      <section class="fg-band" style="padding-top: 24px;">
         <div class="fg-band__head"><h2>At the heart of funground: creative coding and tinkering</h2><a href="{{ 'learn/' | url }}">All the paths ›</a></div>
         <div class="fg-hub">
           <a class="fg-tile fg-door fg-hub__centre" href="{{ 'learn/creative/' | url }}">
@@ -101,6 +88,81 @@
         </div>
       </section>
 
+      <!-- The four learning paths (learn/). Each door is a link, so it is a tile: site_src/stylesheets/learn.css. -->
+      <!-- The loop: the four moves every step on the site is built from. A list, not links, so it is flat. -->
+      <section class="fg-band">
+        <div class="fg-band__head"><h2>How every Play page works</h2><p class="fg-muted">Play is the editor and runner in your browser: your code on one side, what it makes on the other. Try the four moves on the circle at the top of this page.</p></div>
+        <ol class="fg-loop">
+          <li class="fg-loop__move"><span class="fg-loop__title">Run it</span><span class="fg-loop__what">You start with something small that already works.</span></li>
+          <li class="fg-loop__move"><span class="fg-loop__title">Change it</span><span class="fg-loop__what">One thing only: a number, a colour, an example.</span></li>
+          <li class="fg-loop__move"><span class="fg-loop__title">See it</span><span class="fg-loop__what">Look at what happened. Is it what you expected?</span></li>
+          <li class="fg-loop__move"><span class="fg-loop__title">Ask why</span><span class="fg-loop__what">The lesson answers that. Then you change the next thing.</span></li>
+        </ol>
+        <p class="fg-muted" style="margin-top: 12px;">Some sketches flash, use a camera, or leave the screen as card or a turning servo. <a href="{{ 'safety/' | url }}">Safety and responsibility ›</a></p>
+      </section>
+
+      <!-- What is different (S-410; maintainer, 3 Dec): what is rare about funground. Cards hold a plain link, so they are flat. -->
+      <section class="fg-band">
+        <div class="fg-band__head"><h2>What is different</h2></div>
+        <p class="fg-lead fg-diff__lead">Coding, maths and machine learning do not have to be learnt one after the other. Start wherever you are. Each step is small, so even a few minutes at a time adds up, and understanding grows bit by bit.</p>
+        <div class="fg-diff">
+          <article class="fg-card">
+            <div class="fg-card__body">
+              <span class="fg-label">In your browser, and on your phone</span>
+              <h3>Real Python, nothing to install</h3>
+              <p>Write and run Python on a phone, a tablet or a computer. See the same program as blocks or as text. From 13, save your sketches to a sketchbook of your own on GitHub.</p>
+              <a href="{{ 'play/' | url }}">Open Play ›</a>
+            </div>
+          </article>
+          <article class="fg-card">
+            <div class="fg-card__body">
+              <span class="fg-label">Machine learning</span>
+              <h3>Use a model, then build one</h3>
+              <p>A sketch finds your hand or your body in the camera. Teach a model with your own examples, then build a learning machine yourself, in nine small steps.</p>
+              <a href="{{ 'learn/ml/' | url }}">How machines learn ›</a>
+            </div>
+          </article>
+          <article class="fg-card">
+            <div class="fg-card__body">
+              <span class="fg-label">Design and print</span>
+              <h3>Books and boxes that leave the screen</h3>
+              <p>Posters, booklets and flip books print at their true size. A sketch draws every face of a box, ready for a laser cutter.</p>
+              <a href="{{ 'learn/make/' | url }}#3-from-the-screen-to-card">Make it in 2D ›</a>
+            </div>
+          </article>
+          <article class="fg-card">
+            <div class="fg-card__body">
+              <span class="fg-label">Small boards</span>
+              <h3>A sketch that talks to a board</h3>
+              <p>A sketch can move a servo on an ESP32, and soon read a knob on an Arduino Uno. This part is the newest, and most of it is still being built.</p>
+              <a href="{{ 'learn/make/' | url }}#4-from-the-screen-to-a-board">Talk to a board ›</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- What you can make (S-410): the rare things first (phone, box, book, models, ragas, blocks). Each tile is a link. Styles: funground.css, .fg-can. -->
+      <section class="fg-band">
+        <div class="fg-band__head"><h2>What you can make with it</h2><a href="{{ 'gallery/' | url }}">All the examples ›</a></div>
+        <div class="fg-tiles">
+          <a class="fg-tile fg-can" href="{{ 'play/' | url }}?example=projects-02_rangoli"><img class="fg-tile__img" src="{{ 'assets/home/python_on_a_phone.png' | url }}" alt="Play on a phone: a rangoli above its sliders"><span class="fg-can__body"><span class="fg-tile__title">A rangoli, on your phone</span><span class="fg-can__what">Python that runs in a phone's browser. Move a slider and the pattern changes.</span><span class="fg-tile__run">Open it on your phone ›</span></span></a>
+          <a class="fg-tile fg-can" href="{{ 'guide/projects/14_print_a_box/' | url }}"><img class="fg-tile__img" src="{{ 'assets/home/box.png' | url }}" alt="The faces of a box laid out on a sheet for a laser cutter"><span class="fg-can__body"><span class="fg-tile__title">A box you can cut</span><span class="fg-can__what">Say the size. The sketch draws every face, ready to print or laser cut.</span><span class="fg-tile__run">Make a box ›</span></span></a>
+          <a class="fg-tile fg-can" href="{{ 'gallery/documents/02_flip_book/' | url }}"><img class="fg-tile__img" src="{{ 'gallery/images/documents-02_flip_book.png' | url }}" alt="The pages of a flip book laid out on a sheet"><span class="fg-can__body"><span class="fg-tile__title">A flip book</span><span class="fg-can__what">A sketch lays out every page on A4. Print, cut and flip.</span><span class="fg-tile__run">See how ›</span></span></a>
+          <a class="fg-tile fg-can" href="{{ 'learn/ml/meet-a-model/' | url }}"><img class="fg-tile__img" src="{{ 'assets/home/stick_figure.png' | url }}" alt="A stick figure that a pose model found in a photograph"><span class="fg-can__body"><span class="fg-tile__title">A sketch that sees you</span><span class="fg-can__what">A model finds your body in the camera. Then teach one with your own examples.</span><span class="fg-tile__run">Meet a model ›</span></span></a>
+          <a class="fg-tile fg-can" href="{{ 'gallery/projects/03_raga_explorer/' | url }}"><img class="fg-tile__img" src="{{ 'gallery/images/projects-03_raga_explorer.png' | url }}" alt="The raga explorer, showing Yaman"><span class="fg-can__body"><span class="fg-tile__title">A raga explorer</span><span class="fg-can__what">Hear a Hindustani raga over a drone, and watch each swara light up.</span><span class="fg-tile__run">Hear one ›</span></span></a>
+          <a class="fg-tile fg-can" href="{{ 'learn/code/' | url }}"><img class="fg-tile__img" src="{{ 'assets/home/blocks_on_a_phone.png' | url }}" alt="A sketch shown as coloured blocks on a phone"><span class="fg-can__body"><span class="fg-tile__title">A program in blocks</span><span class="fg-can__what">The same sketch as blocks, like Scratch, or as Python. Switch at any time.</span><span class="fg-tile__run">Start with blocks ›</span></span></a>
+          <a class="fg-tile fg-can" href="{{ 'gallery/projects/07_scratch_card/' | url }}"><img class="fg-tile__img" src="{{ 'gallery/images/projects-07_scratch_card.png' | url }}" alt="A scratch card with foil partly scratched away"><span class="fg-can__body"><span class="fg-tile__title">A scratch card</span><span class="fg-can__what">Prizes under a foil layer that you scratch off, with sounds.</span><span class="fg-tile__run">See how ›</span></span></a>
+          <a class="fg-tile fg-can" href="{{ 'gallery/projects/01_event_posters/' | url }}"><img class="fg-tile__img" src="{{ 'gallery/images/projects-01_event_posters.png' | url }}" alt="An event poster with a fitted headline"><span class="fg-can__body"><span class="fg-tile__title">A poster series</span><span class="fg-can__what">Type a headline and it fits. Save a print-ready PDF.</span><span class="fg-tile__run">See how ›</span></span></a>
+        </div>
+      </section>
+
+      <!-- Just starting (maintainer, 3 Dec): funground is new and open, and communities help steer it. Plain links, so flat. -->
+      <section class="fg-band">
+        <div class="fg-band__head"><h2>We are just starting</h2></div>
+        <p class="fg-lead fg-diff__lead">funground is new, and it is open. The library is free software, the examples are free to copy, and the code is public. We will work with communities of learners, teachers, makers and artists to choose what comes next.</p>
+        <p><a href="https://github.com/funground-hq/funground/discussions">Tell us what works and what is missing ›</a> &nbsp; <a href="https://github.com/funground-hq/funground">See the code on GitHub ›</a></p>
+      </section>
+
       <!-- Teach a computer (D-191): the machine-learning side, which the rest of the page does not show. A flat panel
            with one button, as the page's rule says; the picture is the model's own output, not a link. -->
       <section class="fg-band">
@@ -116,16 +178,6 @@
             <img class="fg-teach__img" src="{{ 'gallery/images/models-01_stick_figure.png' | url }}" alt="A photograph of a cricketer standing at the crease with his bat, and beside it the stick figure a pose model found in it">
             <figcaption class="fg-teach__credit">Photo of Kumar Sangakkara by <a href="https://en.wikipedia.org/wiki/User:Sampath_s">Sampath s</a>, from <a href="https://commons.wikimedia.org/wiki/File:Kumar_Sangakkara.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. This picture, with the stick figure added, is shared under the same licence.</figcaption>
           </figure>
-        </div>
-      </section>
-
-      <section class="fg-band">
-        <div class="fg-band__head"><h2>Made with funground</h2><a href="{{ 'gallery/' | url }}">All the examples ›</a></div>
-        <div class="fg-tiles">
-          <a class="fg-tile" href="{{ 'gallery/projects/02_rangoli/' | url }}"><img class="fg-tile__img" src="{{ 'gallery/images/projects-02_rangoli.png' | url }}" alt="Rangoli"><span class="fg-tile__cap"><span class="fg-tile__title">Rangoli</span><span class="fg-tile__run">See how ›</span></span></a>
-          <a class="fg-tile" href="{{ 'gallery/projects/05_typographic_portrait/' | url }}"><img class="fg-tile__img" src="{{ 'gallery/images/projects-05_typographic_portrait.png' | url }}" alt="Typographic portrait"><span class="fg-tile__cap"><span class="fg-tile__title">Typographic portrait</span><span class="fg-tile__run">See how ›</span></span></a>
-          <a class="fg-tile" href="{{ 'gallery/projects/08_flow_field_print/' | url }}"><img class="fg-tile__img" src="{{ 'gallery/images/projects-08_flow_field_print.png' | url }}" alt="Flow field"><span class="fg-tile__cap"><span class="fg-tile__title">Flow field</span><span class="fg-tile__run">See how ›</span></span></a>
-          <a class="fg-tile" href="{{ 'gallery/music/05_tala/' | url }}"><img class="fg-tile__img" src="{{ 'gallery/images/music-05_tala.png' | url }}" alt="Teentaal"><span class="fg-tile__cap"><span class="fg-tile__title">Teentaal</span><span class="fg-tile__run">See how ›</span></span></a>
         </div>
       </section>
 

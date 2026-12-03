@@ -265,6 +265,15 @@ body:has(.fg-playground) .md-main__inner { margin-top: 0; }
 .fg-tile:hover, .fg-tile:focus-visible { transform: translate(-3px, -3px) rotate(var(--tilt-right)); box-shadow: var(--shadow-lift); color: var(--ink); }
 .fg-tile:nth-child(3n):hover, .fg-tile:nth-child(3n):focus-visible { transform: translate(-3px, -3px) rotate(var(--tilt-left)); }
 .fg-tile:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+/* A tile of What you can make, on the home page (S-410): a picture, a title, one sentence and where it goes. */
+.fg-can .fg-tile__img { aspect-ratio: 4 / 3; }
+.fg-can__body { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); }
+.fg-can__what { font: 400 15px/1.4 var(--font-body); color: var(--ink); }
+.fg-can .fg-tile__run { white-space: normal; line-height: 1.3; }
+/* What is different (S-410): four flat cards, two to a row, under one lead sentence. */
+.fg-diff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
+@media (max-width: 900px) { .fg-diff { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); } }
+.fg-diff__lead { max-width: 60ch; margin: 0 0 var(--space-6); }
 .fg-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); }
 @media (max-width: 900px) { .fg-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); } }
 
