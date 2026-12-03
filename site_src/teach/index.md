@@ -31,7 +31,7 @@ sharing, and the steps that cut card or wire a board.
 | teach design through code | The course [Creative practice with funground](../course/index.md): 11 lessons, each with an assignment and questions for review | 60 to 90 minutes a lesson |
 | run a making session | The [projects](../guide/18_projects.md): each has three stages and ends with challenge cards | one to three sessions |
 
-Every example on this site is original and free to reuse. The code is CC0: copy it into your own material
+Every example on this site is free to reuse. The code is CC0: copy it into your own material
 without asking.
 
 ## What the room needs
@@ -77,7 +77,7 @@ change and compare.
 Sketches run in the learner's browser. The camera's pictures and what the microphone hears stay on the
 device. The ticks on the path pages are kept in the browser only.
 
-## Coming
+## Coming soon
 
 - <span class="fg-soon">Session plans of 45 minutes, one page each, with timing, setup and common mistakes.</span>
 - <span class="fg-soon">Cards to print, one per step, with a code to scan that opens the step on a phone.</span>
