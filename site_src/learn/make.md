@@ -43,12 +43,28 @@ Four steps from [How machines learn](ml/index.md).
 
 ## 3. From the screen to card
 
-No electronics yet. A sketch draws six panels with fingers that lock together, sized with sliders, and saves
-them as a file for a laser cutter. Then a box library makes boxes with holes, lids and hinges in a few lines, and
-you take the file all the way to a real box: a paper print at actual size, a laser shop, glue and bolts. Without a
-laser cutter, print the file and cut card with a craft knife.
+No electronics yet. Four steps take a sketch off the screen, each a little further than the last. Do them in
+order. Without a laser cutter, print the file and cut card with a craft knife.
+
+**Step 1. Move the paper.** Before you can place a hole or turn a pattern, learn to slide and turn the paper you
+draw on. Take the first four steps of this project.
+
+- [Moving the paper](../guide/projects/11_moving_the_paper.md){ data-step="make/project-11" } · Level 2 · steps 1 to 4
+
+**Step 2. True size.** On paper, sizes are real. Draw in millimetres and save a PDF that prints at the size you
+drew.
+
+- [Preparing a file for print](../guide/13_saving_your_work.md#preparing-a-file-for-print){ data-step="make/guide-13-print" } · Level 2
+
+**Step 3. A box you size with sliders.** A sketch draws six panels with fingers that lock together. Move a slider
+and the box changes; save it as a file for a laser cutter.
 
 - [A box from a laser cutter](../guide/projects/13_finger_box.md){ data-step="make/project-13" } · Level 2
+
+**Step 4. Print and cut a box.** Say the size and the material, and the box library draws every face, with holes,
+lids and hinges. Then take the file all the way to a real box: a paper print at actual size, a laser shop, glue and
+bolts.
+
 - [Print and cut a box](../guide/projects/14_print_a_box.md){ data-step="make/project-14" } · Level 2 · new: nothing made with it has been cut yet
 
 ## 4. From the screen to a board
