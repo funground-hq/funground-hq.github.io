@@ -31,7 +31,7 @@ you today. Every path begins in your browser, with nothing to install, and you c
   <a class="fg-tile fg-door fg-door--code fg-hub__spoke fg-hub__spoke--a" href="code/">
     <span class="fg-door__title">Learn to code</span>
     <span class="fg-door__who">New to coding, or you know Scratch</span>
-    <span class="fg-door__what">The sketch is your first program. You change a number, a colour or a block, and a picture moves. Then you learn Python one small idea at a time.</span>
+    <span class="fg-door__what">The sketch is your first program. You change a number, a colour or a block, and a picture moves. Then 15 short lessons teach you Python, one small idea at a time.</span>
     <span class="fg-door__go">Start here ›</span>
   </a>
   <a class="fg-tile fg-door fg-door--ml fg-hub__spoke fg-hub__spoke--b" href="ml/">

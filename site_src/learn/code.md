@@ -15,10 +15,14 @@ does. Each step then explains why.
 
 <p class="fg-pathbar" data-pathbar></p>
 
-## Start with the lessons
+## Start with the 15 lessons
 
-Short [lessons](../lessons/index.md), one new idea each. In each one Play opens with a sketch, and shows you
-the changes to make beside the code.
+Fifteen short lessons take you from your first sketch to one that moves, chooses, repeats and answers the
+mouse and the keys. Each has one new idea of Python. Play opens with a sketch, and shows you the changes to
+make beside the code. They work on a phone or a computer.
+
+[Start lesson 1](../lessons/code/01_first_sketch.md){ .md-button .md-button--primary }
+[See all 15 lessons](../lessons/index.md){ .md-button }
 
 ## 1. Your first five minutes
 
@@ -105,7 +109,7 @@ projects.
 You can now read and change a sketch. Go on to [Creative coding](creative.md) for colour, type, print and
 sound, or to [How machines learn](ml/index.md) to see what a model is.
 
-## Coming
+## Coming soon
 
 Two sets of short lessons are being written for this path. They will sit between steps 2 and 4.
 
