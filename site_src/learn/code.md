@@ -97,13 +97,16 @@ A project is built in three stages: make it work, make it yours, make it shine. 
 projects.
 
 - [Scratch-card reveal game](../guide/projects/07_scratch_card.md){ data-step="code/project-07" } · Level 1
-- [Moving the paper](../guide/projects/11_moving_the_paper.md){ data-step="code/project-11" } · Level 1
+- [Moving the paper](../guide/projects/11_moving_the_paper.md){ data-step="code/project-11" } · Level 2 · a long project: take the first four steps
 - [From pixels to marks](../guide/projects/10_pixels_to_marks.md){ data-step="code/project-10" } · Level 1
 
 ## Where next
 
-You can now read and change a sketch. Go on to [Creative coding](creative.md) for colour, type, print and
-sound, or to [How machines learn](ml/index.md) to see what a model is.
+You can now read and change a sketch. Pick what you like next:
+
+- [Creative coding](creative.md) for colour, type, print and sound.
+- [How machines learn](ml/index.md) to see what a model is.
+- [Make it physical](make.md) to cut a box from card, or to talk to a small board.
 
 ## Coming
 
