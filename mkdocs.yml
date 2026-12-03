@@ -162,6 +162,7 @@ nav:
             - "11. Moving the paper": guide/projects/11_moving_the_paper.md
             - "12. A puppet that copies you": guide/projects/12_servo_puppet.md
             - "13. A box from a laser cutter": guide/projects/13_finger_box.md
+            - "14. Print and cut a box": guide/projects/14_print_a_box.md
     - Creative practice with funground:
         - course/index.md
         - "1. Look, frame and compose": course/01_look_frame_compose.md
