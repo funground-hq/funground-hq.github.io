@@ -44,9 +44,12 @@ Four steps from [Machine learning and AI](ml/index.md).
 ## 3. From the screen to card
 
 No electronics yet. A sketch draws six panels with fingers that lock together, sized with sliders, and saves
-them as a file for a laser cutter. Without a laser cutter, print the file and cut card with a craft knife.
+them as a file for a laser cutter. Then a box library makes boxes with holes, lids and hinges in a few lines, and
+you take the file all the way to a real box: a paper print at actual size, a laser shop, glue and bolts. Without a
+laser cutter, print the file and cut card with a craft knife.
 
 - [A box from a laser cutter](../guide/projects/13_finger_box.md){ data-step="make/project-13" } · Level 2
+- [Print and cut a box](../guide/projects/14_print_a_box.md){ data-step="make/project-14" } · Level 2 · new: nothing made with it has been cut yet
 
 ## 4. From the screen to a board
 
@@ -68,3 +71,9 @@ These steps are planned. Each one will be published after it has been built and 
 - <span class="fg-soon">**A board that learns from examples:** teach it with a sensor, then test it, with no
   computer attached.</span>
 - <span class="fg-soon">**A phone as the brain:** a model on a phone decides, and the board acts.</span>
+
+## Where next
+
+- [Creative coding](creative.md): posters, patterns and type to put on what you make.
+- [Machine learning and AI](ml/index.md): teach a model, then see how it works inside.
+- New to Python? [Learn to code](code.md) goes one small idea at a time.

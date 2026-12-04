@@ -27,6 +27,11 @@ changes nothing in the funground checkout. Three jobs, and a fourth with ``--run
    ``next_blocks``, vendored in ``site_src/play/vendor/blockly-fun/``, writes ``play/next_blocks.json``.
 7. With ``--runner`` and funground's ``examples/course/play.json`` (S-216): list the course's experiments on the Play
    page, each with its lesson, and put an "Open in Play" link beside the lesson's link to the sketch.
+8. With ``--runner``, the Learn to code lessons (``docs/lessons``, S-402): copy their pages, write ``play/lessons.json``
+   (each lesson's "Change it" steps, read from the hidden ``<!-- step ... -->`` comments of its page, for Play's lesson
+   panel) and put Play in each lesson page: its "Open it" line and its numbered steps give way to a frame of
+   ``play/?lesson=<id>&embed=1``. The lesson sketches are listed on the Play page under "Lessons", after the gallery,
+   so ``?example=<id>`` opens them.
 
 Standard library only, Python 3.11 or newer.
 """
@@ -53,6 +58,7 @@ BRANCH = "main"
 FOLDERS = [
     ("docs/guide", "guide"),
     ("docs/course", "course"),
+    ("docs/lessons", "lessons"),                   # the Learn to code lessons (S-402); README.md is their index
     ("docs/reference/images", "reference/images"),
     ("docs/reference/api", "reference/api"),       # the API reference's pages (S-348); API.md is their index
     ("docs/gallery/images", "gallery/images"),
@@ -74,6 +80,18 @@ OTHER_AREAS = {"session1": "Session 1: first steps"}
 # The course's experiments for Play (S-216): funground's list of them, and the folder of the course sketches.
 COURSE_PLAY = "examples/course/play.json"
 COURSE_AREA = "course"
+
+# The Learn to code lessons (S-402): each "Change it" item of a lesson page is followed by a hidden comment,
+# <!-- step KIND key="value" ... -->, that Play's lesson panel reads. The kinds, and the attributes each one needs.
+LESSON_PAGES = "docs/lessons/code"
+LESSON_DONE = "Now read on, on the lesson page, to see how it works."
+LESSON_DONE_EMBED = "Done. Read on below to see how it works."          # in the frame on the lesson page itself
+STEP = re.compile(r"<!-- step (\w+)((?: \w+=(?:\"[^\"]*\"|'[^']*'))*) -->")
+STEP_PAIR = re.compile(r"(\w+)=(?:\"([^\"]*)\"|'([^']*)')")
+# "run" is the step before the changes, in a lesson's "## Run it" section: press Run and try the sketch as it is.
+STEP_KINDS = {"change": {"anchor", "old", "praise"}, "edit": {"praise"}, "error": {"error", "praise"}, "look": set(), "run": set()}
+RUN_IT = re.compile(r"^## Run it\s*$(.*?)(?=^## |\Z)", re.M | re.S)
+OPEN_IT = "**Open it:**"
 
 LINK = re.compile(r"(\]\()([^)\s]+)(\))")        # the (target) of a markdown link or image
 HAS_SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
@@ -100,17 +118,22 @@ def plan_copies(funground: Path) -> dict[str, str]:
 
 
 def copy_pages(funground: Path, docs: Path, copies: dict[str, str], link_map: dict[str, str],
-               playable: dict[str, str] | None = None) -> None:
+               playable: dict[str, str] | None = None, lesson_ids: dict[str, str] | None = None) -> None:
     """Copy the files; ``link_map`` says where every funground path a link may name lands on the site.
 
     ``playable`` is {sketch path in funground: its id on the Play page}: a link to such a sketch gets an "Open in Play" link.
+    ``lesson_ids`` is {lesson page in funground: its lesson id}: the page holds Play in a frame, in place of its steps (S-402).
     """
     for source, page in copies.items():
         target = docs / page
         target.parent.mkdir(parents=True, exist_ok=True)
         if source.endswith(".md"):
             text = (funground / source).read_text(encoding="utf-8")
+            if source in (lesson_ids or {}):
+                text = embed_play(text, page, lesson_ids[source])
             text = fix_markdown(text, source, page, link_map, funground, playable or {})
+            if source in (lesson_ids or {}):
+                text = lesson_trail(text, page)
             target.write_text(text, encoding="utf-8", newline="\n")
         else:
             shutil.copyfile(funground / source, target)
@@ -185,9 +208,64 @@ def play_link(target: str, source: str, page: str, playable: dict[str, str]) -> 
     sketch = posixpath.normpath(posixpath.join(posixpath.dirname(source), target.partition("#")[0]))
     if sketch not in playable:
         return ""
+    return f' (<a class="fg-course-play" href="{play_address(page)}/?example={playable[sketch]}">Open in Play</a>)'
+
+
+def play_address(page: str) -> str:
+    """The Play page's address (without its end) from a page: the page is shown at its own folder's address."""
     shown_at = posixpath.dirname(page) if posixpath.basename(page) == "index.md" else posixpath.splitext(page)[0]
-    play = posixpath.relpath("play", shown_at)
-    return f' (<a class="fg-course-play" href="{play}/?example={playable[sketch]}">Open in Play</a>)'
+    return posixpath.relpath("play", shown_at)
+
+
+def embed_play(text: str, page: str, lesson_id: str) -> str:
+    """A lesson page with Play in it (S-402): the "Open it" line goes, and the numbered steps under "## Change it" give way
+    to a frame that holds Play with the lesson (play/?lesson=<id>&embed=1). Play shows the steps beside the code.
+
+    The heading and the sentence under it stay. A browser without frames shows a link to the full Play page instead of the frame.
+    """
+    heading = re.search(r"^# Lesson (\d+): (.+?)\s*$", text, re.M)
+    title = f"Play: Lesson {heading.group(1)}, {heading.group(2)}" if heading else "Play"
+    play = f"{play_address(page)}/?lesson={lesson_id}"
+    frame = (f'<iframe class="fg-lesson-play" src="{play}&amp;embed=1" title="{title}" loading="lazy" '
+             f'allow="autoplay; microphone; camera">This lesson needs a frame. <a href="{play}">Open it in Play</a>.</iframe>')
+    text = re.sub(rf"^{re.escape(OPEN_IT)}.*\n+", "", text, flags=re.M)
+    run_it = RUN_IT.search(text)
+    if run_it:
+        # A lesson that starts with "## Run it" (maintainer, 2 Dec): Play goes under that section's words, in place of its
+        # step comment, and the "## Change it" section goes: Play's panel shows its changes one at a time.
+        words = re.sub(r"^[ \t]*<!-- step .*-->[ \t]*\n", "", run_it.group(1), flags=re.M).rstrip()
+        text = text[:run_it.start(1)] + words + "\n\n" + frame + "\n\n" + text[run_it.end(1):]
+        return re.sub(r"^## Change it\s*$.*?(?=^## |\Z)", "", text, flags=re.M | re.S)
+    section = re.search(r"^## Change it\s*$.*?(?=^\d+\. )(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if section is None:
+        raise SystemExit(f"{page}: no numbered steps under '## Change it' to put Play in")
+    return text[:section.start(1)] + frame + "\n\n" + text[section.end(1):]
+
+
+def lesson_trail(text: str, page: str) -> str:
+    """A lesson page without the site's menu and contents list, so Play has the width, and with a trail above its title
+    that keeps its place in the menu (maintainer, 2 Dec). The trail's links are the site's pages, relative to ``page``."""
+    up = "../" * page.count("/")
+    trail = f"[Learn]({up}learn/index.md) › [Learn to code]({up}learn/code.md) › [Lessons]({up}lessons/index.md)\n{{: .fg-trail }}\n\n"
+    text = SITE_LINK.sub(lambda m: f"]({up}{site_page(m.group(1))}{m.group(2) or ''})" if site_page(m.group(1))
+                         else m.group(0), text)
+    # The last lesson has no "## Next": it says the course ends there, so the footer drops its Next link and keeps
+    # Previous (overrides/main.html; maintainer, 3 Dec).
+    last = "" if "\n## Next\n" in text else "last_of_path: true\n"
+    return f"---\nhide: [navigation, toc]\n{last}---\n\n" + trail + text
+
+
+SITE_LINK = re.compile(r"\]\(https://funground-hq\.github\.io/([^)#\s]*)(#[^)\s]*)?\)")
+
+
+def site_page(address: str) -> str | None:
+    """The site's own page (from site_src/) at an address such as ``learn/creative/``, or None. A lesson in funground can link
+    a page that lives only on the site by its full address; on the site that becomes a link MkDocs checks and that works locally."""
+    stem = address.strip("/")
+    for candidate in (f"{stem}.md", f"{stem}/index.md" if stem else "index.md"):
+        if (SITE_SRC / candidate).is_file():
+            return candidate
+    return None
 
 
 def fix_link(target: str, source: str, page: str, copies: dict[str, str], funground: Path) -> str:
@@ -570,6 +648,93 @@ def write_gallery(funground: Path, docs: Path, runnable: frozenset[str] = frozen
     return len(examples)
 
 
+# ---- the lessons (S-402)
+
+def lesson_steps(text: str, source: str) -> list[dict]:
+    """The steps of a lesson page: one hidden comment follows each numbered item under "## Change it".
+
+    A step is {kind, text, and the comment's attributes}: ``text`` is the item as plain words (code marks, bold and
+    links taken off), ``nth`` is a number. Stops, naming the page, if a comment is missing, malformed or unknown.
+    """
+    section = re.search(r"^## Change it\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if section is None:
+        raise SystemExit(f"{source}: no '## Change it' section")
+    steps = []
+    run_it = RUN_IT.search(text)
+    if run_it:
+        found = STEP.search(run_it.group(1))
+        if found is None or found.group(1) != "run":
+            raise SystemExit(f'{source}: the "Run it" section needs one comment like <!-- step run praise="..." -->')
+        values = {key: double or single for key, double, single in STEP_PAIR.findall(found.group(2))}
+        first = run_it.group(1).strip().split("\n\n")[0]             # the panel shows the first paragraph: what to do
+        words = " ".join(line.strip() for line in first.splitlines() if line.strip() and "<!-- step" not in line)
+        steps.append({"kind": "run", "text": plain_text(words), **values})
+    for number, item in enumerate(re.split(r"^(?=\d+\. )", section.group(1), flags=re.M)[1:], 1):
+        comments = [line.strip() for line in item.splitlines() if "<!-- step" in line]
+        words = [line.strip() for line in item.splitlines() if line.strip() and "<!-- step" not in line]
+        found = STEP.fullmatch(comments[0]) if len(comments) == 1 else None
+        if found is None:
+            raise SystemExit(f"{source}: item {number} of 'Change it' needs one comment like "
+                             f'<!-- step change anchor="f.rect(" old="40" praise="..." -->, found {comments or "none"}')
+        kind, pairs = found.groups()
+        values = {key: double or single for key, double, single in STEP_PAIR.findall(pairs)}
+        if kind not in STEP_KINDS:
+            raise SystemExit(f"{source}: item {number}: unknown step kind '{kind}' (use {', '.join(STEP_KINDS)})")
+        needed = STEP_KINDS[kind]
+        if not needed <= set(values) <= needed | {"nth", "praise"}:
+            raise SystemExit(f"{source}: item {number}: a '{kind}' step has {sorted(values)}, it needs {sorted(needed)}"
+                             " (and may have nth)")
+        if "nth" in values and not (values["nth"].isdigit() and int(values["nth"]) >= 1):
+            raise SystemExit(f"{source}: item {number}: nth must be a whole number from 1, not '{values['nth']}'")
+        words_of_item = plain_text(re.sub(r"^\d+\.\s*", "", " ".join(words)))
+        steps.append({"kind": kind, "text": words_of_item, **values, **({"nth": int(values["nth"])} if "nth" in values else {})})
+    return steps
+
+
+def plain_text(markdown: str) -> str:
+    """A line of markdown as the plain words Play shows: links, bold and code marks taken off (as guides.js writes them)."""
+    markdown = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", markdown)
+    return markdown.replace("**", "").replace("`", "")
+
+
+def lesson_sketch(text: str, source: str, ids: set[str]) -> str | None:
+    """The runtime id of the sketch a lesson's "Open it" line links, or None for Play's starter sketch.
+
+    Stops if the line links a sketch the runtime does not hold.
+    """
+    line = next((line for line in text.splitlines() if line.startswith(OPEN_IT)), None)
+    if line is None:
+        raise SystemExit(f"{source}: no 'Open it' line")
+    link = re.search(r"\]\(([^)\s]+\.py)\)", line)
+    if link is None:
+        return None
+    path = Path(posixpath.normpath(posixpath.join(posixpath.dirname(source), link.group(1))))
+    sketch = f"{path.parent.name}-{path.stem}"
+    if sketch not in ids:
+        raise SystemExit(f"{source}: its sketch {path.as_posix()} is not in the runtime (id {sketch}): "
+                         "build funground-web's runtime from the same funground checkout")
+    return sketch
+
+
+def read_lessons(funground: Path, entries: list[dict]) -> list[dict]:
+    """The lessons, in order, for ``play/lessons.json``: {id, where, back, done, sketch, steps}.
+
+    ``back`` is the lesson page's address from /play/; ``where`` is the head of the lesson panel.
+    """
+    ids = {entry["id"] for entry in entries}
+    lessons = []
+    for path in sorted((funground / LESSON_PAGES).glob("[0-9][0-9]_*.md")):
+        source = path.relative_to(funground).as_posix()
+        text = path.read_text(encoding="utf-8")
+        heading = re.search(r"^# (Lesson \d+: .+?)\s*$", text, re.M)
+        if heading is None:
+            raise SystemExit(f"{source}: no '# Lesson N: Title' heading")
+        lessons.append({"id": f"{path.parent.name}/{path.stem}", "where": f"Learn to code · {heading.group(1)}",
+                        "back": f"../lessons/{path.parent.name}/{path.stem}/", "done": LESSON_DONE, "done_embed": LESSON_DONE_EMBED,
+                        "sketch": lesson_sketch(text, source, ids), "steps": lesson_steps(text, source)})
+    return lessons
+
+
 # ---- the Play page (S-151 part 1)
 
 def read_runner(runner: Path) -> list[dict]:
@@ -693,8 +858,9 @@ def write_stdlib_names(docs: Path) -> None:
     (docs / "play" / "stdlib_modules.json").write_text(json.dumps(names), encoding="utf-8", newline="\n")
 
 
-def write_play(runner: Path, docs: Path, entries: list[dict], funground: Path) -> int:
-    """Copy the runner and its runtime to play/runner/ and write play/examples.json and play/stdlib_modules.json."""
+def write_play(runner: Path, docs: Path, entries: list[dict], funground: Path, lessons: list[dict]) -> int:
+    """Copy the runner and its runtime to play/runner/ and write play/examples.json, play/lessons.json (S-402) and
+    play/stdlib_modules.json."""
     target = docs / "play" / "runner"
     target.mkdir(parents=True, exist_ok=True)
     for name in RUNNER_FILES:
@@ -702,6 +868,7 @@ def write_play(runner: Path, docs: Path, entries: list[dict], funground: Path) -
     shutil.copytree(runner / "runtime", target / "runtime")
     examples = play_examples(entries, read_areas(funground), funground)
     (docs / "play" / "examples.json").write_text(json.dumps(examples, indent=1), encoding="utf-8", newline="\n")
+    (docs / "play" / "lessons.json").write_text(json.dumps(lessons, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
     write_stdlib_names(docs)
     return len(examples)
 
@@ -748,11 +915,13 @@ def main(argv: list[str]) -> int:
     link_map.update(example_pages(funground))                     # a link to an example's .py: its gallery page
     link_map.update(example_anchors(funground))                   # a link to an example's heading: its gallery page
     entries = read_runner(runner) if runner else []
-    copy_pages(funground, docs, copies, link_map, course_playable(read_course_play(funground), entries))
+    lessons = read_lessons(funground, entries) if runner else []
+    lesson_ids = {f"{LESSON_PAGES}/{lesson['id'].split('/')[1]}.md": lesson["id"] for lesson in lessons}
+    copy_pages(funground, docs, copies, link_map, course_playable(read_course_play(funground), entries), lesson_ids)
     copy_completions(funground, docs)
     counted = write_next_blocks(funground, docs)
     count = write_gallery(funground, docs, frozenset(entry["id"] for entry in entries))
-    playable = write_play(runner, docs, entries, funground) if runner else 0
+    playable = write_play(runner, docs, entries, funground, lessons) if runner else 0
 
     print(f"copied {len(copies)} files, wrote {count} gallery pages, {playable} examples on the Play page, "
           f"{counted} sketches counted for the add list -> {docs}")

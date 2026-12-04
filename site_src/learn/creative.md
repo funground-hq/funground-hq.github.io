@@ -84,7 +84,7 @@ Level 1 projects are good first ones.
 
 - [Scratch-card reveal game](../guide/projects/07_scratch_card.md){ data-step="creative/project-07" } · Level 1
 - [From pixels to marks](../guide/projects/10_pixels_to_marks.md){ data-step="creative/project-10" } · Level 1 · uses a camera
-- [Moving the paper](../guide/projects/11_moving_the_paper.md){ data-step="creative/project-11" } · Level 1
+- [Moving the paper](../guide/projects/11_moving_the_paper.md){ data-step="creative/project-11" } · Level 2 · a long project: take the first four steps
 - [Event poster series](../guide/projects/01_event_posters.md){ data-step="creative/project-01" } · Level 2
 - [Rangoli and mandala generator](../guide/projects/02_rangoli.md){ data-step="creative/project-02" } · Level 2
 - [Raga explorer](../guide/projects/03_raga_explorer.md){ data-step="creative/project-03" } · Level 2 · uses a microphone
@@ -94,6 +94,12 @@ Level 1 projects are good first ones.
 - [Flow-field print](../guide/projects/08_flow_field_print.md){ data-step="creative/project-08" } · Level 2
 - [Generative posters](../guide/projects/09_generative_posters.md){ data-step="creative/project-09" } · Level 2
 - [A box from a laser cutter](../guide/projects/13_finger_box.md){ data-step="creative/project-13" } · Level 2 · needs a laser cutter, or card and a craft knife
+
+## Where next
+
+- [Machine learning and AI](ml/index.md): a sketch that sees your hand, then a learning machine you build yourself.
+- [Make it physical](make.md): print at true size, cut a box from card, or talk to a small board.
+- New to Python? [Learn to code](code.md) goes one small idea at a time.
 
 ## More
 

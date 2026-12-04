@@ -15,6 +15,15 @@ does. Each step then explains why.
 
 <p class="fg-pathbar" data-pathbar></p>
 
+## Start with the 15 lessons
+
+Fifteen short lessons take you from your first sketch to one that moves, chooses, repeats and answers the
+mouse and the keys. Each has one new idea of Python. Play opens with a sketch, and shows you the changes to
+make beside the code. They work on a phone or a computer.
+
+[Start lesson 1](../lessons/code/01_first_sketch.md){ .md-button .md-button--primary }
+[See all 15 lessons](../lessons/index.md){ .md-button }
+
 ## 1. Your first five minutes
 
 Open Play. A sketch is waiting for you: a circle that follows your mouse or your finger. Press **Run**, then
@@ -92,15 +101,18 @@ A project is built in three stages: make it work, make it yours, make it shine. 
 projects.
 
 - [Scratch-card reveal game](../guide/projects/07_scratch_card.md){ data-step="code/project-07" } · Level 1
-- [Moving the paper](../guide/projects/11_moving_the_paper.md){ data-step="code/project-11" } · Level 1
+- [Moving the paper](../guide/projects/11_moving_the_paper.md){ data-step="code/project-11" } · Level 2 · a long project: take the first four steps
 - [From pixels to marks](../guide/projects/10_pixels_to_marks.md){ data-step="code/project-10" } · Level 1
 
 ## Where next
 
-You can now read and change a sketch. Go on to [Creative coding](creative.md) for colour, type, print and
-sound, or to [Machine learning and AI](ml/index.md) to see what a model is.
+You can now read and change a sketch. Pick what you like next:
 
-## Coming
+- [Creative coding](creative.md) for colour, type, print and sound.
+- [Machine learning and AI](ml/index.md) to see what a model is.
+- [Make it physical](make.md) to cut a box from card, or to talk to a small board.
+
+## Coming soon
 
 Two sets of short lessons are being written for this path. They will sit between steps 2 and 4.
 

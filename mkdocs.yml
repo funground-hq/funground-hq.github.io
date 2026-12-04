@@ -90,6 +90,23 @@ nav:
     - learn/index.md
     - Get started: get-started.md
     - Learn to code: learn/code.md
+    - Lessons:
+        - lessons/index.md
+        - "1. Your first sketch": lessons/code/01_first_sketch.md
+        - "2. Blocks and Python": lessons/code/02_blocks_and_python.md
+        - "3. Where things are": lessons/code/03_where_things_are.md
+        - "4. Shapes": lessons/code/04_shapes.md
+        - "5. Mix your own colours": lessons/code/05_colour.md
+        - "6. A sketch that keeps drawing": lessons/code/06_setup_and_draw.md
+        - "7. When something goes wrong": lessons/code/07_errors.md
+        - "8. Things that move": lessons/code/08_things_that_move.md
+        - "9. Choose with if": lessons/code/09_choose.md
+        - "10. Remember a value": lessons/code/10_remember.md
+        - "11. Repeat with for": lessons/code/11_repeat.md
+        - "12. Your own function": lessons/code/12_your_own_function.md
+        - "13. The mouse": lessons/code/13_the_mouse.md
+        - "14. Keys": lessons/code/14_keys.md
+        - "15. Put it all together": lessons/code/15_put_it_together.md
     - Creative coding: learn/creative.md
     - Machine learning and AI:
         - learn/ml/index.md
@@ -145,6 +162,7 @@ nav:
             - "11. Moving the paper": guide/projects/11_moving_the_paper.md
             - "12. A puppet that copies you": guide/projects/12_servo_puppet.md
             - "13. A box from a laser cutter": guide/projects/13_finger_box.md
+            - "14. Print and cut a box": guide/projects/14_print_a_box.md
     - Creative practice with funground:
         - course/index.md
         - "1. Look, frame and compose": course/01_look_frame_compose.md
