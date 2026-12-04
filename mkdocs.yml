@@ -126,7 +126,10 @@ nav:
             - "Step 7: Make new fruit": learn/ml/lemon-or-orange/new-fruit.md
             - "Step 8: Make new words": learn/ml/lemon-or-orange/new-words.md
             - "Step 9: A chart the machine draws itself": learn/ml/lemon-or-orange/picture-map.md
-    - Make it physical: learn/make.md
+    - Make it physical:
+        - learn/make.md
+        - Make it in 2D: learn/make-2d.md
+        - Talk to a board: learn/board.md
     - Guide:
         - guide/index.md
         - "1. Getting started": guide/01_getting_started.md
