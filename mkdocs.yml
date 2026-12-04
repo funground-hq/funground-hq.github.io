@@ -112,7 +112,7 @@ nav:
         - "Board 3. Make a switch from two wires": lessons/board/03_wire.md
         - "Board 4. Make a knob from a pencil line": lessons/board/04_knob.md
     - Creative coding: learn/creative.md
-    - How machines learn:
+    - Machine learning and AI:
         - learn/ml/index.md
         - Meet a model: learn/ml/meet-a-model.md
         - Lemon or orange?:

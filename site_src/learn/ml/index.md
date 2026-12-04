@@ -1,8 +1,11 @@
 ---
-title: How machines learn
+title: Machine learning and AI
 ---
 
-# How machines learn
+# Machine learning and AI
+
+This path is about how machines learn. You find out the curious way: use a model, try to fool it, then
+build one yourself.
 
 **At the end you can** say what a model is, why it is sometimes wrong, and how a machine learns from
 examples. You will have built a small learning machine yourself, first by hand and then in Python.

@@ -56,7 +56,7 @@ you today. Every path begins in your browser, with nothing to install, and you c
 </div>
 
 "Make it in 2D" and "Talk to a board" are two parts of one path, [Make it physical](make.md). So there are four
-paths: Learn to code, Creative coding, How machines learn and Make it physical.
+paths: Learn to code, Creative coding, Machine learning and AI, and Make it physical.
 
 ## Not sure? Follow the route
 
@@ -80,7 +80,7 @@ that uses a model you taught. Take one stop at a time; each one is a few sitting
 <span class="fg-route__what">Save pictures and code. From 13, keep them in a sketchbook of your own on GitHub.</span>
 </li>
 <li class="fg-route__stop fg-route__stop--ml" markdown="span">
-<span class="fg-route__path">How machines learn</span>
+<span class="fg-route__path">Machine learning and AI</span>
 [Teach a model your own problem](ml/meet-a-model.md#5-teach-by-example){ .fg-route__title }
 <span class="fg-route__what">Show the camera a few examples of two things, and watch it guess. Then see how it works inside.</span>
 </li>
@@ -109,14 +109,14 @@ that uses a model you taught. Take one stop at a time; each one is a few sitting
 | know Scratch | [Learn to code](code.md), which shows your code as blocks first |
 | draw, design or make music, and want to try code | [Creative coding](creative.md) |
 | already code in p5.js, Processing or DrawBot | [Creative coding](creative.md), from its fast start |
-| wonder how AI works | [How machines learn](ml/index.md) |
+| wonder how AI works | [Machine learning and AI](ml/index.md) |
 | own an ESP32, or like building things | [Make it physical](make.md) |
 | teach a class or run a club | [Teach](../teach/index.md) |
 
 ## How the paths work
 
 - **A path is a list of steps, in order.** Each step is one page. Most take 5 to 30 minutes.
-- **A step gives you something to change.** Look for "Try it" in the guide and "Break it" in How machines learn.
+- **A step gives you something to change.** Look for "Try it" in the guide and "Break it" in Machine learning and AI.
   Guess what will happen before you press Run. If your guess is wrong, find out why.
 - **Each step has a level.** Level 1 is a start. Level 2 builds on it. Level 3 is a stretch.
 - **Tick a step when you finish it.** The path page then shows how far you have come and where to go next.
