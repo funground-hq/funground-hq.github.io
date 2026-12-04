@@ -4,7 +4,7 @@ title: Meet a model
 
 # Meet a model
 
-This is the first part of the path [How machines learn](index.md). You use five models, then you try to make
+This is the first part of the path [Machine learning and AI](index.md). You use five models, then you try to make
 them fail. Give it about 45 minutes.
 
 **What a model is.** Most programs follow rules that a person wrote. A model is different: nobody wrote its

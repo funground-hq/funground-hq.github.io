@@ -29,7 +29,7 @@ Every path starts from a sketch like this one.
 - New to coding, or you know Scratch: [Learn to code](learn/code.md).
 - You want to make posters, patterns, animation and sound: [Creative coding](learn/creative.md).
   Coming from p5.js, Processing or DrawBot? That path has a fast start for you.
-- You are curious about AI: [How machines learn](learn/ml/index.md).
+- You are curious about AI: [Machine learning and AI](learn/ml/index.md).
 - You like to build: [Make it physical](learn/make.md).
 
 ## Later

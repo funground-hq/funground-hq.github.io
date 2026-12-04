@@ -109,7 +109,7 @@ projects.
 You can now read and change a sketch. Pick what you like next:
 
 - [Creative coding](creative.md) for colour, type, print and sound.
-- [How machines learn](ml/index.md) to see what a model is.
+- [Machine learning and AI](ml/index.md) to see what a model is.
 - [Make it physical](make.md) to cut a box from card, or to talk to a small board.
 
 ## Coming soon
