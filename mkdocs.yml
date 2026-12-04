@@ -38,6 +38,7 @@ theme:
     - navigation.indexes   # a section's first page is the section itself (Guide, Gallery)
     - navigation.top
     - navigation.footer
+    - content.action.edit   # the pencil: the page's true source file, set by tools/edit_links.py (S-391)
     - search.highlight
     - toc.follow
     - toc.integrate        # the page's contents go in the left sidebar: navigation on one side only (D-099)
@@ -53,6 +54,7 @@ extra_css:
 extra_javascript:
   - javascripts/reference-index.js   # old API.md#name links go on to the name's page (S-348)
   - javascripts/progress.js          # the ticks on the path pages (learn/), kept in the browser only
+  - javascripts/suggest.js           # "Suggest a change": the selected words go into the issue (S-391)
   - javascripts/count.js             # one cookie-free count of the path pages' opens, sent to a funground Worker (S-379)
 
 markdown_extensions:
@@ -84,6 +86,10 @@ not_in_nav: |
 
 # Six tabs: Learn holds the four paths (learn/), Get started, the Guide and the course; Teach is for teachers.
 # About and the Changelog are linked from the footer (D-099).
+# Each page's Edit button points to its true source (S-391). No site-wide edit_uri: docs/ here is generated.
+hooks:
+  - tools/edit_links.py
+
 nav:
   - Home: index.md
   - Learn:

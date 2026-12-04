@@ -71,6 +71,11 @@ FILES = [
     ("CHANGELOG.md", "changelog.md"),
 ]
 
+# Each page's true source, for its Edit button (S-391): written by assemble, read by tools/edit_links.py and checked by
+# tools/check_links.py. Pages generated from docstrings (the API reference) or by this script (the gallery index) have none.
+EDIT_SOURCES = HERE / "build" / "edit_sources.json"
+GENERATED_SOURCES = ("docs/reference/API.md", "docs/reference/api/")
+
 # The browser runner's own files (funground-web runner/), named one by one; runtime/ is copied whole. A script the runner
 # loads must be added here: models-glue.js and models-worker.js were missing, and Play could not start (7 Nov 2026).
 RUNNER_FILES = ("runner.js", "worker.js", "audio.js", "camera.js", "microphone-worklet.js", "models-glue.js",
@@ -117,6 +122,20 @@ def plan_copies(funground: Path) -> dict[str, str]:
     for source, page in FILES:
         copies[source] = page
     return copies
+
+
+def edit_sources(funground: Path, copies: dict[str, str]) -> dict[str, list[str]]:
+    """{page on the site: [repository, path in it]} for every page that has a file to edit (S-391): the site's own pages
+    (site_src/), the pages copied from funground, and each gallery page's example .py, whose docstring is its text."""
+    sources = {page.relative_to(SITE_SRC).as_posix(): ["site", f"site_src/{page.relative_to(SITE_SRC).as_posix()}"]
+               for page in SITE_SRC.rglob("*.md")}
+    for source, page in copies.items():
+        if source.endswith(".md") and not source.startswith(GENERATED_SOURCES):
+            sources[page] = ["funground", source]
+    for source, page in example_pages(funground).items():
+        if re.match(r"\d\d_", Path(source).name):            # a numbered example; a helper such as puppet.py has no page
+            sources[page] = ["funground", source]
+    return dict(sorted(sources.items()))
 
 
 def copy_pages(funground: Path, docs: Path, copies: dict[str, str], link_map: dict[str, str],
@@ -930,6 +949,8 @@ def main(argv: list[str]) -> int:
     copy_completions(funground, docs)
     counted = write_next_blocks(funground, docs)
     count = write_gallery(funground, docs, frozenset(entry["id"] for entry in entries))
+    EDIT_SOURCES.parent.mkdir(parents=True, exist_ok=True)
+    EDIT_SOURCES.write_text(json.dumps(edit_sources(funground, copies), indent=1), encoding="utf-8", newline="\n")
     playable = write_play(runner, docs, entries, funground, lessons) if runner else 0
 
     print(f"copied {len(copies)} files, wrote {count} gallery pages, {playable} examples on the Play page, "

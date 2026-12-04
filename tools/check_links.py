@@ -16,6 +16,7 @@ Standard library only.
 """
 from __future__ import annotations
 
+import json
 import posixpath
 import re
 import sys
@@ -43,6 +44,31 @@ def page_links(docs: Path, page: Path) -> list[str]:
         elif not in_code:
             targets += LINK.findall(line)
     return [t for t in targets if not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", t) and not t.startswith("#")]
+
+
+# Pages with no file to edit (S-391): made from docstrings, or written by assemble.py itself.
+NO_EDIT = ("reference/API.md", "reference/api/", "gallery/index.md")
+
+
+def edit_problems(docs: Path, funground: Path | None) -> list[str]:
+    """Every page's Edit button (build/edit_sources.json, S-391) names a file that exists, and every page has one but
+    the generated pages."""
+    sources_file = docs.parent / "build" / "edit_sources.json"
+    if not sources_file.is_file():
+        return [f"{sources_file}: missing; tools/assemble.py writes it"]
+    sources = json.loads(sources_file.read_text(encoding="utf-8"))
+    roots = {"site": docs.parent, "funground": funground}
+    found = []
+    for page in sorted(docs.rglob("*.md")):
+        name = page.relative_to(docs).as_posix()
+        if name not in sources and not name.startswith(NO_EDIT):
+            found.append(f"{name}: no source for its Edit button")
+    for name, (repository, path) in sources.items():
+        if not (docs / name).is_file():
+            found.append(f"edit sources: {name} is not a page")
+        elif roots[repository] is not None and not (roots[repository] / path).is_file():
+            found.append(f"{name}: its Edit button names {repository}/{path}, which does not exist")
+    return found
 
 
 def main(argv: list[str]) -> int:
@@ -80,6 +106,9 @@ def main(argv: list[str]) -> int:
         examples = list((Path(argv[2]) / "examples" / "gallery").glob("*/[0-9][0-9]_*.py"))   # numbered files, as assemble.py: a helper (models/puppet.py) has no page
         if len(examples) != len(gallery_pages):
             problems.append(f"gallery: {len(examples)} examples but {len(gallery_pages)} pages")
+
+    edits = edit_problems(docs, Path(argv[2]) if len(argv) == 3 else None)
+    problems += edits
 
     print(f"nav pages: {len(pages)}; markdown pages: {len(list(docs.rglob('*.md')))}; "
           f"gallery pages: {len(gallery_pages)}; relative links checked: {checked}")
