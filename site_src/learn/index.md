@@ -40,13 +40,13 @@ you today. Every path begins in your browser, with nothing to install, and you c
     <span class="fg-door__what">A sketch that sees your hand. You change the examples you show it, and its guesses change. Then you build a learning machine yourself, in nine small steps.</span>
     <span class="fg-door__go">How machines learn ›</span>
   </a>
-  <a class="fg-tile fg-door fg-door--make fg-hub__spoke fg-hub__spoke--c" href="make/#3-from-the-screen-to-card">
+  <a class="fg-tile fg-door fg-door--make fg-hub__spoke fg-hub__spoke--c" href="make-2d/">
     <span class="fg-door__title">Make it in 2D</span>
     <span class="fg-door__who">You like paper, card and scissors</span>
     <span class="fg-door__what">A sketch that leaves the screen. You change a slider, and a box you cut from card changes size.</span>
     <span class="fg-door__go">From the screen to card ›</span>
   </a>
-  <a class="fg-tile fg-door fg-door--make fg-hub__spoke fg-hub__spoke--d" href="make/#4-from-the-screen-to-a-board">
+  <a class="fg-tile fg-door fg-door--make fg-hub__spoke fg-hub__spoke--d" href="board/">
     <span class="fg-door__title">Talk to a board</span>
     <span class="fg-door__who">You have a small board such as an ESP32, or want one</span>
     <span class="fg-door__what">A sketch that turns a servo. This part is the newest, and most of it is still being built.</span>
@@ -86,12 +86,12 @@ that uses a model you taught. Take one stop at a time; each one is a few sitting
 </li>
 <li class="fg-route__stop fg-route__stop--make" markdown="span">
 <span class="fg-route__path">Make it physical</span>
-[From the screen to card](make.md#3-from-the-screen-to-card){ .fg-route__title }
+[From the screen to card](make-2d.md#2-from-the-screen-to-card){ .fg-route__title }
 <span class="fg-route__what">A sketch draws a box that a laser cutter, or you with a craft knife, cuts from card.</span>
 </li>
 <li class="fg-route__stop fg-route__stop--make" markdown="span">
 <span class="fg-route__path">Make it physical</span>
-[From the screen to a board](make.md#4-from-the-screen-to-a-board){ .fg-route__title }
+[From the screen to a board](board.md#2-the-board-lessons){ .fg-route__title }
 <span class="fg-route__what">Your camera moves two servos on an ESP32. A board that uses the model you taught is coming.</span>
 </li>
 <li class="fg-route__stop fg-route__stop--make fg-route__stop--soon" markdown="span">

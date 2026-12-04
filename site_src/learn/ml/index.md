@@ -88,7 +88,7 @@ Now use a model in a sketch of your own. These are complete sketches to read, ru
 
 ## Where next
 
-- To put a model on a small board, see [Make it physical](../make.md).
+- To put a model on a small board, see [Talk to a board](../board.md).
 - To draw and animate more, see [Creative coding](../creative.md).
 - Outside this site, Google's Teachable Machine lets you teach a picture, sound or pose model in the browser.
   It is a good side trip after "Teach by example".
