@@ -59,7 +59,7 @@ drew.
 **Step 3. A box you size with sliders.** A sketch draws six panels with fingers that lock together. Move a slider
 and the box changes; save it as a file for a laser cutter.
 
-- [A box from a laser cutter](../guide/projects/13_finger_box.md){ data-step="make/project-13" } · Level 2
+- [Finger-jointed box](../gallery/projects/10_finger_box.md){ data-step="make/gallery-10-box" } · Level 2 · opens in Play
 
 **Step 4. Print and cut a box.** Say the size and the material, and the box library draws every face, with holes,
 lids and hinges. Then take the file all the way to a real box: a paper print at actual size, a laser shop, glue and
