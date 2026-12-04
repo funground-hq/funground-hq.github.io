@@ -64,10 +64,9 @@ Read this part with an adult before you start.
   cut it. Send the file to a laser-cutting service, or give it to someone who runs the machine, for example
   at a makerspace, a school workshop or a library. Tell them the material and its thickness. Choose only
   plywood, MDF, card or acrylic. Never PVC or vinyl: burning them gives off a poisonous gas. See
-  [A box from a laser cutter](guide/projects/13_finger_box.md) for the file to send.
-- **Boards and servos.** Unplug the power before you change a wire. Give the servos their own 5 volt supply,
-  as [the puppet project](guide/projects/12_servo_puppet.md) shows, and never connect anything to a mains
-  socket. Keep fingers clear of a servo arm while a sketch runs.
+  [Print and cut a box](guide/projects/14_print_a_box.md) for the file to send.
+- **Boards and servos.** Unplug the power before you change a wire. Give servos their own 5 volt supply, and
+  never connect anything to a mains socket. Keep fingers clear of a servo arm while a sketch runs.
 - **Batteries.** Never join the two ends of a battery with a wire or a coin. If a battery or a part gets hot,
   unplug it and let it cool.
 

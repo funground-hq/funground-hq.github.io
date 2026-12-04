@@ -93,7 +93,7 @@ Level 1 projects are good first ones.
 - [Kinetic type](../guide/projects/06_kinetic_type.md){ data-step="creative/project-06" } · Level 2
 - [Flow-field print](../guide/projects/08_flow_field_print.md){ data-step="creative/project-08" } · Level 2
 - [Generative posters](../guide/projects/09_generative_posters.md){ data-step="creative/project-09" } · Level 2
-- [A box from a laser cutter](../guide/projects/13_finger_box.md){ data-step="creative/project-13" } · Level 2 · needs a laser cutter, or card and a craft knife
+- [Print and cut a box](../guide/projects/14_print_a_box.md){ data-step="creative/project-14" } · Level 2 · needs a laser cutter, or card and a craft knife
 
 ## Where next
 

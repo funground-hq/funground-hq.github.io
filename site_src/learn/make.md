@@ -53,13 +53,14 @@ laser cutter, print the file and cut card with a craft knife.
 
 ## 4. From the screen to a board
 
-A camera measures the angle of your shoulders, and an ESP32 turns two servos so that a cardboard puppet lifts
-its arms as you do. The board runs MicroPython, which is Python for small boards.
+Four lessons with an Arduino Uno, a small board with pins for wires. Your sketch switches a real light, feels a wire
+being touched, and reads a knob you draw with a pencil. You need the board, a computer with Chrome or Edge, and an
+adult for the first lesson.
 
-**Read this first.** The two programs on this page were checked against a pretend board, not a real one.
-Expect to adjust them at the bench. The page lists what you need and what to do if it does not work.
-
-- [A cardboard puppet that copies you](../guide/projects/12_servo_puppet.md){ data-step="make/project-12" } · Level 3 · camera, ESP32 and two servos
+- [Meet the board](../lessons/board/01_hello.md){ data-step="make/board-01" } · a sketch and a board send each other lines of text · 30 minutes
+- [A light you can click](../lessons/board/02_light.md){ data-step="make/board-02" } · the sketch asks, the board does · 10 minutes
+- [A wire is a switch](../lessons/board/03_wire.md){ data-step="make/board-03" } · a circuit, and a switch that closes it · 20 minutes
+- [A pencil line is a knob](../lessons/board/04_knob.md){ data-step="make/board-04" } · a measuring pin gives a number from 0 to 1023 · 30 minutes
 
 ## Coming
 
