@@ -65,7 +65,7 @@ and the box changes; save it as a file for a laser cutter.
 lids and hinges. Then take the file all the way to a real box: a paper print at actual size, a laser shop, glue and
 bolts.
 
-- [Print and cut a box](../guide/projects/14_print_a_box.md){ data-step="make/project-14" } · Level 2 · new: nothing made with it has been cut yet
+- [Print and cut a box](../guide/projects/14_print_a_box.md){ data-step="make/project-14" } · Level 2 · new, under testing: we printed a box and found kerf problems, and are working on them
 
 ## 4. From the screen to a board
 
