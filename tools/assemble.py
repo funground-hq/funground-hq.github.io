@@ -76,7 +76,9 @@ FILES = [
 RUNNER_FILES = ("runner.js", "worker.js", "audio.js", "camera.js", "microphone-worklet.js", "models-glue.js",
                 "models-worker.js")
 # The examples that are not gallery examples, and their heading on the Play page.
-OTHER_AREAS = {"session1": "Session 1: first steps"}
+OTHER_AREAS = {"session1": "Session 1: first steps", "make": "Make: boxes to cut"}
+# Example folders with no gallery page: a page's link to one of their sketches gets "Open in Play" (S-409: the box sketches).
+PLAY_LINKED_AREAS = ("make",)
 # The course's experiments for Play (S-216): funground's list of them, and the folder of the course sketches.
 COURSE_PLAY = "examples/course/play.json"
 COURSE_AREA = "course"
@@ -198,7 +200,7 @@ def fix_markdown(text: str, source: str, page: str, copies: dict[str, str], fung
 
 
 def play_link(target: str, source: str, page: str, playable: dict[str, str]) -> str:
-    """" (Open in Play)" to follow a link to a sketch that has an experiment on the Play page, else nothing (S-216).
+    """" (Open in Play)" to follow a link to a sketch in ``playable`` (a course experiment, S-216, or a box sketch, S-409), else nothing.
 
     Plain HTML, as on the gallery pages: a markdown link to ``play/?example=`` would be checked as a file. The page
     is shown at its own folder's address (``course/01_x/``), so the Play page is found from there.
@@ -774,6 +776,12 @@ def course_playable(course: dict | None, entries: list[dict]) -> dict[str, str]:
     return found
 
 
+def linked_playable(entries: list[dict]) -> dict[str, str]:
+    """{sketch path in funground: id on the Play page} for the runtime's sketches in PLAY_LINKED_AREAS (S-409)."""
+    return {f"examples/{entry['source']}": entry["id"] for entry in entries
+            if entry["source"].split("/")[0] in PLAY_LINKED_AREAS}
+
+
 def lesson_section_anchor(funground: Path, page: str, section: str) -> str:
     """The anchor MkDocs gives the ``##`` heading ``section`` of a lesson page; stops if the lesson has no such heading."""
     seen: dict[str, int] = {}
@@ -917,7 +925,8 @@ def main(argv: list[str]) -> int:
     entries = read_runner(runner) if runner else []
     lessons = read_lessons(funground, entries) if runner else []
     lesson_ids = {f"{LESSON_PAGES}/{lesson['id'].split('/')[1]}.md": lesson["id"] for lesson in lessons}
-    copy_pages(funground, docs, copies, link_map, course_playable(read_course_play(funground), entries), lesson_ids)
+    playable_sketches = course_playable(read_course_play(funground), entries) | linked_playable(entries)
+    copy_pages(funground, docs, copies, link_map, playable_sketches, lesson_ids)
     copy_completions(funground, docs)
     counted = write_next_blocks(funground, docs)
     count = write_gallery(funground, docs, frozenset(entry["id"] for entry in entries))
