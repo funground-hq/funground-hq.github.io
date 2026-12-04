@@ -42,6 +42,7 @@ A basket holds 10 lemons and 10 oranges. Each fruit is two numbers: its size and
 machine that reads those two numbers and says which fruit it is. Every step is one page with something to
 operate, and takes a few minutes. Do them in order. Step 1 comes first because you may have used it already in "Teach by example". Start with [the problem](lemon-or-orange/index.md).
 
+- [Step 0: You against two machines](lemon-or-orange/game.md){ data-step="ml/lemon-game" } · Level 1 · a game: play first, best on a computer
 - [Step 1: Sort by remembering the examples](lemon-or-orange/nearest-neighbour.md){ data-step="ml/lemon-nearest-neighbour" } · Level 1 · nearest neighbour
 - [Step 2: One score from two numbers](lemon-or-orange/dot-product.md){ data-step="ml/lemon-dot-product" } · Level 1 · the dot product
 - [Step 3: Build a neuron by hand](lemon-or-orange/perceptron.md){ data-step="ml/lemon-perceptron" } · Level 1 · the perceptron
