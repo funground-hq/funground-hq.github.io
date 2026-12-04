@@ -417,3 +417,9 @@ body:has(.fg-playground) .md-main__inner { margin-top: 0; }
 @media screen and (max-width: 76.234375em) {
   .md-nav__source { color: var(--paper); }
 }
+
+/* "Suggest a change" at the foot of every page (S-391): small, after the content. */
+.fg-suggest { margin-top: var(--space-6); font-size: 0.85em; color: var(--ink-muted); }
+/* The Edit button (S-391): Material's default grey is too faint on the paper colour. */
+.md-content__button.md-icon { color: var(--ink-muted); }
+.md-content__button.md-icon:hover { color: var(--ink); }

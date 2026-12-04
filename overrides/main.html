@@ -46,3 +46,22 @@
   {% include "partials/footer.html" %}
   {% if page.meta and page.meta.last_of_path %}</div>{% endif %}
 {% endblock %}
+
+{#
+  "Suggest a change" (S-391): every page ends with a link to a new funground issue with the page's address filled in.
+  javascripts/suggest.js adds the words the reader selected, if any. Nothing is sent until the reader presses Submit
+  on GitHub, which needs an account there.
+#}
+{% block content %}
+  {{ super() }}
+  {% if page.canonical_url %}
+    <p class="fg-suggest">
+      <a href="https://github.com/funground-hq/funground/issues/new?title={{ ('Suggestion: ' ~ (page.title or 'a page')) | urlencode }}&amp;body={{ ('Page: ' ~ page.canonical_url ~ '
+
+What should change:
+') | urlencode }}"
+         data-suggest data-page="{{ page.canonical_url }}" data-title="{{ page.title or 'a page' }}">Suggest a change to this page</a>
+      · <a href="https://github.com/funground-hq/funground/blob/main/CONTRIBUTING.md">How to help</a>
+    </p>
+  {% endif %}
+{% endblock %}
