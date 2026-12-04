@@ -71,3 +71,9 @@ These steps are planned. Each one will be published after it has been built and 
 - <span class="fg-soon">**A board that learns from examples:** teach it with a sensor, then test it, with no
   computer attached.</span>
 - <span class="fg-soon">**A phone as the brain:** a model on a phone decides, and the board acts.</span>
+
+## Where next
+
+- [Creative coding](creative.md): posters, patterns and type to put on what you make.
+- [How machines learn](ml/index.md): teach a model, then see how it works inside.
+- New to Python? [Learn to code](code.md) goes one small idea at a time.
