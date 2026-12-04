@@ -108,7 +108,7 @@ nav:
         - "14. Keys": lessons/code/14_keys.md
         - "15. Put it all together": lessons/code/15_put_it_together.md
     - Creative coding: learn/creative.md
-    - How machines learn:
+    - Machine learning and AI:
         - learn/ml/index.md
         - Meet a model: learn/ml/meet-a-model.md
         - Lemon or orange?:

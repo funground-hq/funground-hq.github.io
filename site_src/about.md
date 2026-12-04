@@ -29,7 +29,7 @@ noticing patterns, and testing a guess.
 
 - **A small Python library** for drawing, animation and sound, in the spirit of Processing, p5.js and DrawBot.
 - **[Play](play/index.md)**, an editor in the browser. It shows a sketch as code or as blocks.
-- **[Four learning paths](learn/index.md)**: Learn to code, Creative coding, How machines learn, Make it physical.
+- **[Four learning paths](learn/index.md)**: Learn to code, Creative coding, Machine learning and AI, Make it physical.
 - **[The guide](guide/index.md), [a course](course/index.md) and [the gallery](gallery/index.md)**. The examples are
   yours to copy and change.
 - **[Safety and responsibility](safety.md)**: how to tinker safely, and fairly to other people.
@@ -48,7 +48,7 @@ the maintainer set the goals and reviewed the work. How the AI was used is writt
   [LICENSE](https://github.com/funground-hq/funground/blob/main/LICENSE) file.
 - The gallery examples and the guide's example code are CC0: public domain. Copy them, change
   them, use them for anything.
-- "Lemon or orange?", the steps of [How machines learn](learn/ml/lemon-or-orange/index.md): their code is
+- "Lemon or orange?", the steps of [Machine learning and AI](learn/ml/lemon-or-orange/index.md): their code is
   CC0, and their text is under Creative Commons Attribution 4.0 (CC BY 4.0). Share or change the text as you like;
   credit it to funground.
 - funground's dependencies and fonts keep their own licences. They are listed in
