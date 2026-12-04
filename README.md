@@ -37,8 +37,8 @@ it does not copy them.
 - **"Lemon or orange?"**, the nine steps of the machine-learning path, are single HTML files in
   `site_src/learn/ml/lemon-or-orange/`. They were written outside this repository and imported once; this repository
   is now their source, so edit them here. Each page carries its own styles and script. Step 5's Python runs in Play:
-  its *Run in Play* button opens Play with the program in the link (D-188 b). Their code is CC0 and their text CC BY
-  4.0, credited to funground.
+  its *Run in Play* button opens Play with the program in the link (D-188 b). Their code is MPL-2.0 and their text CC BY
+  4.0, credited to funground (D-206).
 
 ## Preview
 
