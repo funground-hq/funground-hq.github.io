@@ -34,7 +34,7 @@ Six steps from [Learn to code](code.md). Do them in Play.
 
 ## 2. Just enough about models
 
-Four steps from [How machines learn](ml/index.md).
+Four steps from [Machine learning and AI](ml/index.md).
 
 - [Teach by example](ml/meet-a-model.md#5-teach-by-example){ data-step="make/meet-5" } · Level 1 · 10 minutes
 - [Step 1: Sort by remembering the examples](ml/lemon-or-orange/nearest-neighbour.md){ data-step="make/lemon-nearest-neighbour" } · Level 1
@@ -75,5 +75,5 @@ These steps are planned. Each one will be published after it has been built and 
 ## Where next
 
 - [Creative coding](creative.md): posters, patterns and type to put on what you make.
-- [How machines learn](ml/index.md): teach a model, then see how it works inside.
+- [Machine learning and AI](ml/index.md): teach a model, then see how it works inside.
 - New to Python? [Learn to code](code.md) goes one small idea at a time.
