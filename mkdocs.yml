@@ -4,7 +4,7 @@ site_url: https://funground-hq.github.io/
 repo_url: https://github.com/funground-hq/funground
 repo_name: funground-hq/funground
 copyright: >-
-  funground is free software (LGPL-2.1). The examples are CC0.
+  funground is free software (LGPL-2.1). Example code: MPL-2.0. Text and pictures: CC BY 4.0, credit funground.
   &nbsp;·&nbsp; <a href="/about/">About</a> &nbsp;·&nbsp; <a href="/safety/">Safety</a> &nbsp;·&nbsp; <a href="/changelog/">Changelog</a>
 
 # tools/assemble.py builds docs/ from site_src/ and a funground checkout. Do not edit docs/.

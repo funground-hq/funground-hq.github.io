@@ -31,8 +31,9 @@ sharing, and the steps that cut card or wire a board.
 | teach design through code | The course [Creative practice with funground](../course/index.md): 11 lessons, each with an assignment and questions for review | 60 to 90 minutes a lesson |
 | run a making session | The [projects](../guide/18_projects.md): each has three stages and ends with challenge cards | one to three sessions |
 
-Every example on this site is free to reuse. The code is CC0: copy it into your own material
-without asking.
+Every example on this site is free to reuse, without asking. The code is under the MPL-2.0: copy it into your own
+material, and keep the licence on the example files you pass on. The text and pictures are under CC BY 4.0: credit
+funground. The [About page](../about.md#licence) says more.
 
 ## What the room needs
 
