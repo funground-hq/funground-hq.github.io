@@ -108,9 +108,9 @@ nav:
         - "14. Keys": lessons/code/14_keys.md
         - "15. Put it all together": lessons/code/15_put_it_together.md
         - "Board 1. Meet the board": lessons/board/01_hello.md
-        - "Board 2. A light you can click": lessons/board/02_light.md
-        - "Board 3. A wire is a switch": lessons/board/03_wire.md
-        - "Board 4. A pencil line is a knob": lessons/board/04_knob.md
+        - "Board 2. Click to switch on the board's light": lessons/board/02_light.md
+        - "Board 3. Make a switch from two wires": lessons/board/03_wire.md
+        - "Board 4. Make a knob from a pencil line": lessons/board/04_knob.md
     - Creative coding: learn/creative.md
     - How machines learn:
         - learn/ml/index.md
@@ -164,7 +164,7 @@ nav:
             - "9. Generative posters": guide/projects/09_generative_posters.md
             - "10. From pixels to marks": guide/projects/10_pixels_to_marks.md
             - "11. Moving the paper": guide/projects/11_moving_the_paper.md
-            - "14. Print and cut a box": guide/projects/14_print_a_box.md
+            - "12. Print and cut a box": guide/projects/12_print_a_box.md
     - Creative practice with funground:
         - course/index.md
         - "1. Look, frame and compose": course/01_look_frame_compose.md
