@@ -37,10 +37,18 @@ We want a machine that reads those two numbers and says "lemon" or "orange".
 
 ## The steps
 
-Do them in order. Each one adds a single idea to what you already know. Steps 1 to 6 build machines that **sort**.
+Start with the game, then do the steps in order. Each one adds a single idea to what you already know. Steps 1 to 6 build machines that **sort**.
 Steps 7 to 9 build machines that **make** new things.
 
 <div class="lm-timeline" markdown>
+
+<div class="lm-phase" markdown>
+<p class="lm-when">Step 0 · Play first</p>
+
+<p class="lm-phase__title"><a href="game/">You against two machines</a></p>
+
+A game. A mystery fruit appears, and you and two machines say lemon or orange. Both machines start knowing nothing. Watch who gets better, and how fast. The steps below then show how each machine works. Best on a computer.
+</div>
 
 <div class="lm-phase" markdown>
 <p class="lm-when">Step 1 · Remembering</p>
