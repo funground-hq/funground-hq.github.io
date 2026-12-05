@@ -54,7 +54,8 @@ the maintainer set the goals and reviewed the work. How the AI was used is writt
 - The text and pictures of this website, the guide, the lessons and the course are under Creative Commons
   Attribution 4.0 (CC BY 4.0). Share or change them as you like; credit them to funground. The text is in
   [docs/LICENSE](https://github.com/funground-hq/funground/blob/main/docs/LICENSE).
-- Before 5 December 2026 the example code was public domain (CC0). Copies taken before then stay CC0.
+- The card game on the [Games](games/index.md) page, its drawings and the pictures of its cards are under Creative
+  Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0): credit them, and do not use them for money.
 - funground's dependencies and fonts keep their own licences. They are listed in
   [THIRD_PARTY_LICENSES.md](https://github.com/funground-hq/funground/blob/main/THIRD_PARTY_LICENSES.md).
 - This website and Play are built with other free software and fonts: CodeMirror, Blockly, Pyodide,

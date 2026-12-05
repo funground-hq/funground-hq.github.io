@@ -49,7 +49,12 @@ meat and the bear eats both, so the rule must say something about food.
 marked right and wrong, and finds a rule that fits them all. A wrong example can change its mind as much as a
 right one. You can see this happen in [Lemon or orange?](../learn/ml/lemon-or-orange/index.md).
 
-The cards are not to download: this page tells you about the game. The animals are drawn by Charvi and Claude.ai.
+The cards are not to download: this page tells you about the game.
+
+**Credits.** Game concept and drawings: Charvi Joshi. Some drawings by Claude.ai. The game, its drawings and the
+pictures of the cards on this page are under the [Creative Commons Attribution-NonCommercial 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
+licence (CC BY-NC 4.0): you may share and adapt them with credit, but not for money. This is in place of the site's
+CC BY 4.0 for these pictures.
 
 More card and board games are coming soon.
 
