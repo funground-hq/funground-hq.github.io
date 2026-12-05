@@ -18,9 +18,8 @@ first lesson.
 
 **Stay safe.** Read [Safety and responsibility](../safety.md) with an adult first.
 
-**In progress.** These lessons are new. The link between Play and a real Uno has been tested, and so have the
-sketches and the way you use them. If something does not work for you, tell us in the
-[discussions](https://github.com/funground-hq/funground/discussions).
+**Tested on a real Uno.** All four lessons were run on an Arduino Uno from Play on 5 December 2026. If something
+does not work for you, tell us in the [discussions](https://github.com/funground-hq/funground/discussions).
 
 This is one half of [Make it physical](make.md). The other half is [Make it in 2D](make-2d.md).
 

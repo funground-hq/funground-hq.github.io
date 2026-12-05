@@ -18,7 +18,7 @@ changes size. You need a browser and a printer.
 ## Talk to a board { #4-from-the-screen-to-a-board }
 
 Four lessons with an Arduino Uno. A click in your sketch switches a real light, two wires become a switch, and a
-pencil line becomes a knob. You need the board and Chrome or Edge. In progress.
+pencil line becomes a knob. You need the board and Chrome or Edge.
 
 [Start Talk to a board ›](board.md){ .md-button .md-button--primary }
 

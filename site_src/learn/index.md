@@ -49,7 +49,7 @@ you today. Every path begins in your browser, with nothing to install, and you c
   <a class="fg-tile fg-door fg-door--make fg-hub__spoke fg-hub__spoke--d" href="board/">
     <span class="fg-door__title">Talk to a board</span>
     <span class="fg-door__who">You have a small board such as an ESP32, or want one</span>
-    <span class="fg-door__what">A sketch that turns a servo. This part is the newest, and most of it is still being built.</span>
+    <span class="fg-door__what">A click in your sketch switches a light on an Arduino Uno, and a pencil line becomes a knob. Four lessons, tested on a real board.</span>
     <span class="fg-door__go">From the screen to a board ›</span>
   </a>
   <p class="fg-hub__soon"><b>Coming soon: make it in 3D.</b> Take the same sizes from a sketch to a 3D printer.</p>
