@@ -11,6 +11,7 @@ and a line you draw with a pencil turns a number in the sketch.
 answer.
 
 **It is for you if** you like to build, or you have an Arduino Uno.
+The sketches are ready: you change numbers. To write your own, take [Learn to code](code.md) first.
 
 **You need** an Arduino Uno and its USB cable, a computer with Chrome or Edge (they can talk to a board on a cable;
 other browsers cannot yet), a few wires, a push button, a 1 kΩ resistor and a soft pencil. An adult helps with the
@@ -61,4 +62,3 @@ These steps are planned. Each one will be published after it has been built and 
 - [Make it in 2D](make-2d.md): print at true size, then cut a box.
 - [Machine learning and AI](ml/index.md): teach a model, then see how it works inside. A neuron on a board starts
   there.
-- New to Python? [Learn to code](code.md) goes one small idea at a time.
