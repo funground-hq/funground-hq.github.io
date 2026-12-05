@@ -84,7 +84,7 @@ not_in_nav: |
   /changelog.md
   /reference/api/*.md
 
-# Six tabs: Learn holds the four paths (learn/), Get started, the Guide and the course; Teach is for teachers.
+# Seven tabs: Learn holds the four paths (learn/), Get started, the Guide and the course; Games holds the games (S-413); Teach is for teachers.
 # About and the Changelog are linked from the footer (D-099).
 # Each page's Edit button points to its true source (S-391). No site-wide edit_uri: docs/ here is generated.
 hooks:
@@ -190,6 +190,7 @@ nav:
         - "11. Make a small visual world": course/11_capstone.md
         - "Epilogue": course/epilogue.md
   - Play: play/index.md
+  - Games: games/index.md          # one page: card and board games, computer games, toys (S-413)
   - Gallery: gallery/index.md      # one page, no sidebar
   - Teach: teach/index.md
   - Reference:
