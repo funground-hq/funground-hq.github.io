@@ -10,6 +10,7 @@ from a sheet of plywood.
 **You tinker with** sizes. Change a number in a sketch and the box you cut changes size.
 
 **It is for you if** you like to build, cut and fold.
+The sketches are ready: you change numbers. To write your own, take [Learn to code](code.md) first.
 
 **You need** a browser for the sketches, a printer, and card with a craft knife or a laser shop for the box.
 
@@ -59,4 +60,3 @@ bolts.
 
 - [Talk to a board](board.md): a sketch that switches a real light and reads a knob you draw with a pencil.
 - [Creative coding](creative.md): posters, patterns and type to put on what you make.
-- New to Python? [Learn to code](code.md) goes one small idea at a time.
