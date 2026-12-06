@@ -67,6 +67,12 @@ More card and board games are coming soon.
     <span class="fg-door__what">A mystery fruit appears, and you see only its size and its colour. You, a memory machine and a neuron machine each say lemon or orange. All three start knowing nothing. Who gets better, and how fast?</span>
     <span class="fg-door__go">Play the game ›</span>
   </a>
+  <a class="fg-tile fg-door fg-door--ml" href="../learn/ml/doodle-cards/game/">
+    <span class="fg-door__title">Doodle cards: draw it before the clock runs out</span>
+    <span class="fg-door__who">Curious about AI. Best on a computer</span>
+    <span class="fg-door__what">A card says what to draw, and a machine has a few seconds to name your drawing. Win 3 cards of 5 and the next level opens: words the pen knows, then shapes and rules.</span>
+    <span class="fg-door__go">Play the game ›</span>
+  </a>
 </div>
 
 More computer games are coming soon.
