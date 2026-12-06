@@ -36,7 +36,18 @@ your browser. Start with [what this part is about](meet-a-model.md).
 - [Teach by example](meet-a-model.md#5-teach-by-example){ data-step="ml/meet-5" } · Level 1 · 10 minutes
 - [Break it](meet-a-model.md#6-break-it){ data-step="ml/meet-6" } · Level 2 · 15 minutes
 
-## 2. Lemon or orange? A machine that sorts
+## 2. Doodle cards: how a machine names your drawing
+
+A card says "Draw a ladder". A machine has 20 seconds to name your drawing. Here you find out how. Each step is one page with
+something to draw on, and takes about 3 to 5 minutes. Play the game first, then do the steps in order. Start with [the problem](doodle-cards/index.md).
+
+- [Step 0: Play the game](doodle-cards/game.md){ data-step="ml/doodle-game" } · Level 1 · three levels of cards, best on a computer
+- [Step 1: What the model sees](doodle-cards/what-it-sees.md){ data-step="ml/doodle-what-it-sees" } · Level 1 · a drawing becomes 784 numbers
+- [Step 2: Fifteen scores, one guess](doodle-cards/scores.md){ data-step="ml/doodle-scores" } · Level 1 · the model's real scores
+- [Step 3: Words the pen knows](doodle-cards/words-the-pen-knows.md){ data-step="ml/doodle-words" } · Level 2 · a network plus plain code: how many, how big, what colour
+- [Step 4: Shapes plus rules](doodle-cards/shapes-and-rules.md){ data-step="ml/doodle-shapes" } · Level 2 · a network names the shapes, rules name the whole
+
+## 3. Lemon or orange? A machine that sorts
 
 A basket holds 10 lemons and 10 oranges. Each fruit is two numbers: its size and its colour. You build a
 machine that reads those two numbers and says which fruit it is. Every step is one page with something to
@@ -50,13 +61,13 @@ operate, and takes a few minutes. Do them in order. Step 1 comes first because y
 - [Step 5: Write the same neuron in Python](lemon-or-orange/python.md){ data-step="ml/lemon-python" } · Level 2 · a short program you run in Play
 - [Step 6: Many neurons working together](lemon-or-orange/network.md){ data-step="ml/lemon-network" } · Level 3 · a neural network and backpropagation
 
-## 3. Remembering, in Python
+## 4. Remembering, in Python
 
 Step 1 sorts by remembering the examples. Here is the same idea in a sketch you can run and change.
 
 - [The same idea in Python: teach with numbers](../../gallery/models/12_teach_with_numbers.md){ data-step="ml/numbers" } · Level 3 · a sketch that turns a pose into seven numbers and finds the nearest one it was taught
 
-## 4. Machines that make
+## 5. Machines that make
 
 Steps 1 to 6 built machines that sort. These three build machines that make new things. They are look and play pages: the main text needs no maths, and the maths sits in boxes for whoever wants it.
 
@@ -64,7 +75,7 @@ Steps 1 to 6 built machines that sort. These three build machines that make new 
 - [Step 8: Make new words, one letter at a time](lemon-or-orange/new-words.md){ data-step="ml/lemon-new-words" } · Level 2 · how a chatbot builds its answer
 - [Step 9: A chart the machine draws itself](lemon-or-orange/picture-map.md){ data-step="ml/lemon-picture-map" } · Level 3 · a variational autoencoder
 
-## 5. Build with a model
+## 6. Build with a model
 
 Now use a model in a sketch of your own. These are complete sketches to read, run and change.
 
@@ -85,6 +96,8 @@ Now use a model in a sketch of your own. These are complete sketches to read, ru
 | training | Changing the weights and the cutoff a little at a time, so that the machine gets fewer examples wrong |
 | error | How wrong the machine is on its examples, as one number |
 | step size | How big each change is during training. Other books call it the learning rate |
+| pixel | One small square of a picture. The doodle model reads a picture that is 28 pixels wide and 28 tall |
+| rule | A step written in plain code, with no learning: for example, a triangle above a square is a house |
 | nearest neighbour | Sorting a new thing by finding the stored examples that are closest to it |
 
 ## Where next

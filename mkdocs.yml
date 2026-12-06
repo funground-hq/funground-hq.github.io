@@ -133,6 +133,13 @@ nav:
             - "Step 7: Make new fruit": learn/ml/lemon-or-orange/new-fruit.md
             - "Step 8: Make new words": learn/ml/lemon-or-orange/new-words.md
             - "Step 9: A chart the machine draws itself": learn/ml/lemon-or-orange/picture-map.md
+        - Doodle cards:
+            - learn/ml/doodle-cards/index.md
+            - "Step 0: Play the game": learn/ml/doodle-cards/game.md
+            - "Step 1: What the model sees": learn/ml/doodle-cards/what-it-sees.md
+            - "Step 2: Fifteen scores, one guess": learn/ml/doodle-cards/scores.md
+            - "Step 3: Words the pen knows": learn/ml/doodle-cards/words-the-pen-knows.md
+            - "Step 4: Shapes plus rules": learn/ml/doodle-cards/shapes-and-rules.md
     - Make it physical:
         - learn/make.md
         - Make it in 2D: learn/make-2d.md

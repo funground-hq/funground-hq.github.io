@@ -266,3 +266,33 @@
 .fg-lemon .lm-maths p:last-child { margin-bottom: 0; }
 .fg-lemon .lm-maths__title { font: 700 0.7rem/1.3 var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
 /* ---- end of steps 8 and 9 */
+
+/* ---- Doodle cards (learn/ml/doodle-cards/): the drawing pads, the grid the model reads, the pens, the shapes pad */
+/* The pad is always white paper (the model reads dark ink on light paper) and the pens are dark, so it reads in night too. */
+.fg-lemon .lm-pad--wide { max-width: 420px; background: #fff; }
+.fg-lemon .lm-doodle-grid { max-width: 336px; cursor: crosshair; }
+.fg-lemon .lm-pens { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 0; }
+.fg-lemon .lm-pen { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: var(--space-1) var(--space-3); }
+.fg-lemon .lm-pen__dot { flex: none; width: 18px; height: 18px; border: var(--outline-width) solid var(--ink); border-radius: 50%; }
+.fg-lemon .lm-pen[aria-pressed="true"] { outline: 3px solid var(--lm-line); outline-offset: 2px; }
+.fg-lemon .lm-examples { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-3); }
+.fg-lemon .lm-example { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 84px; padding: var(--space-2); font-size: 0.8em; }
+.fg-lemon .lm-example svg { width: 56px; height: 56px; }
+.fg-lemon .lm-example[aria-pressed="true"] { outline: 3px solid var(--lm-line); outline-offset: 2px; }
+.fg-lemon .lm-bars--wide .lm-bar__name { width: 8.4em; }
+.fg-lemon .lm-bars--wide .lm-bar__n { width: 3em; }
+.fg-lemon .lm-bar--pick .lm-bar__fill { background: var(--lm-side); }
+.fg-lemon .lm-bar--pick { background: var(--paper-code); outline: var(--outline-width) solid var(--ink); }
+/* The shapes pad (step 4): an SVG you place shapes on. It follows the theme, since no model reads it. */
+.fg-lemon svg.lm-shapes { max-width: 420px; aspect-ratio: 1 / 1; background: var(--lm-chart-bg); border: var(--outline-width) solid var(--ink); border-radius: var(--radius-md); touch-action: none; }
+.fg-lemon .lm-shape { cursor: grab; outline: none; }
+.fg-lemon .lm-shape__body { fill: var(--paper-raised); fill-opacity: 0.6; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.fg-lemon .lm-shape__body--line { fill: none; }
+.fg-lemon .lm-shape--on .lm-shape__body { stroke: var(--lm-line); }
+.fg-lemon .lm-shape:focus-visible .lm-shape__ring, .fg-lemon .lm-shape--on .lm-shape__ring { stroke: var(--lm-line); }
+.fg-lemon .lm-shape__ring { fill: none; stroke: transparent; stroke-width: 2; stroke-dasharray: 5 4; }
+.fg-lemon .lm-shape__name { font-size: 13px; font-weight: 700; fill: var(--ink-muted); text-anchor: middle; pointer-events: none; }
+.fg-lemon .lm-rule-list li[data-fits="true"] { border-color: var(--lm-line); background: var(--paper-code); }
+.fg-lemon .lm-demo-drawing { width: 132px; height: 132px; box-sizing: border-box; padding: 6px; color: var(--ink); background: var(--lm-chart-bg); border: var(--outline-width) solid var(--dot); border-radius: var(--radius-sm); }
+.fg-lemon .lm-demo-drawing svg { width: 100%; height: 100%; }
+/* ---- end of Doodle cards */
