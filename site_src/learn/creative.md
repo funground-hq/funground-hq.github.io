@@ -99,7 +99,6 @@ Level 1 projects are good first ones.
 
 - [Machine learning and AI](ml/index.md): a sketch that sees your hand, then a learning machine you build yourself.
 - [Make it physical](make.md): print at true size, cut a box from card, or talk to a small board.
-- New to Python? [Learn to code](code.md) goes one small idea at a time.
 
 ## More
 

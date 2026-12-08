@@ -14,7 +14,8 @@ examples. You will have built a small learning machine yourself, first by hand a
 you turn the three knobs of a small machine you build by hand, until it sorts lemons from oranges.
 
 **It is for you if** you are curious about AI. You need no maths beyond multiplying and adding, and no
-programming experience for the first two parts.
+programming experience for the first two parts. The Python part is easier after
+[Learn to code](../code.md) lessons 1 to 11.
 
 **You need** a browser. Chrome works best. The first part uses a camera and a microphone. It still works
 without them, on photos.
