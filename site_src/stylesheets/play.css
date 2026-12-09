@@ -557,6 +557,6 @@ html.fg-editing { overflow: hidden; }
 .fg-play__bookdialog a { color: inherit; font-weight: 700; text-decoration: underline; }
 .fg-play__booksteps { margin: 0 0 8px; padding-left: 1.4em; font-size: 14px; }
 .fg-play__booksteps li { margin: 4px 0; }
-.fg-play__bookagain { align-self: flex-start; }
+.fg-play__bookagain, .fg-play__bookconnect { align-self: flex-start; }
 .fg-play__bookrepo { display: block; margin: 4px 0; font-size: 14px; }
 .fg-play__bookrepo[hidden] { display: none; }               /* display: block would show the empty choice (funground #28) */
