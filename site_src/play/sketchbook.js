@@ -7,6 +7,8 @@ const CLIENT_ID = "Iv23limVsNiPj9pOVmOM";                           // the GitHu
 const APP_SLUG = "funground-play";                                  // github.com/apps/<slug>
 const EXCHANGE_URL = "https://funground-token.samir-01a.workers.dev";
 const SKETCH_DIR = "sketches";                                      // the sketchbook template's folder
+const TEMPLATE_OWNER = "funground-hq";                              // the sketchbook template: github.com/funground-hq/sketchbook
+const TEMPLATE_NAME = "sketchbook";
 const API = "https://api.github.com";
 
 const AUTH_KEY = "fg-play-github";                                  // sessionStorage: { token, refresh, expires, login }
@@ -286,8 +288,24 @@ export function createSketchbook(hooks) {
     hooks.say(`Opened ${path} from your sketchbook.`);
   }
 
+  // Signed in, but Play can see no sketchbook (funground #28). A new GitHub account has no repository yet, so two steps are
+  // needed: make the sketchbook from the template, then let Play use it (install the App on it). Both open on GitHub in a new
+  // tab; "Look again" asks GitHub once more, so the learner does not have to close and open this dialog.
+  function showSetUp() {
+    const link = (href, text) => make("a", { href, target: "_blank", rel: "noopener" }, text);
+    const steps = make("ol", { class: "fg-play__booksteps" },
+      make("li", {}, link(`https://github.com/new?template_owner=${TEMPLATE_OWNER}&template_name=${TEMPLATE_NAME}`, "Make your sketchbook"),
+        `, if you have not yet: press Create repository. A name such as ${TEMPLATE_NAME} is fine.`),
+      make("li", {}, link(`https://github.com/apps/${APP_SLUG}/installations/new`, "Let Play use your sketchbook"),
+        ": choose Only select repositories, pick your sketchbook, then press Install."));
+    const again = make("button", { class: "fg-play__minebtn fg-play__bookagain", type: "button" }, "Look again");
+    again.addEventListener("click", openFromSketchbook);
+    note("Play cannot see a sketchbook yet. On GitHub:");
+    bookList.replaceChildren(steps, again);
+  }
+
   async function openFromSketchbook() {
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();                      // "Look again" asks from inside the open dialog
     bookList.replaceChildren();
     repoRow.hidden = true;
     note("Looking for your sketchbook…");
@@ -297,8 +315,7 @@ export function createSketchbook(hooks) {
       return;
     }
     if (!repos.length) {
-      note("Your sketchbook is not connected yet. Connect it, then come back and open it again. ",
-        make("a", { href: `https://github.com/apps/${APP_SLUG}/installations/new`, target: "_blank", rel: "noopener" }, "Connect your sketchbook"));
+      showSetUp();
       return;
     }
     const wanted = chosenRepo();
@@ -321,7 +338,7 @@ export function createSketchbook(hooks) {
     if (!repo) {
       const repos = await listRepos();
       if (!repos?.length) {
-        hooks.say("Your sketchbook is not connected yet. Choose Open from sketchbook to connect it.");
+        hooks.say("Play cannot see a sketchbook yet. Choose Open from sketchbook to see how to make one and connect it.");
         return;
       }
       repo = repos[0];
