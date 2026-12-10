@@ -17,7 +17,15 @@ python -m pip install funground
 ```
 
 This installs funground 0.1.0, the latest release. A few pages of the guide and the gallery are marked
-**Since 0.2**: those things work in Play now, and come to your computer with funground 0.2.
+**Since 0.2**: those things work in Play now, and come to your computer with funground 0.2. Its release
+candidate is on PyPI now; to try it, name the version:
+
+```
+python -m pip install funground==0.2.0rc2
+```
+
+The models (a body, a hand, the person in your camera, the words you say and the sounds you make) are a second
+install, `python -m pip install funground-ml`, and need funground 0.2.
 
 On Linux, install the Cairo library first. On Debian or Ubuntu that is
 `sudo apt install libcairo2-dev pkg-config python3-dev`.
