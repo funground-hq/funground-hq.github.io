@@ -79,6 +79,7 @@ extra:
 not_in_nav: |
   /gallery/*/*.md
   /about.md
+  /play/sketchbook.md
   /safety.md
   /notices.md
   /changelog.md

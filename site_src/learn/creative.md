@@ -51,6 +51,7 @@ Each chapter ends with **Try it**: a short list of changes to make to the code y
 ## 3. Print and save
 
 - [Saving your work](../guide/13_saving_your_work.md){ data-step="creative/guide-13" } · Level 2 · about 30 minutes
+- [Your sketchbook on GitHub](../play/sketchbook.md) · from 13 · about 15 minutes
 
 ## 4. Sound and music
 
