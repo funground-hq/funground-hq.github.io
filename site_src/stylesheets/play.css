@@ -554,3 +554,48 @@ html.fg-editing { overflow: hidden; }
 .fg-play__booklist { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; max-height: 50vh; overflow-y: auto; }
 .fg-play__booknote { margin: 8px 0; font-size: 14px; }
 .fg-play__bookrepo { display: block; margin: 4px 0; font-size: 14px; }
+
+/* Values you can edit by looking at them (S-354, S-355; D-180): a swatch before every colour string, a small handle on the number or
+   word at the cursor or under the mouse, and the popups they open. The popups are in the page's body, not in the editor, so they
+   use the site's colours (light and dark) and are not cut by the editor's edge. */
+.fg-play__code .cm-editor .fg-valswatch { display: inline-block; width: 0.95em; height: 0.95em; margin: 0 0.35em 0 0; vertical-align: -0.12em;
+  border: 1.5px solid var(--ink); border-radius: 3px; cursor: pointer; box-sizing: border-box; }
+.fg-play__code .cm-editor .fg-valhandle { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; height: 1.4em; margin: 0 0 0 0.3em;
+  vertical-align: -0.2em; font: 700 0.75em/1 var(--font-body); color: var(--ink); background: var(--paper-raised); border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill); cursor: pointer; user-select: none; }
+.fg-play__code .cm-editor .fg-valhandle::before { content: "\21C6"; }          /* slider: two arrows */
+.fg-play__code .cm-editor .fg-valhandle--dial::before { content: "\21BB"; }     /* dial: a turn */
+.fg-play__code .cm-editor .fg-valhandle--choice::before { content: "\25BE"; }   /* words: a down triangle */
+.fg-play__code .cm-editor .fg-valhandle:hover, .fg-play__code .cm-editor .fg-valswatch:hover { background-color: var(--gold); outline: 2px solid var(--gold); }
+.fg-valpop { position: fixed; z-index: 2000; box-sizing: border-box; max-width: 96vw; padding: 8px; color: var(--ink); background: var(--paper-raised);
+  border: var(--outline-width, 2px) solid var(--ink); border-radius: var(--radius-md); box-shadow: var(--shadow-sticker); font: 0.85rem/1.3 var(--font-body); }
+.fg-valpop:focus { outline: none; }
+.fg-valpop--colour { width: 24rem; }
+.fg-valgrid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; max-height: 16rem; overflow: auto; }
+.fg-valcell { aspect-ratio: 1; min-height: 22px; border: 1.5px solid var(--dot); border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.fg-valcell--more { background: var(--paper-raised); color: var(--ink); font-weight: 700; }
+.fg-valcell.is-active, .fg-valword.is-active { outline: 3px solid var(--focus); outline-offset: 1px; }
+.fg-valpicker { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.fg-valpop--choice { min-width: 14rem; max-width: 24rem; }
+.fg-valword { display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; border-radius: 6px; cursor: pointer; min-height: 40px; justify-content: center; }
+.fg-valword span { color: var(--ink-muted); font-size: 0.78rem; }
+.fg-valword:hover { background: color-mix(in srgb, var(--gold) 35%, transparent); }
+.fg-valpop--slider { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 8px; align-items: center; width: 20rem; }
+.fg-valpop--slider .fg-valrange { grid-column: 2; width: 100%; min-height: 32px; accent-color: var(--orchid); }
+.fg-valpop--slider .fg-valend:first-child { grid-column: 1; grid-row: 1; }
+.fg-valpop--slider .fg-valend:nth-child(3) { grid-column: 3; grid-row: 1; }
+.fg-valpop--slider .fg-valread, .fg-valpop--dial .fg-valread { grid-column: 1 / -1; text-align: center; font: 700 1rem/1.2 var(--font-body); }
+.fg-valend { color: var(--ink-muted); font-size: 0.78rem; }
+.fg-valpop--dial { display: grid; justify-items: center; gap: 4px; }
+.fg-valdial { width: 9rem; height: 9rem; touch-action: none; cursor: pointer; }
+.fg-valdial:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 50%; }
+.fg-valdial__face { fill: var(--paper-code); stroke: var(--ink); stroke-width: 2; }
+.fg-valdial__tick { stroke: var(--ink-muted); stroke-width: 2; }
+.fg-valdial__hand { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.fg-valdial__knob { fill: var(--gold); stroke: var(--ink); stroke-width: 2; }
+@media (max-width: 480px) {
+  .fg-valpop--colour { width: 94vw; }
+  .fg-valgrid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .fg-valcell { min-height: 38px; }
+  .fg-valpop--slider { width: 94vw; }
+}

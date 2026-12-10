@@ -5244,6 +5244,287 @@ print("written")
     assert(JSON.stringify(now) === '["now","todo","todo"]', `the marks are ${JSON.stringify(now)}`);
     await page.close();
   });
+
+  // ---- S-354 the colour editor, S-355 the slider and the dial (D-180): swatches, handles and their popups (checks 145 to 152)
+  const CATALOGUE = JSON.parse(readFileSync(path.join(FUNGROUND, "funground", "completions.json"), "utf8"));
+  const kindOf = (name, parameter) => CATALOGUE.names.find((n) => n.name === name).kinds[parameter];
+  const valPopup = (page) => page.locator(".fg-valpop");
+  const handles = (page) => page.locator(".fg-valhandle");
+  const swatchColours = (page) => page.locator(".fg-valswatch").evaluateAll((all) => all.map((s) => getComputedStyle(s).backgroundColor));
+  // Puts the cursor in the middle of `word` on line n, with a click.
+  async function clickIn(page, n, word) {
+    const box = await boxOf(page, n, word);
+    assert(box, `"${word}" is not on line ${n}`);
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  }
+  const SIZED = "import funground as f\nf.size(300, 200)\nf.circle(100, 50, 40)\n";
+
+  await check(145, "a swatch stands before every colour string in a colour place (positional or keyword), and before nothing else (S-354)", async () => {
+    const page = await openEditor();
+    await clearDrafts(page);
+    await typeCode(page, 'import funground as f\nf.fill("tomato")\nf.stroke(color="#336699")\nf.background("gold")\nf.lerp_color("red", "blue", 0.5)\nf.text("red", 10, 10)\nf.fill("banana")\n');
+    await page.locator(".fg-valswatch").first().waitFor({ timeout: 10000 });
+    const colours = await swatchColours(page);
+    assert(JSON.stringify(colours) === JSON.stringify(["rgb(255, 99, 71)", "rgb(51, 102, 153)", "rgb(255, 215, 0)", "rgb(255, 0, 0)", "rgb(0, 0, 255)"]), `the swatches are ${JSON.stringify(colours)}`);
+    const lines = await page.evaluate(() => [...document.querySelectorAll(".cm-line")].map((line) => line.querySelectorAll(".fg-valswatch").length));
+    assert(JSON.stringify(lines) === "[0,1,1,1,2,0,0,0]", `swatches by line: ${JSON.stringify(lines)}`);
+    assert((await editorText(page)).includes('f.fill("tomato")') && !(await editorText(page)).includes("\u25a0"), "a swatch added text");
+    await page.close();
+    return "5 swatches: fill, stroke(color=), background, lerp_color twice; none before text(\"red\") or \"banana\"";
+  });
+
+  await check(146, "a click on a swatch opens the 140 colours in the Blocks order; arrows write the colour, Enter keeps it (one undo step), Esc puts the old one back (S-354)", async () => {
+    const page = await openEditor();
+    await clearDrafts(page);
+    await typeCode(page, 'import funground as f\nf.size(200, 100)\nf.fill("tomato")\n');
+    await page.locator(".fg-valswatch").waitFor({ timeout: 10000 });
+    await page.locator(".fg-valswatch").click();
+    await valPopup(page).waitFor();
+    const names = await page.locator(".fg-valcell").evaluateAll((cells) => cells.map((c) => c.title));
+    assert(names.length === 141 && names.at(-1) === "More colours", `${names.length} cells, the last is ${names.at(-1)}`);
+    assert(names[0] === "white" && names.indexOf("black") > 0 && names.indexOf("black") < 20, `the greys do not come first: ${names.slice(0, 12)}`);
+    const active = () => page.locator(".fg-valcell.is-active").getAttribute("title");
+    assert((await active()) === "tomato", `the open colour is ${await active()}`);
+    await page.keyboard.press("ArrowRight");
+    const next = await active();
+    assert(next !== "tomato" && (await lineText(page, 2)) === `f.fill("${next}")`, `after ArrowRight the line is ${await lineText(page, 2)} (active ${next})`);
+    await page.keyboard.press("ArrowDown");
+    const down = await active();
+    assert((await lineText(page, 2)) === `f.fill("${down}")` && down !== next, `after ArrowDown the line is ${await lineText(page, 2)}`);
+    await page.keyboard.press("Enter");
+    assert((await valPopup(page).count()) === 0, "Enter left the popup open");
+    assert((await lineText(page, 2)) === `f.fill("${down}")`, "Enter did not keep the colour");
+    await page.keyboard.press("Control+Z");
+    assert((await lineText(page, 2)) === 'f.fill("tomato")', `one Ctrl+Z gave ${await lineText(page, 2)}: the arrows were more than one undo step`);
+    // Alt+Enter opens it from the keyboard, and Esc puts the old colour back
+    await clickIn(page, 2, "tomato");
+    await page.keyboard.press("Alt+Enter");
+    await valPopup(page).waitFor();
+    for (const key of ["ArrowRight", "ArrowRight", "ArrowDown", "ArrowLeft"]) await page.keyboard.press(key);
+    assert((await lineText(page, 2)) !== 'f.fill("tomato")', "the arrows wrote nothing");
+    await page.keyboard.press("Escape");
+    assert((await valPopup(page).count()) === 0 && (await lineText(page, 2)) === 'f.fill("tomato")', `after Esc the line is ${await lineText(page, 2)}`);
+    assert(await page.evaluate(() => document.activeElement?.closest(".cm-content") !== null), "the keys did not go back to the editor");
+    await page.close();
+    return `${names.length - 1} colours, white first; the active cell follows the arrows`;
+  });
+
+  await check(147, "More colours writes a name when the colour has one and the hex when it has none; a click on a colour runs the sketch again with Auto-run (S-354)", async () => {
+    const page = await openEditor();
+    await clearDrafts(page);
+    await typeCode(page, BLANK_TEXT_FOR_TEST);
+    const frame = frameOf(page, PREVIEW);
+    await waitForPicture(frame, (p) => p.centre.join() === "255,215,0");
+    await page.locator(".fg-valswatch").click();
+    await page.locator('.fg-valcell[title="tomato"]').click();
+    assert((await valPopup(page).count()) === 0, "a click on a colour left the popup open");
+    assert((await editorText(page)).includes('f.background("tomato")'), "the click did not write the name");
+    await waitForPicture(frame, (p) => p.centre.join() === "255,99,71", 6000);
+    const pick = async (hex) => {
+      await page.locator(".fg-valswatch").click();
+      await page.locator(".fg-valcell--more").waitFor();
+      await page.locator(".fg-valpicker").evaluate((input, value) => {
+        input.value = value;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      }, hex);
+    };
+    await pick("#ffd700");
+    assert((await editorText(page)).includes('f.background("gold")'), `a named colour wrote ${(await editorText(page)).match(/background\(.*\)/)}`);
+    await pick("#123457");
+    assert((await editorText(page)).includes('f.background("#123457")'), `an unnamed colour wrote ${(await editorText(page)).match(/background\(.*\)/)}`);
+    await waitForPicture(frame, (p) => p.centre.join() === "18,52,87", 6000);
+    assert((await valPopup(page).count()) === 0, "the picker's choice left the popup open");
+    await page.close();
+    return "tomato by a click, gold by the picker, #123457 has no name";
+  });
+
+  await check(148, "a word with a known set of choices (text_align) gets a handle at the cursor, and the same popup: arrows write, Enter keeps, Esc puts back (S-354)", async () => {
+    const page = await openEditor();
+    await clearDrafts(page);
+    await typeCode(page, 'import funground as f\nf.size(200, 100)\nf.text_align("center")\nf.text("hi", 10, 10)\n');
+    await page.mouse.move(5, 5);
+    assert((await handles(page).count()) === 0, "a handle shows with the cursor on no value");
+    await clickIn(page, 2, "center");
+    await handles(page).waitFor();
+    assert((await handles(page).count()) === 1 && (await handles(page).getAttribute("class")).includes("--choice"), "the cursor's word has no choice handle");
+    await handles(page).click();
+    await valPopup(page).waitFor();
+    const words = await page.locator(".fg-valword").evaluateAll((all) => all.map((w) => w.dataset.word));
+    const expected = CATALOGUE.names.find((n) => n.name === "text_align").options.horizontal.map((w) => w.word);
+    assert(JSON.stringify(words) === JSON.stringify(expected), `the words are ${words}, the catalogue says ${expected}`);
+    assert((await page.locator(".fg-valword.is-active").getAttribute("data-word")) === "center", "the open word is not active");
+    await page.keyboard.press("ArrowDown");
+    assert((await lineText(page, 2)) === 'f.text_align("right")', `ArrowDown wrote ${await lineText(page, 2)}`);
+    await page.keyboard.press("Enter");
+    assert((await valPopup(page).count()) === 0 && (await lineText(page, 2)) === 'f.text_align("right")', "Enter did not keep the word");
+    await page.keyboard.press("Control+Z");
+    assert((await lineText(page, 2)) === 'f.text_align("center")', `Ctrl+Z gave ${await lineText(page, 2)}`);
+    await page.keyboard.press("Alt+Enter");
+    await valPopup(page).waitFor();
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("Escape");
+    assert((await lineText(page, 2)) === 'f.text_align("center")', `Esc left ${await lineText(page, 2)}`);
+    await page.close();
+    return `words ${words.join(", ")}`;
+  });
+
+  await check(149, "a number in a pixels place has a slider from 0 to the sketch's f.size (width for x, height for y), else 0 to 1000; the keys and a drag write it; a drag is one undo step (S-355)", async () => {
+    const page = await openEditor();
+    await clearDrafts(page);
+    await typeCode(page, SIZED);
+    const ends = async (word) => {
+      await clickIn(page, 2, word);
+      await page.keyboard.press("Alt+Enter");
+      await valPopup(page).waitFor();
+      const found = await page.locator(".fg-valrange").evaluate((input) => [input.min, input.max, input.step, input.value]);
+      return found;
+    };
+    const closeIt = async () => { await page.keyboard.press("Escape"); await valPopup(page).waitFor({ state: "detached" }); };
+    let found = await ends("100");
+    assert(found.join() === "0,300,1,100", `x slider is ${found}`);
+    await closeIt();
+    found = await ends("50");
+    assert(found.join() === "0,200,1,50", `y slider is ${found}`);
+    await closeIt();
+    found = await ends("40");
+    assert(found.join() === "0,300,1,40", `diameter slider is ${found}`);
+    await page.keyboard.press("End");
+    assert((await lineText(page, 2)) === "f.circle(100, 50, 300)", `End gave ${await lineText(page, 2)}`);
+    await page.keyboard.press("ArrowLeft");
+    assert((await lineText(page, 2)) === "f.circle(100, 50, 299)", `ArrowLeft gave ${await lineText(page, 2)}`);
+    await closeIt();
+    // a drag: the text follows, and letting go is one undo step
+    const before = await editorText(page);
+    await ends("299");
+    const bar = await page.locator(".fg-valrange").boundingBox();
+    await page.mouse.move(bar.x + bar.width * 0.9, bar.y + bar.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(bar.x + bar.width * 0.2, bar.y + bar.height / 2, { steps: 8 });
+    const dragged = (await lineText(page, 2)).match(/\d+\)$/)[0];
+    await page.mouse.move(bar.x + bar.width * 0.5, bar.y + bar.height / 2, { steps: 4 });
+    const moved = (await lineText(page, 2)).match(/\d+\)$/)[0];
+    assert(dragged !== moved && Number.parseInt(moved) > 100 && Number.parseInt(moved) < 200, `the text did not follow the drag: ${dragged} then ${moved}`);
+    await page.mouse.up();
+    await closeIt();
+    assert((await editorText(page)) !== before, "the drag changed nothing");
+    await page.keyboard.press("Control+Z");
+    assert((await editorText(page)) === before, `one Ctrl+Z gave ${await lineText(page, 2)}: the drag was more than one undo step`);
+    // no plain f.size: 0 to 1000
+    await typeCode(page, "import funground as f\nw = 300\nf.size(w, 200)\nf.circle(100, 50, 40)\n");
+    await clickIn(page, 3, "100");
+    await page.keyboard.press("Alt+Enter");
+    await valPopup(page).waitFor();
+    found = await page.locator(".fg-valrange").evaluate((input) => [input.min, input.max]);
+    assert(found.join() === "0,1000", `without plain numbers the slider is ${found}`);
+    await page.close();
+    return "x 0..300, y 0..200, diameter 0..300 from f.size(300, 200); 0..1000 from f.size(w, 200)";
+  });
+
+  await check(150, "a number in a range place has a slider with the catalogue's low, high and step (S-355)", async () => {
+    const page = await openEditor();
+    await clearDrafts(page);
+    await typeCode(page, 'import funground as f\nf.size(200, 100)\nf.opacity(100)\nf.lerp_color("red", "blue", 0.5)\n');
+    const read = async (n, word) => {
+      await clickIn(page, n, word);
+      await page.keyboard.press("Alt+Enter");
+      await valPopup(page).waitFor();
+      return page.locator(".fg-valrange").evaluate((input) => [Number(input.min), Number(input.max), Number(input.step)]);
+    };
+    const opacity = kindOf("opacity", "amount");
+    let found = await read(2, "100");
+    assert(found.join() === [opacity.low, opacity.high, opacity.step].join(), `opacity's slider is ${found}, the catalogue says ${[opacity.low, opacity.high, opacity.step]}`);
+    await page.keyboard.press("Escape");
+    const mix = kindOf("lerp_color", "amount");
+    found = await read(3, "0.5");
+    assert(found.join() === [mix.low, mix.high, mix.step].join() && found.join() === "0,1,0.01", `lerp_color's slider is ${found}`);
+    await page.keyboard.press("ArrowRight");
+    assert((await lineText(page, 3)) === 'f.lerp_color("red", "blue", 0.51)', `ArrowRight gave ${await lineText(page, 3)}`);
+    await page.keyboard.press("Home");
+    assert((await lineText(page, 3)) === 'f.lerp_color("red", "blue", 0)', `Home gave ${await lineText(page, 3)}`);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Control+Z");
+    assert((await lineText(page, 3)) === 'f.lerp_color("red", "blue", 0.51)', `one Ctrl+Z gave ${await lineText(page, 3)}: each key is one step`);
+    await page.close();
+    return `opacity ${opacity.low}..${opacity.high} step ${opacity.step}; lerp_color 0..1 step 0.01`;
+  });
+
+  await check(151, "a number in an angle place has a dial that turns as the canvas does (0 right, 90 down); the keys and a drag write it; a drag is one undo step (S-355)", async () => {
+    const page = await openEditor();
+    await clearDrafts(page);
+    await typeCode(page, "import funground as f\nf.size(200, 100)\nf.rotate(30)\n");
+    const before = await editorText(page);
+    await clickIn(page, 2, "30");
+    await handles(page).waitFor();
+    assert((await handles(page).getAttribute("class")).includes("--dial"), "the angle's handle is not a dial handle");
+    await handles(page).click();
+    await valPopup(page).waitFor();
+    const knob = () => page.locator(".fg-valdial__knob").evaluate((k) => [Number(k.getAttribute("cx")), Number(k.getAttribute("cy"))]);
+    let [x, y] = await knob();
+    assert(Math.abs(x - (60 + 46 * Math.cos(Math.PI / 6))) < 0.1 && y > 60 && Math.abs(y - (60 + 46 * 0.5)) < 0.1, `30 degrees points to ${x},${y}`);
+    await page.keyboard.press("ArrowRight");
+    assert((await lineText(page, 2)) === "f.rotate(31)", `ArrowRight gave ${await lineText(page, 2)}`);
+    await page.keyboard.press("Shift+ArrowRight");
+    assert((await lineText(page, 2)) === "f.rotate(41)", `Shift+ArrowRight gave ${await lineText(page, 2)}`);
+    await page.keyboard.press("ArrowDown");
+    assert((await lineText(page, 2)) === "f.rotate(40)", `ArrowDown gave ${await lineText(page, 2)}`);
+    // the mouse: below the centre is 90 (y down), a drag round to the left is 180 and the text follows it
+    const face = await page.locator(".fg-valdial").boundingBox();
+    const centre = { x: face.x + face.width / 2, y: face.y + face.height / 2 };
+    await page.mouse.move(centre.x + 40, centre.y);
+    await page.mouse.down();
+    assert((await lineText(page, 2)) === "f.rotate(0)", `a press to the right gave ${await lineText(page, 2)}`);
+    await page.mouse.move(centre.x, centre.y + 40, { steps: 4 });
+    assert((await lineText(page, 2)) === "f.rotate(90)", `below the centre gave ${await lineText(page, 2)}`);
+    [x, y] = await knob();
+    assert(y > 100 && Math.abs(x - 60) < 0.1, `90 degrees points to ${x},${y}`);
+    await page.mouse.move(centre.x - 40, centre.y, { steps: 4 });
+    assert((await lineText(page, 2)) === "f.rotate(180)", `left of the centre gave ${await lineText(page, 2)}`);
+    await page.mouse.up();
+    await page.keyboard.press("Escape");
+    // the drag (0, 90, 180) is one undo step; each of the three key presses before it is one more
+    await page.keyboard.press("Control+Z");
+    assert((await lineText(page, 2)) === "f.rotate(40)", `one Ctrl+Z gave ${await lineText(page, 2)}: the drag was not one undo step`);
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Control+Z");
+    assert((await editorText(page)) === before, `four Ctrl+Z gave ${await lineText(page, 2)}`);
+    await page.close();
+    return "30 points down and right; a press right, below and left give 0, 90 and 180";
+  });
+
+  await check(152, "handles show only on the value at the cursor or under the mouse; Alt+click opens the editor; Alt+Up and Alt+Down still work (D-180 b, S-208)", async () => {
+    const page = await openEditor();
+    await clearDrafts(page);
+    await typeCode(page, `${SIZED}a = 120\n`);
+    await page.mouse.move(5, 5);
+    await clickIn(page, 3, "120");                                       // a number that is no place: no handle
+    assert((await handles(page).count()) === 0, "a handle shows on a number in no place");
+    await clickIn(page, 2, "100");
+    await handles(page).waitFor();
+    assert((await handles(page).count()) === 1, `${await handles(page).count()} handles with the cursor on one number`);
+    await clickIn(page, 3, "120");
+    await page.mouse.move(5, 5);
+    await page.waitForFunction(() => document.querySelectorAll(".fg-valhandle").length === 0);
+    const hovered = await boxOf(page, 2, "50");
+    await page.mouse.move(hovered.x + hovered.width / 2, hovered.y + hovered.height / 2);
+    await handles(page).waitFor();
+    assert((await handles(page).count()) === 1, `${await handles(page).count()} handles under the mouse`);
+    await page.mouse.move(5, 5);
+    await clickIn(page, 2, "100");
+    await page.keyboard.press("Alt+ArrowUp");
+    assert((await lineText(page, 2)) === "f.circle(101, 50, 40)", `Alt+Up gave ${await lineText(page, 2)}`);
+    await page.keyboard.press("Alt+ArrowDown");
+    assert((await lineText(page, 2)) === "f.circle(100, 50, 40)", `Alt+Down gave ${await lineText(page, 2)}`);
+    const target = await boxOf(page, 2, "40");
+    await page.keyboard.down("Alt");
+    await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
+    await page.keyboard.up("Alt");
+    await valPopup(page).waitFor({ timeout: 3000 });
+    assert((await page.locator(".fg-valrange").count()) === 1, "Alt+click did not open the slider");
+    await page.keyboard.press("Escape");
+    assert((await lineText(page, 2)) === "f.circle(100, 50, 40)", "Alt+click changed the number");
+    await page.close();
+    return "no handle on a plain variable; one at the cursor; one under the mouse; none elsewhere";
+  });
 } finally {
   await browser.close();
   for (const server of [editorServer, previewServer, strangerServer]) server.close();
