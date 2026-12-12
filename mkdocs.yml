@@ -141,6 +141,7 @@ nav:
             - "Step 2: Fifteen scores, one guess": learn/ml/doodle-cards/scores.md
             - "Step 3: Words the pen knows": learn/ml/doodle-cards/words-the-pen-knows.md
             - "Step 4: Shapes plus rules": learn/ml/doodle-cards/shapes-and-rules.md
+        - Word games: learn/ml/word-games.md
     - Make it physical:
         - learn/make.md
         - Make it in 2D: learn/make-2d.md
