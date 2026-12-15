@@ -1,5 +1,5 @@
 ---
-title: Lemon or orange? Build a learning machine in small steps
+title: "Lemon or orange? Build a learning machine"
 ---
 
 <div class="fg-lemon"><p class="lm-eyebrow">Learn AI in small steps</p></div>

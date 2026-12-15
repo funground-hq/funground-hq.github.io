@@ -1,5 +1,5 @@
 ---
-title: "Step 9: A chart the machine draws itself (autoencoder)"
+title: "Step 9: A chart the machine draws (autoencoder)"
 ---
 
 <div class="fg-lemon"><p class="lm-eyebrow">Step 9 of 9 · Lemon or orange?</p></div>

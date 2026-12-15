@@ -1,0 +1,10 @@
+{#
+  Material's logo partial with one change: the picture's alt text says what it is ("funground logo"), not "logo" (S-442).
+  The header and the menu drawer both include it, so it was on every page twice.
+#}
+{% if config.theme.logo %}
+  <img src="{{ config.theme.logo | url }}" alt="{{ config.site_name }} logo">
+{% else %}
+  {% set icon = config.theme.icon.logo or "material/library" %}
+  {% include ".icons/" ~ icon ~ ".svg" %}
+{% endif %}

@@ -1,5 +1,5 @@
 ---
-title: "Step 8: Make new words, one letter at a time (autoregressive model)"
+title: "Step 8: Make new words (autoregressive model)"
 ---
 
 <div class="fg-lemon"><p class="lm-eyebrow">Step 8 of 9 · Lemon or orange?</p></div>
