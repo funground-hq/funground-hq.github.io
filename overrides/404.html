@@ -1,0 +1,10 @@
+{#
+  The page for an address that is not on the site. Material's own, with a title that says so and a request to search
+  engines not to list it (S-442).
+#}
+{% extends "main.html" %}
+{% block htmltitle %}<title>Page not found - {{ config.site_name }}</title>{% endblock %}
+{% block extrahead %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+  <h1>404 - Not found</h1>
+{% endblock %}

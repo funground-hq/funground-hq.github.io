@@ -202,6 +202,9 @@ def write_next_blocks(funground: Path, docs: Path) -> int:
 # ---- what search engines and link previews read (S-442)
 
 SITE_NAME = "funground"
+# Pages a search should not list: the editor, the camera check, the sketchbook page (the maintainer's call).
+# Set here, not in the pages, so the pages themselves stay as they are. The 404 page is marked in overrides/404.html.
+NOINDEX_PAGES = ("play/index.md", "play/camera-check/index.md", "play/sketchbook.md")
 PAGE_DESCRIPTIONS = {          # pages whose own words are in tags (the editor, the camera check), so no paragraph to read
     "play/index.md": "Write a Python sketch in your browser, press Run and see it. Nothing to install. Pick an example or start with a blank sketch.",
     "play/camera-check/index.md": "Find out what your camera gives funground on this device, and whether the hand model can find a hand.",
@@ -336,12 +339,13 @@ def api_page_meta(file: str, name: str, body: str) -> dict[str, str]:
 
 
 def add_search_meta(docs: Path) -> None:
-    """Give each page a description of its own. Run last, over every page.
+    """Give each page a description of its own, and mark the pages a search should not list. Run last, over every page.
 
     A page that already has a ``description`` or ``title`` in its front matter keeps it (the gallery pages, written with
     theirs). The lessons get their heading, first sentence and time; the API reference's pages a title that tells them
     apart ("Play" is a page of the reference and the Play page); any other page, its first paragraph.
     """
+    noindex = {(docs / page).resolve() for page in NOINDEX_PAGES}
     for path in sorted(docs.rglob("*.md")):
         text = path.read_text(encoding="utf-8")
         page = path.relative_to(docs).as_posix()
@@ -356,6 +360,8 @@ def add_search_meta(docs: Path) -> None:
             fields.update(api_page_meta(path.name, name, body))
         else:
             fields["description"] = PAGE_DESCRIPTIONS.get(page) or describe(first_paragraph(body))
+        if path.resolve() in noindex:
+            fields["robots"] = "noindex"
         updated = with_meta(text, **fields)
         if updated != text:
             path.write_text(updated, encoding="utf-8", newline="\n")

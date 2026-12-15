@@ -69,6 +69,8 @@ What should change:
 {#
   What a search engine and a link preview read (S-442).
   The title: the home page's own words alone; every other page's title and then the site's name, as Material writes it.
+  robots: a page whose front matter says `robots: noindex` asks search engines not to list it (assemble.py sets it for
+  Play, the camera check and the sketchbook page; the 404 page does it in 404.html). Material does not read it itself.
   The link preview (Open Graph, which most chat and social sites read, and Twitter's card): the page's title and
   description, its address, and a picture: the page's `image` (a gallery page's own picture) or the site's picture.
 #}
@@ -84,6 +86,9 @@ What should change:
   {% set fg_title = (page.meta.title if (page and page.meta and page.meta.title) else (page.title | striptags | e if (page and page.title) else config.site_name)) %}
   {% set fg_description = (page.meta.description if (page and page.meta and page.meta.description) else config.site_description) %}
   {% set fg_image = (page.meta.image if (page and page.meta and page.meta.image) else "assets/home/python_on_a_phone.png") %}
+  {% if page and page.meta and page.meta.robots %}
+    <meta name="robots" content="{{ page.meta.robots }}">
+  {% endif %}
   <meta property="og:site_name" content="{{ config.site_name }}">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{{ fg_title }}">
