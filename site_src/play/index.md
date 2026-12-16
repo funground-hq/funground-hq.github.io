@@ -38,8 +38,8 @@ for you to press Run: you read the code, or make your prediction, first. Turn Au
 <li>If your camera can change its focus, a Focus control appears under the picture while the camera is on: Auto, or a slider from near to far. A phone's front camera does not get one, because it cannot change its focus.</li>
 <li>If the camera's picture has another shape than the size your sketch asked for, funground cuts evenly from the long sides, so faces keep their shape.</li>
 <li>Your sketches run in a separate, sandboxed website (funground-run.github.io), so a sketch can never reach
-this site. To keep sketches on GitHub, use the <a href="https://github.com/funground-hq/sketchbook">sketchbook</a> and the
-funground extension in github.dev.</li>
+this site.</li>
+<li><strong>Your sketchbook on GitHub:</strong> from 13, sign in to GitHub from the <strong>File</strong> menu to open and save sketches in a sketchbook of your own. <a href="sketchbook/">Your sketchbook on GitHub</a> shows how.</li>
 </ul>
 
 Made for Chrome; Edge, Firefox and Safari are not tested yet. Python, funground and its drawing library load into

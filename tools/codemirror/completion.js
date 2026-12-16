@@ -176,7 +176,7 @@ function readCode(text, end) {
 }
 
 // The names this code gives funground: `import funground as f` gives "f". Without any, "f" (the usual one).
-function aliasesIn(text) {
+export function aliasesIn(text) {
   const aliases = new Set([...text.matchAll(/^\s*import\s+funground\s+as\s+([A-Za-z_]\w*)/gm)].map((m) => m[1]));
   if (/^\s*import\s+funground\s*$/m.test(text)) aliases.add("funground");
   if (!aliases.size) aliases.add("f");
@@ -202,7 +202,7 @@ function libraryEntry(text, data, owner, name) {
   return (library && data.libraries.get(library).byName.get(name)) || null;
 }
 
-const usesStar = (text) => /^\s*from\s+funground\s+import\s+\*/m.test(text);
+export const usesStar = (text) => /^\s*from\s+funground\s+import\s+\*/m.test(text);
 
 // Which funground function does this open bracket belong to? Gives its name, or null: not a call, not a funground
 // name, or reached through a name that is not an alias of funground (or through a `)`, as in `f.path().rect(`: that is
@@ -330,6 +330,28 @@ function argumentAt(text, read, data, aliases) {
   if (argument.trim() !== "") return null;                            // the string is part of a longer expression
   const parameter = data.parameters.get(name)[call.commas];
   return parameter ? { name, parameter } : null;
+}
+
+// ---- the place of a value (S-354, S-355)
+
+// Which argument of which funground call does a value that begins at `pos` stand in? It is the whole argument: a number or a string
+// alone, not part of a longer expression. Gives { name, parameter, kind, options } or null. `kind` is the catalogue's word for
+// the place ({ kind: "colour" | "pixels" | "range" | "angle", low, high, step }), `options` the words the argument takes (text_align).
+// The value must end its argument: a comma, a closing bracket, a comment or the end of the line comes next.
+export function valuePlaceAt(text, pos, end, data) {
+  if (!/^[ \t]*(?:[,)#\r\n]|$)/.test(text.slice(end, end + 40))) return null;
+  const read = readCode(text, pos);
+  if (read.string || read.comment) return null;
+  const call = read.open.at(-1);
+  const name = call && functionOf(text, call, data, aliasesIn(text), true);
+  if (!name) return null;
+  const argument = text.slice(call.argFrom, pos);
+  const keyword = /^\s*([A-Za-z_]\w*)\s*=\s*$/.exec(argument);
+  if (!keyword && argument.trim() !== "") return null;
+  const parameter = keyword ? keyword[1] : data.parameters.get(name)[call.commas];
+  if (!parameter) return null;
+  const entry = data.byName.get(name);
+  return { name, parameter, kind: entry.kinds?.[parameter] ?? null, options: entry.options?.[parameter] ?? null };
 }
 
 // ---- the hint while typing arguments (S-201)

@@ -10,6 +10,7 @@ import { tags } from "@lezer/highlight";
 import { python } from "@codemirror/lang-python";
 import { completionExtensions, prepare } from "./completion.js";
 import { numberNudging } from "./numbers.js";
+import { quiet, refreshValues, valueEditors } from "./values.js";
 
 // A change made by setText() is the page's, not the learner's typing: onChange does not hear about it.
 const fromPage = Annotation.define();
@@ -131,11 +132,12 @@ export function createEditor({ parent, text = "", dark = false, onChange, comple
       extensions: [
         lineNumbers(), history(), drawSelection(), highlightActiveLine(), indentOnInput(), bracketMatching(),
         keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
-        python(), errorMark, guideMark, numberNudging, pageTheme, completionExtensions(() => suggestions),
+        python(), errorMark, guideMark, numberNudging, valueEditors(() => suggestions, () => onChange?.()), pageTheme, completionExtensions(() => suggestions),
         colours.of(dark ? darkColours : lightColours),
         editable.of([]),
         EditorView.updateListener.of((update) => {
-          if (update.docChanged && !update.transactions.some((t) => t.annotation(fromPage))) onChange?.();
+          // A value being edited (a swatch, a slider, a dial) changes the text quietly: onChange is told when it is let go (values.js).
+          if (update.docChanged && !update.transactions.some((t) => t.annotation(fromPage) || t.annotation(quiet))) onChange?.();
         }),
       ],
     }),
@@ -143,7 +145,10 @@ export function createEditor({ parent, text = "", dark = false, onChange, comple
 
   return {
     // The names funground generates (completions.json). Until they are given, the editor has no funground suggestions.
-    setCompletions(data) { suggestions = prepare(data); },
+    setCompletions(data) {
+      suggestions = prepare(data);
+      view.dispatch({ effects: refreshValues.of(null) });       // the swatches and handles need the catalogue
+    },
     getText: () => view.state.doc.toString(),
     setText(newText) {
       view.dispatch({

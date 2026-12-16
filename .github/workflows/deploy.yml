@@ -65,6 +65,14 @@ jobs:
       - name: Install MkDocs and Material
         run: pip install -r requirements.txt
 
+      # The word games' numbers (S-427) are not in funground's git: they come from the Hugging Face Hub, checked by
+      # SHA-256, so Play serves them beside the games. A failed download stops the deploy.
+      - name: Fetch the word games' data
+        run: |
+          if [ -f funground-runtime/examples/gallery/projects/meaning.py ]; then
+            python funground-runtime/examples/gallery/projects/meaning.py
+          fi
+
       - name: Build the runner's runtime (the wasm wheels from their release, the funground wheel, the examples)
         run: python funground-web/tools/build_runtime.py --funground funground-runtime
 

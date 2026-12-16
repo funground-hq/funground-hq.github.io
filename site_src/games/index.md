@@ -73,6 +73,12 @@ More card and board games are coming soon.
     <span class="fg-door__what">A card says what to draw, and a machine has a few seconds to name your drawing. Win 3 cards of 5 and the next level opens: words the pen knows, then shapes and rules.</span>
     <span class="fg-door__go">Play the game ›</span>
   </a>
+  <a class="fg-tile fg-door fg-door--ml" href="../learn/ml/word-games/">
+    <span class="fg-door__title">Word games: how close are two words?</span>
+    <span class="fg-door__who">Curious about AI. Best on a computer</span>
+    <span class="fg-door__what">Four games on one number, how close two words are in meaning: give one clue for three words, find the odd one out, place a word on two dials, or step from word to word. The machine plays after you and shows its numbers.</span>
+    <span class="fg-door__go">Play the games ›</span>
+  </a>
 </div>
 
 More computer games are coming soon.
