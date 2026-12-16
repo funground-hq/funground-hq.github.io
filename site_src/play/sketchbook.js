@@ -7,6 +7,8 @@ const CLIENT_ID = "Iv23limVsNiPj9pOVmOM";                           // the GitHu
 const APP_SLUG = "funground-play";                                  // github.com/apps/<slug>
 const EXCHANGE_URL = "https://funground-token.samir-01a.workers.dev";
 const SKETCH_DIR = "sketches";                                      // the sketchbook template's folder
+const TEMPLATE_OWNER = "funground-hq";                              // the sketchbook template: github.com/funground-hq/sketchbook
+const TEMPLATE_NAME = "sketchbook";
 const API = "https://api.github.com";
 
 const AUTH_KEY = "fg-play-github";                                  // sessionStorage: { token, refresh, expires, login }
@@ -14,6 +16,7 @@ const PENDING_KEY = "fg-play-github-pending";                       // sessionSt
 const TEXT_KEY = "fg-play-github-sketch";                           // sessionStorage: the sketch's text across the redirect
 const QUERY_KEY = "fg-play-github-query";                           // sessionStorage: the page's own ?query across the redirect
 const REPO_KEY = "funground.play.sketchbook";                       // localStorage: "owner/name"
+const INSTALL_KEY = "fg-play-github-install";                       // sessionStorage: "1" while the learner is away connecting the sketchbook
 
 const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const randomString = () => b64url(crypto.getRandomValues(new Uint8Array(32)));
@@ -40,11 +43,12 @@ function fetchStored(area, name, parse = true) {
   }
 }
 
-// GitHub sends the learner back to the callback address only, which has no ?query: put back the page's own (?example=,
-// ?guide=, ?preview= when testing), with GitHub's code and state. This runs when the module loads, before Play reads its address.
+// GitHub sends the learner back to the callback address (after signing in) or the Setup URL (after connecting the sketchbook,
+// funground #28), which have no ?query: put back the page's own (?example=, ?guide=, ?preview= when testing), with GitHub's
+// own parameters. This runs when the module loads, before Play reads its address.
 function restoreQuery() {
   const returned = new URLSearchParams(location.search);
-  if (!returned.has("code")) return;
+  if (!returned.has("code") && !returned.has("setup_action")) return;
   const kept = fetchStored(sessionStorage, QUERY_KEY, false);
   store(sessionStorage, QUERY_KEY, undefined);
   if (!kept) return;
@@ -163,13 +167,15 @@ export function createSketchbook(hooks) {
     }
   }
 
-  // The address carries ?code=... when GitHub sends the learner back. It is taken out of the address at once.
+  // The address carries ?code=... when GitHub sends the learner back from signing in, and ?installation_id=...&setup_action=...
+  // from connecting the sketchbook (the App's Setup URL is Play). They are taken out of the address at once. installation_id
+  // can be made up by anyone, so it is never used: coming back from GitHub is only a reason to ask GitHub again.
   const params = new URLSearchParams(location.search);
   const returned = params.get("code") ? { code: params.get("code"), state: params.get("state") } : null;
-  if (returned) {
-    params.delete("code");
-    params.delete("state");
-    params.delete("iss");      // GitHub names itself as the issuer too (RFC 9207)
+  const backFromConnecting = params.has("setup_action") || fetchStored(sessionStorage, INSTALL_KEY, false) === "1";
+  store(sessionStorage, INSTALL_KEY, undefined);
+  if (returned || params.has("setup_action")) {
+    for (const name of ["code", "state", "iss", "installation_id", "setup_action"]) params.delete(name);   // iss: GitHub names itself as the issuer (RFC 9207)
     const rest = params.toString();
     history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
   }
@@ -205,6 +211,7 @@ export function createSketchbook(hooks) {
     keep();
     showState();
     hooks.say(`Signed in to GitHub as ${auth.login}.`);
+    return true;
   }
 
   // After the page has opened its sketch: finish a sign-in, and give the learner back the text they had before it.
@@ -215,7 +222,18 @@ export function createSketchbook(hooks) {
       store(sessionStorage, TEXT_KEY, undefined);
       if (kept !== hooks.getText()) hooks.setText(kept);
     }
-    if (returned) await finishSignIn();
+    // Just signed in: if Play cannot see a sketchbook yet, say the one more step now, not when the learner first opens it
+    // (funground #28). Just back from connecting it: open it.
+    const signedIn = returned ? await finishSignIn() : false;
+    if (!auth) {
+      if (backFromConnecting) hooks.say("Sign in to GitHub (File menu) to open your sketchbook.");
+      return;
+    }
+    if (backFromConnecting) await openFromSketchbook();
+    else if (signedIn) {
+      const repos = await listRepos();
+      if (repos && !repos.length) await openFromSketchbook();
+    }
   }
 
   // ---- the sketchbook repository
@@ -286,10 +304,72 @@ export function createSketchbook(hooks) {
     hooks.say(`Opened ${path} from your sketchbook.`);
   }
 
+  // Signed in, but Play can see no sketchbook (funground #28). Signing in only says who the learner is: Play sees a repository
+  // only once the App is installed on it ("connected"), and a new account may have no sketchbook at all. If Play can find the
+  // learner's sketchbook (one of their public repositories made from the template), it names it and asks for the one step;
+  // otherwise it gives both. Connecting happens in this tab: GitHub sends the learner back to Play (the App's Setup URL),
+  // which opens the sketchbook. Making a sketchbook opens in a new tab; when the learner comes back to this one, Play asks again.
+  let settingUp = false;
+
+  // The learner's sketchbook made from the template, "owner/name", or null. Public repositories only, and only a few asked about.
+  async function findOwnSketchbook() {
+    const list = await github("GET", `/users/${encodeURIComponent(auth.login)}/repos?per_page=100&sort=updated`);
+    if (!list?.ok) return null;
+    const repos = (await list.json()).filter((repo) => !repo.fork);
+    const likely = [...repos.filter((repo) => /sketch/i.test(repo.name)), ...repos.filter((repo) => !/sketch/i.test(repo.name))].slice(0, 5);
+    for (const repo of likely) {
+      const one = await github("GET", `/repos/${repo.full_name}`);
+      if (one?.ok && (await one.json()).template_repository?.full_name === `${TEMPLATE_OWNER}/${TEMPLATE_NAME}`) return repo.full_name;
+    }
+    return null;
+  }
+
+  function connect() {
+    store(sessionStorage, INSTALL_KEY, "1");
+    store(sessionStorage, TEXT_KEY, hooks.getText());              // the page goes to GitHub and back: keep what the learner has typed
+    store(sessionStorage, QUERY_KEY, location.search || undefined); // and the address's own settings
+    location.assign(`https://github.com/apps/${APP_SLUG}/installations/new`);
+  }
+
+  async function showSetUp() {
+    settingUp = true;
+    note("Looking for your sketchbook…");
+    const own = await findOwnSketchbook();
+    if (!settingUp) return;                                          // the learner closed the dialog meanwhile
+    const connectButton = make("button", { class: "fg-btn fg-play__bookconnect", type: "button" }, "Connect your sketchbook");
+    connectButton.addEventListener("click", connect);
+    const again = make("button", { class: "fg-play__minebtn fg-play__bookagain", type: "button" }, "Look again");
+    again.addEventListener("click", openFromSketchbook);
+    const howTo = (name) => make("p", { class: "fg-play__booknote" },
+      `On GitHub, choose Only select repositories, pick ${name}, then press Install. GitHub brings you back here.`);
+    if (own) {
+      note(`One more step: let Play use your sketchbook, ${own}.`);
+      bookList.replaceChildren(connectButton, howTo(own.split("/")[1]), again);
+      return;
+    }
+    const link = make("a", { href: `https://github.com/new?template_owner=${TEMPLATE_OWNER}&template_name=${TEMPLATE_NAME}`,
+      target: "_blank", rel: "noopener" }, "Make your sketchbook");
+    note("Play cannot see a sketchbook yet.");
+    bookList.replaceChildren(make("ol", { class: "fg-play__booksteps" },
+      make("li", {}, link, ` on GitHub, if you have not yet: press Create repository. A name such as ${TEMPLATE_NAME} is fine.`),
+      make("li", {}, "Let Play use it: ", connectButton, " ", howTo("your sketchbook"))), again);
+  }
+  dialog.addEventListener("close", () => { settingUp = false; });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && settingUp && dialog.open) openFromSketchbook();
+  });
+  // Back from GitHub with the browser's Back button, the page may come back as it was, without loading again: open the sketchbook.
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted || fetchStored(sessionStorage, INSTALL_KEY, false) !== "1") return;
+    store(sessionStorage, INSTALL_KEY, undefined);
+    if (auth) openFromSketchbook();
+  });
+
   async function openFromSketchbook() {
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();                      // "Look again" asks from inside the open dialog
     bookList.replaceChildren();
     repoRow.hidden = true;
+    settingUp = false;
     note("Looking for your sketchbook…");
     const repos = await listRepos();
     if (repos === null) {
@@ -297,8 +377,7 @@ export function createSketchbook(hooks) {
       return;
     }
     if (!repos.length) {
-      note("Your sketchbook is not connected yet. Connect it, then come back and open it again. ",
-        make("a", { href: `https://github.com/apps/${APP_SLUG}/installations/new`, target: "_blank", rel: "noopener" }, "Connect your sketchbook"));
+      await showSetUp();
       return;
     }
     const wanted = chosenRepo();
@@ -321,7 +400,8 @@ export function createSketchbook(hooks) {
     if (!repo) {
       const repos = await listRepos();
       if (!repos?.length) {
-        hooks.say("Your sketchbook is not connected yet. Choose Open from sketchbook to connect it.");
+        if (repos) await openFromSketchbook();                           // it says how to connect the sketchbook
+        else hooks.say("GitHub would not say which sketchbooks you have. Please sign in again.");
         return;
       }
       repo = repos[0];
