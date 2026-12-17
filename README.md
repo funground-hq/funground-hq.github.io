@@ -6,7 +6,7 @@ reference and an About page. The Play page is a browser editor: write a sketch, 
 
 ## How it is built
 
-The site is assembled, not written here. Almost everything on it comes from the `main` branch of
+The site is assembled, not written here. Almost everything on it comes from
 [funground](https://github.com/funground-hq/funground):
 
 - `site_src/` holds the pages written for this site: home, get started, play, about, the learning paths
@@ -16,11 +16,33 @@ The site is assembled, not written here. Almost everything on it comes from the 
   for each example, with its picture, how it works and its full code.
 - [MkDocs](https://www.mkdocs.org) with the [Material](https://squidfunk.github.io/mkdocs-material/)
   theme turns that folder into the site (`mkdocs.yml`).
-- `.github/workflows/deploy.yml` does all this on every push to `main`, by hand, and once a day, then
-  publishes the result to GitHub Pages. The daily run is how changes to funground's documentation reach
-  the site.
+- `.github/workflows/deploy.yml` does all this and publishes the result to GitHub Pages, but only for a release (next
+  section). On a pull request it builds the site as a check and publishes nothing.
 
 To change the guide, the reference or an example's explanation, change it in funground, not here.
+
+## Releases
+
+`live.json` says what the live site is made of: a release name and the exact commit of funground, funground-web (`web`), this
+repository (`site`) and [the sketch runner](https://github.com/funground-run/funground-run.github.io) (`run`). **Live changes only
+when `live.json` changes on `main`.** Merging anything else, here or in the other repositories, changes only the
+[test site](https://funground-hq-test.github.io/), which follows `main` unless its `versions.json` says otherwise.
+<https://funground-hq.github.io/version.json> says which release is live.
+
+To make a release:
+
+1. Look at the test site. Its strip says which commits it shows. Its check must have passed: the set is then the last line of
+   `passed.jsonl`, on the branch `passed` of
+   [its repository](https://github.com/funground-hq-test/funground-hq-test.github.io/tree/passed).
+2. Here, on a new branch, with that file downloaded: `python tools/live_release.py propose live-2026-12-20 --passed passed.jsonl`.
+3. If `run` changed, put the same release name and `run` in the runner's own `live.json` and merge that first.
+4. Open a pull request with `live.json`. Its check refuses a set that has not passed on the test site, or a runner that is
+   not released yet. Merging it publishes the release.
+
+To go back, do the same with the older four commits (`git log -p live.json`), under a new release name.
+
+A mistake in the steps of `deploy.yml` itself cannot break live: a build that fails publishes nothing. Those steps come from `main`
+and build the files at `site`, so a change to both reaches live with the next release. The test site has its own copy of the steps.
 
 ## The learning paths
 

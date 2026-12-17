@@ -1,18 +1,18 @@
 # Builds the funground website and deploys it to GitHub Pages.
-# The site is assembled from this repository and from funground-hq/funground (branch main),
-# so it is also rebuilt every day: a change to funground's docs appears without a change here.
-# The Play page's browser runner comes from funground-hq/funground-web; it runs a funground wheel built
-# from RUNTIME_BRANCH of funground: main, the same funground as the pages (release-0.2-web is merged into main,
-# 14 Oct 2026), so the editor's suggestions and the browser's funground always agree.
+#
+# The live site changes only when live.json changes on main: a release. live.json names the exact commit of each part
+# (funground, funground-web, this repository, the sketch runner), and they must have passed together on the test site
+# (funground-hq-test.github.io). A merge to any repository changes nothing on live. To release or to go back: README.md.
+#
+# A pull request builds its own files with main of the other repositories, as a check; nothing is deployed from it.
 name: Deploy site
 
 on:
   push:
     branches: [main]
-  pull_request:              # build and check only; nothing is deployed from a pull request
-  workflow_dispatch:
-  schedule:
-    - cron: "17 3 * * *"      # every day at 03:17 UTC
+    paths: [live.json]
+  pull_request:
+  workflow_dispatch:         # by hand: the release in live.json again
 
 permissions:
   contents: read
@@ -25,36 +25,79 @@ concurrency:
 
 env:
   NO_MKDOCS_2_WARNING: "true"   # Material prints a notice about MkDocs 2.0; --strict must not trip on it
-  RUNNER_BRANCH: main           # funground-web: the browser runner (runner/) and tools/build_runtime.py
-  RUNTIME_BRANCH: main          # funground: the branch the runner runs in the browser
 
 jobs:
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.pick.outputs.release }}
+      funground: ${{ steps.pick.outputs.funground }}
+      web: ${{ steps.pick.outputs.web }}
+      site: ${{ steps.pick.outputs.site }}
+      run: ${{ steps.pick.outputs.run }}
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2             # a pull request's merge commit and its parents, to see whether live.json changed
+
+      - name: Test the release tool
+        run: python3 -m unittest tools/test_live_release.py
+
+      - name: Does this change the release?
+        id: changed
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- live.json; then
+            echo "check=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "check=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out the list of sets that passed on the test site
+        if: steps.changed.outputs.check == 'yes'
+        uses: actions/checkout@v7
+        with:
+          repository: funground-hq-test/funground-hq-test.github.io
+          ref: passed
+          path: passed
+
+      - name: May this release go live?
+        if: steps.changed.outputs.check == 'yes'
+        run: |
+          curl -fsS "https://funground-run.github.io/version.json?$GITHUB_RUN_ID" > runner.json || echo '{}' > runner.json
+          python3 tools/live_release.py check --passed passed/passed.jsonl --runner runner.json
+
+      - name: Pick the versions to build
+        id: pick
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            printf 'release=\nfunground=main\nweb=main\nsite=%s\nrun=\n' "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          else
+            jq -r 'to_entries[] | "\(.key)=\(.value)"' live.json >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: versions
     runs-on: ubuntu-latest
     steps:
       - name: Check out this repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.versions.outputs.site }}
 
-      - name: Check out funground (the guide, reference and gallery)
+      - name: Check out funground (the guide, reference and gallery, and what Play runs)
         uses: actions/checkout@v7
         with:
           repository: funground-hq/funground
-          ref: main
+          ref: ${{ needs.versions.outputs.funground }}
           path: funground
 
       - name: Check out funground-web (the browser runner)
         uses: actions/checkout@v7
         with:
           repository: funground-hq/funground-web
-          ref: ${{ env.RUNNER_BRANCH }}
+          ref: ${{ needs.versions.outputs.web }}
           path: funground-web
-
-      - name: Check out funground for the runner (the branch it runs)
-        uses: actions/checkout@v7
-        with:
-          repository: funground-hq/funground
-          ref: ${{ env.RUNTIME_BRANCH }}
-          path: funground-runtime
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -69,12 +112,12 @@ jobs:
       # SHA-256, so Play serves them beside the games. A failed download stops the deploy.
       - name: Fetch the word games' data
         run: |
-          if [ -f funground-runtime/examples/gallery/projects/meaning.py ]; then
-            python funground-runtime/examples/gallery/projects/meaning.py
+          if [ -f funground/examples/gallery/projects/meaning.py ]; then
+            python funground/examples/gallery/projects/meaning.py
           fi
 
       - name: Build the runner's runtime (the wasm wheels from their release, the funground wheel, the examples)
-        run: python funground-web/tools/build_runtime.py --funground funground-runtime
+        run: python funground-web/tools/build_runtime.py --funground funground
 
       - name: Assemble the docs
         run: python tools/assemble.py funground docs --runner funground-web/runner
@@ -96,6 +139,16 @@ jobs:
 
       - name: Build the site
         run: mkdocs build --strict
+
+      # /version.json says which release is live, and which commits it is made of.
+      - name: Write down the release
+        if: needs.versions.outputs.release != ''
+        env:
+          VERSIONS: ${{ toJSON(needs.versions.outputs) }}
+        run: |
+          jq -n --argjson v "$VERSIONS" --arg built "$(date -u +%FT%TZ)" \
+            '{release: $v.release, built: $built, commits: ($v | del(.release) | map_values({commit: .}))}' > build/site/version.json
+          cat build/site/version.json
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@v5

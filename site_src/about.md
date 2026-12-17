@@ -73,7 +73,7 @@ facts, the fonts and the ideas the examples build on.
 - [funground](https://github.com/funground-hq/funground): the library, its guide and its examples.
 - [funground-web](https://github.com/funground-hq/funground-web): funground in the browser.
 - [funground-hq.github.io](https://github.com/funground-hq/funground-hq.github.io): this website. It
-  is rebuilt every day from funground's documentation.
+  is built from funground's documentation and examples.
 
 See what has changed in the [changelog](changelog.md). This site sets no cookies and has no analytics. It does count how often the learning paths are opened: see [What this site counts](#what-this-site-counts).
 
