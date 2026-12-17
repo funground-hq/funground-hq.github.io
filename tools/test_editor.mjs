@@ -5525,6 +5525,82 @@ print("written")
     await page.close();
     return "no handle on a plain variable; one at the cursor; one under the mouse; none elsewhere";
   });
+
+  // S-432: the large message in the middle of the picture. `waitSays` is what it shows, or "" when it is not there.
+  const waitSays = (page) => page.evaluate(() => {
+    const box = document.querySelector(".fg-play__wait");
+    return box.hidden || !box.offsetParent ? "" : box.querySelector(".fg-play__waittitle").textContent;
+  });
+  const waitGoes = (page, timeout = 90000) => page.waitForFunction(() => document.querySelector(".fg-play__wait").hidden, null, { timeout });
+
+  await check(153, "while Python loads, a large Getting Play ready stands in the middle of the picture, on a computer and a phone; it goes once the sketch runs (S-432)", async () => {
+    const MANIFEST = "/play/runner/runtime/manifest.json";
+    const seen = [];
+    for (const [name, options] of Object.entries({ computer: { viewport: { width: 1366, height: 768 } },
+      phone: { viewport: { width: 393, height: 786 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } })) {
+      let release;
+      gates[MANIFEST] = new Promise((resolve) => { release = resolve; });
+      const held = await newContext({ autoRunOnOpen: true, ...options });
+      try {
+        const page = await held.newPage();
+        watch(page);
+        await page.goto(`${EDITOR}/play/?preview=${PREVIEW}&example=basics-01_first_sketch`);
+        await page.locator(".fg-play__wait").waitFor({ state: "visible", timeout: 20000 });
+        assert((await waitSays(page)) === "Getting Play ready", `it says "${await waitSays(page)}"`);
+        await sleep(500);
+        const box = await page.locator(".fg-play__wait").boundingBox();
+        const picture = await page.locator(".fg-play__picture").boundingBox();
+        const off = [box.x + box.width / 2 - picture.x - picture.width / 2, box.y + box.height / 2 - picture.y - picture.height / 2];
+        assert(off.every((d) => Math.abs(d) <= 2), `${name}: it is ${off} px from the middle`);
+        assert(box.y >= picture.y && box.y + box.height <= picture.y + picture.height, `${name}: it is cut: ${box.height} px in ${picture.height}`);
+        const size = await page.locator(".fg-play__waittitle").evaluate((title) => parseFloat(getComputedStyle(title).fontSize));
+        assert(size >= 24, `${name}: its title is ${size} px`);
+        if (shotsDir) await page.screenshot({ path: path.join(shotsDir, `wait_${name}.png`) });
+        release();
+        await waitGoes(page);
+        assert(/^(Running|Finished)/.test(await page.locator(".play-status").textContent()), `${name}: it went when the status was "${await page.locator(".play-status").textContent()}"`);
+        seen.push(`${name} ${Math.round(box.width)} x ${Math.round(box.height)}`);
+      } finally {
+        release();
+        delete gates[MANIFEST];
+        await held.close();
+      }
+    }
+    return seen.join(", ");
+  });
+
+  await check(154, "the large message shows while Python starts again and for a sketch that is slow to start, not for an ordinary one or after Stop (S-432)", async () => {
+    const page = await openEditor();
+    await clearDrafts(page);
+    await page.locator(".fg-play__bar > .fg-play__auto").getByLabel("Auto-run", { exact: true }).uncheck();
+    await waitGoes(page);
+    await page.evaluate(() => {
+      window.waits = [];
+      const box = document.querySelector(".fg-play__wait");
+      new MutationObserver(() => { if (!box.hidden) window.waits.push(box.querySelector(".fg-play__waittitle").textContent); }).observe(box, { attributes: true, attributeFilter: ["hidden"] });
+    });
+    const runs = () => page.waitForFunction(() => document.querySelector(".play-status").textContent.startsWith("Running"), null, { timeout: 90000 });
+    await typeCode(page, BLANK_TEXT_FOR_TEST);
+    await runButton(page).click();
+    await runs();
+    await sleep(800);
+    assert((await page.evaluate(() => window.waits.length)) === 0, "it showed for an ordinary start");
+    const slow = (where) => `import time\nimport funground as f\n\n\ndef setup():\n    f.size(200, 100)\n${where === "setup" ? "    time.sleep(2)\n" : ""}\n\ndef draw():\n    ${where === "draw" ? "time.sleep(3)" : "f.background('white')"}\n\n\nf.run()\n`;
+    await typeCode(page, slow("setup"));
+    await runButton(page).click();
+    await page.waitForFunction(() => window.waits.includes("Starting your sketch"), null, { timeout: 10000 });
+    await waitGoes(page, 10000);
+    await runs();
+    await typeCode(page, slow("draw"));
+    await runButton(page).click();
+    await sleep(1500);
+    await page.getByRole("button", { name: "Stop", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector(".fg-play__waittitle").textContent === "Getting Play ready again"
+      && !document.querySelector(".fg-play__wait").hidden, null, { timeout: 10000 });
+    await page.waitForFunction(() => document.querySelector(".play-status").textContent === "Ready. Press Run.", null, { timeout: 90000 });
+    assert((await waitSays(page)) === "", `once Python is ready it still says "${await waitSays(page)}"`);
+    await page.close();
+  });
 } finally {
   await browser.close();
   for (const server of [editorServer, previewServer, strangerServer]) server.close();

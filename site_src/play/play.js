@@ -364,7 +364,12 @@ const still = element("div", { class: "fg-play__still", hidden: "" },
 const frame = element("div", { class: "fg-play__frame" }, preview, still);
 // In focus mode the status line is hidden, so this hint sits on the picture until the learner has given it the mouse and keys.
 const focusHint = element("div", { class: "fg-play__focushint", hidden: "" }, "Click the picture to give it the mouse and keys");
-const picture = element("div", { class: "fg-play__picture" }, frame, focusHint);
+// "Getting ready", large and in the middle of the picture, while a learner has to wait (S-432): see "the wait" below. The status line
+// says the same to a screen reader, so this is hidden from it.
+const waitTitle = element("strong", { class: "fg-play__waittitle" }, "Getting Play ready");
+const waitText = element("span", { class: "fg-play__waittext" }, "Python is loading. The first time takes longest.");
+const waitBox = element("div", { class: "fg-play__wait", "aria-hidden": "true" }, element("span", { class: "fg-play__waitring" }), waitTitle, waitText);
+const picture = element("div", { class: "fg-play__picture is-waiting" }, frame, focusHint, waitBox);
 const sizeText = element("span", { class: "fg-play__size" });
 const aboutText = element("span", { class: "fg-play__about" });
 const zoomOut = element("button", { class: "fg-play__zoombtn", type: "button", "aria-label": "Zoom out", title: "Smaller" }, "−");
@@ -2635,6 +2640,48 @@ focusRange.addEventListener("input", () => {
   else focusTimer = setTimeout(sendFocusDistance, wait);        // the last position always gets sent
 });
 
+// ---- the wait (S-432): the large message over the picture
+//
+// On a slow phone Python takes many seconds to load, and the status line alone was too small to notice. The message shows while
+// Python loads, while it starts again, and until the sketch that was asked for has started. Once Python is there a sketch starts in
+// a few milliseconds, so a start is shown only when it is slow: the message does not blink at each Auto-run.
+
+const SLOW_START_MS = 600;
+let pythonWait = "loading";       // "loading", "again" (a new Python in place of the last one), or null: Python is there
+let sketchWait = false;           // a run was asked for and has not started, ended or failed yet
+let slowStart = false;            // that run has taken SLOW_START_MS, or follows a wait for Python with no gap
+let slowTimer = null;
+
+function showWait() {
+  const show = pythonWait !== null || (sketchWait && slowStart);
+  waitBox.hidden = !show;
+  picture.classList.toggle("is-waiting", show);
+  if (!show) return;
+  [waitTitle.textContent, waitText.textContent] = {
+    loading: ["Getting Play ready", "Python is loading. The first time takes longest."],
+    again: ["Getting Play ready again", "Python is starting again. This takes a few seconds."],
+  }[pythonWait] ?? ["Starting your sketch", "It is almost there."];
+}
+
+function waitForPython(why) {
+  pythonWait = why;
+  showWait();
+}
+
+function waitForSketch() {
+  clearTimeout(slowTimer);
+  sketchWait = true;
+  slowStart = !waitBox.hidden;
+  slowTimer = setTimeout(() => { slowStart = true; showWait(); }, SLOW_START_MS);
+  showWait();
+}
+
+function sketchArrived() {
+  clearTimeout(slowTimer);
+  sketchWait = false;
+  showWait();
+}
+
 let drawn = false;            // a sketch is running or has drawn, and has not been stopped or failed (Keep this can keep its picture)
 let focusOnStart = false;     // the run came from the Run button: give the sketch the keys once it starts
 let errorPlace = null;
@@ -2655,7 +2702,8 @@ const handlers = {
     // a shared sketch) stays, and only "Loading ..." is replaced.
     setStatus(latestStatus.text.startsWith("Loading") ? "Ready. Press Run." : latestStatus.text,
       latestStatus.kind === "error" ? "error" : "ready");
-    runOpened();
+    runOpened();                                 // before the wait ends: the message then stays until this sketch has started
+    waitForPython(null);
   },
   output(message) {
     addOutput(message.text, message.stream);
@@ -2691,15 +2739,20 @@ const handlers = {
     const why = message.reason === "failed" ? "Python stopped working in the last sketch" : "the last sketch did not stop in time";
     restartLine = `Starting Python again: ${why}. This takes a few seconds...`;
     setStatus(restartLine, "loading");
+    waitForPython("again");
   },
   restarted() {
     if (status.textContent === restartLine) setStatus("Ready. Press Run.", "ready");
     restartLine = null;
+    if (sketchWait) slowStart = true;            // a run is waiting for this Python: the message stays until it has started
+    waitForPython(null);
   },
   model: showModel,
   serial: (message) => board.message(message),
   error(message) {
     endStill();
+    if (!previewReady || pythonWait === "again") waitForPython(null);      // Python did not load: the error is the news, not the wait
+    sketchArrived();
     runErrorType = describeError(message.text).type;
     errorPlace = showError(message.text);
     // An error before "started" (setup() did not finish) leaves the picture's size unknown: the caption must not still
@@ -2718,6 +2771,7 @@ const handlers = {
   },
   started(message) {
     endStill();
+    sketchArrived();
     startedThisRun = true;
     drawn = true;
     savePicture.disabled = false;
@@ -2737,6 +2791,7 @@ const handlers = {
   },
   finished(message) {
     runGoing = false;
+    if (message.reason !== "stopped") sketchArrived();      // a stop said so already (stopSketch), and its answer may come after the next Run
     board.finished();
     clearModel();
     if (message.reason !== "ended") drawn = false;          // stopped or failed: its picture is gone ("ended" is a script that has drawn)
@@ -2764,6 +2819,7 @@ window.addEventListener("message", (event) => {
 async function runSketch() {
   clearTimeout(autoTimer);
   if (!previewReady) return;
+  waitForSketch();
   // My files are read first (they can be megabytes). The example's own files win on a name clash.
   // The sketch's own files come last: they win on a name clash, and only this sketch's files go (a file of another sketch cannot hide a module).
   const others = filesOf();
@@ -2795,6 +2851,7 @@ function stopSketch() {
   if (!previewReady) return;
   drawn = false;
   runGoing = false;
+  sketchArrived();
   clearModel();
   hideFocus();
   tell({ type: "stop" });

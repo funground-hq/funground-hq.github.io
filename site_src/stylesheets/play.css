@@ -547,6 +547,23 @@ html.fg-editing { overflow: hidden; }
 .fg-play__ask.is-declined .fg-play__asktitle { flex: 1 1 12rem; }
 .fg-play__ask.is-declined .fg-play__asktext { display: none; }
 
+/* "Getting ready" (S-432): a large card in the middle of the picture while Python loads or a sketch is slow to start. The picture is at
+   least tall enough for it. The example's picture stays behind it, without its own small line, which says the same. */
+.fg-play__picture.is-waiting { min-height: 14rem; }
+.fg-play__picture.is-waiting .fg-play__still-note { display: none; }
+.fg-play__wait { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(24rem, calc(100% - 24px)); box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 16px; text-align: center; color: var(--ink); pointer-events: none;
+  background: var(--paper-raised); border: var(--outline-width) solid var(--ink); border-radius: var(--radius-md); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+.fg-play__wait[hidden] { display: none; }
+.fg-play__waitring { width: 48px; height: 48px; box-sizing: border-box; border: 6px solid var(--gold); border-top-color: var(--ink); border-radius: 50%;
+  animation: fg-spin 0.9s linear infinite; }
+.fg-play__waittitle { font: 700 24px/1.2 var(--font-body); }
+.fg-play__waittext { font: 400 16px/1.4 var(--font-body); }
+@media (prefers-reduced-motion: reduce) { .fg-play__waitring { animation: none; } }
+/* A phone that is editing has only a small picture: the line at the top is enough there. */
+.fg-play.fg-editing .fg-play__picture.is-waiting { min-height: 0; }
+.fg-play.fg-editing .fg-play__wait { display: none; }
+
 /* The sketchbook (S-239): the list that "Open from sketchbook" shows, in a small dialog. */
 .fg-play__bookdialog { max-width: min(26rem, calc(100vw - 32px)); padding: 16px; background: var(--paper-raised); color: var(--ink);
   border: var(--outline-width) solid var(--ink); border-radius: var(--radius-sm); box-shadow: 3px 3px 0 var(--ink); }
