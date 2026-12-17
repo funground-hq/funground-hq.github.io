@@ -199,6 +199,174 @@ def write_next_blocks(funground: Path, docs: Path) -> int:
     return len(workspaces)
 
 
+# ---- what search engines and link previews read (S-442)
+
+SITE_NAME = "funground"
+# Pages a search should not list: the editor, the camera check, the sketchbook page (the maintainer's call).
+# Set here, not in the pages, so the pages themselves stay as they are. The 404 page is marked in overrides/404.html.
+NOINDEX_PAGES = ("play/index.md", "play/camera-check/index.md", "play/sketchbook.md")
+PAGE_DESCRIPTIONS = {          # pages whose own words are in tags (the editor, the camera check), so no paragraph to read
+    "play/index.md": "Write a Python sketch in your browser, press Run and see it. Nothing to install. Pick an example or start with a blank sketch.",
+    "play/camera-check/index.md": "Find out what your camera gives funground on this device, and whether the hand model can find a hand.",
+}
+DESCRIPTION_LOW, DESCRIPTION_HIGH = 70, 160       # a search snippet shows about this much
+TITLE_HIGH = 60                                    # and a tab or result about this much of a title
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"(\u2018\u201c])")
+
+
+def split_front_matter(text: str) -> tuple[str, str]:
+    """(the lines between the --- marks, the rest of the page); the first is empty when the page has no front matter."""
+    if text.startswith("---\n"):
+        end = text.find("\n---\n", 3)
+        if end != -1:
+            return text[4:end + 1], text[end + 5:]
+    return "", text
+
+
+def with_meta(text: str, **fields: str) -> str:
+    """The page with ``key: "value"`` lines added to its front matter (made if it has none). A key it already has stays."""
+    front, body = split_front_matter(text)
+    have = {line.split(":", 1)[0] for line in front.splitlines() if re.match(r"\w+:", line)}
+    added = "".join(f"{key}: {json.dumps(attr_safe(value), ensure_ascii=False)}\n" for key, value in fields.items()
+                    if key not in have and value)
+    return f"---\n{front}{added}---\n{body}" if (front or added) else text
+
+
+def meta_value(text: str, key: str) -> str | None:
+    """A front matter line ``key: value`` of a page (a plain or quoted value on one line), or None."""
+    front, _ = split_front_matter(text)
+    found = re.search(rf"^{key}:[ \t]*(.*)$", front, re.M)
+    if not found:
+        return None
+    value = found.group(1).strip()
+    return json.loads(value) if value.startswith('"') else value
+
+
+def words_only(markdown: str) -> str:
+    """Markdown as plain words: links keep their text, pictures, code marks, emphasis, tags and {: attributes} go."""
+    markdown = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", markdown)
+    markdown = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", markdown)
+    markdown = re.sub(r"<[^>]+>|\{:?[^}]*\}", "", markdown)
+    markdown = re.sub(r"[`*]|\\(?=[\\`*_\[\]<>])", "", markdown)
+    return re.sub(r"\s+", " ", markdown).strip()
+
+
+def shorten(text: str, high: int = DESCRIPTION_HIGH) -> str:
+    """``text``, or its first words and an ellipsis if it is longer than ``high`` characters."""
+    if len(text) <= high:
+        return text
+    return text[:high - 1].rsplit(" ", 1)[0].rstrip(",;:- ") + "\u2026"
+
+
+def attr_safe(text: str) -> str:
+    """Text for a front matter value that a template puts, as it is, inside ``content="..."``: no straight double quotes
+    (they become curly ones, in pairs), and ``&``, ``<`` and ``>`` as HTML writes them."""
+    text = re.sub(r'"([^"]*)"', "\u201c\\1\u201d", text).replace('"', "\u201d")
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def describe(text: str, low: int = DESCRIPTION_LOW, high: int = DESCRIPTION_HIGH) -> str:
+    """Whole sentences of ``text``: the first, and more while it is shorter than ``low`` and they fit in ``high``
+    characters. A first sentence longer than ``high`` is cut at a word."""
+    sentences = SENTENCE_END.split(text.strip())
+    out = sentences[0] if sentences else ""
+    for sentence in sentences[1:]:
+        if len(out) >= low or len(out) + 1 + len(sentence) > high:
+            break
+        out += " " + sentence
+    return shorten(out, high)
+
+
+def first_paragraph(body: str, low: int = DESCRIPTION_LOW) -> str:
+    """The first paragraph of prose of a page, as plain words: not a heading, trail, list, table, code or tag line.
+    A paragraph that leads into code ("... the same shape:") is passed over. One shorter than ``low`` characters is
+    followed by the next, so a one-line opening still makes a description."""
+    paragraph: list[str] = []
+    done = ""
+    in_code = False
+    for line in body.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            in_code = not in_code
+            continue
+        skip = (in_code or not stripped or stripped.startswith(("#", "<", "!", "|", "-", "{", ">", "[", "\u2190"))
+                or re.fullmatch(r"\*[^*]+\*", stripped) or re.match(r"\d+\.\s", stripped))
+        if skip:
+            if paragraph and not in_code:
+                paragraph, done = [], done + _finished(paragraph)
+                if len(done) >= low:
+                    break
+            continue
+        paragraph.append(stripped)
+    return words_only(done + _finished(paragraph)).strip()
+
+
+def _finished(paragraph: list[str]) -> str:
+    """A paragraph's lines as one string with a space after it, or nothing if it only leads into code (ends with a colon)."""
+    text = " ".join(paragraph)
+    return "" if text.rstrip().endswith(":") else text + " "
+
+
+def lesson_description(body: str) -> str:
+    """A lesson's: its heading, its first sentence ("You will make ..."), and its time when the line says it ("10 minutes")."""
+    heading = re.search(r"^# (.+)$", body, re.M)
+    sentence = describe(first_paragraph(body), low=0)
+    time = re.search(r"^\*[^*\n]*?(\d+ minutes)[^*\n]*\*$", body, re.M)
+    text = f"{words_only(heading.group(1))}. {sentence}" if heading else sentence
+    if time and len(text) + len(f" About {time.group(1)}.") <= DESCRIPTION_HIGH:
+        text += f" About {time.group(1)}."
+    return shorten(text)
+
+
+def api_page_meta(file: str, name: str, body: str) -> dict[str, str]:
+    """Title and description of a page of the API reference. A class page ("class Area") says what the class is, in its
+    own first sentence. A page for a group of names ("Colour") lists the names it holds, from its headings."""
+    if file.startswith("class_"):
+        sentence = describe(first_paragraph(re.sub(r"^Part of the \[API reference\].*$", "", body, flags=re.M)), low=0)
+        return {"title": f"class {name}: API reference",
+                "description": shorten(f"funground class {name}. {sentence}" if sentence else
+                                       f"The {name} class of funground: its signature and its methods.")}
+    names = [words_only(h) for h in re.findall(r"^## (`f\.[^`]+`)", body, re.M)]
+    text = f"{name} in the funground API reference:"
+    shown = []
+    for each in names:
+        if len(text) + len(", ".join(shown + [each])) + 16 > DESCRIPTION_HIGH:
+            break
+        shown.append(each)
+    description = f"{text} {', '.join(shown)}{' and more' if len(shown) < len(names) else ''}." if shown else \
+        f"{name} in the funground API reference."
+    return {"title": f"{name}: API reference", "description": description}
+
+
+def add_search_meta(docs: Path) -> None:
+    """Give each page a description of its own, and mark the pages a search should not list. Run last, over every page.
+
+    A page that already has a ``description`` or ``title`` in its front matter keeps it (the gallery pages, written with
+    theirs). The lessons get their heading, first sentence and time; the API reference's pages a title that tells them
+    apart ("Play" is a page of the reference and the Play page); any other page, its first paragraph.
+    """
+    noindex = {(docs / page).resolve() for page in NOINDEX_PAGES}
+    for path in sorted(docs.rglob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        page = path.relative_to(docs).as_posix()
+        _, body = split_front_matter(text)
+        fields: dict[str, str] = {}
+        heading = re.search(r"^# (.+)$", body, re.M)
+        name = words_only(heading.group(1)) if heading else ""
+        if page.startswith("lessons/") and path.name != "index.md":
+            fields["description"] = lesson_description(body)
+            fields["title"] = name          # "Lesson 1: Your first sketch", not the menu's "1. Your first sketch"
+        elif page.startswith("reference/api/") and path.name != "index.md" and name:
+            fields.update(api_page_meta(path.name, name, body))
+        else:
+            fields["description"] = PAGE_DESCRIPTIONS.get(page) or describe(first_paragraph(body))
+        if path.resolve() in noindex:
+            fields["robots"] = "noindex"
+        updated = with_meta(text, **fields)
+        if updated != text:
+            path.write_text(updated, encoding="utf-8", newline="\n")
+
+
 # ---- fixing one page
 
 def fix_markdown(text: str, source: str, page: str, copies: dict[str, str], funground: Path,
@@ -543,6 +711,28 @@ def walk_links(previous: Example | None, following: Example | None, bottom: bool
     return " ".join(parts)
 
 
+def gallery_title(example: Example) -> str:
+    """The page's title, which says what the page is: "Bounce: example sketch in Python" (the site name follows it)."""
+    for title in (f"{example.title}: example sketch in Python", f"{example.title}: Python sketch", example.title):
+        if len(title) + len(SITE_NAME) + 3 <= TITLE_HIGH:
+            return title
+    return example.title
+
+
+def gallery_description(example: Example) -> str:
+    """The example's own first sentences; with the title before them when they are too short to stand alone."""
+    text = describe(example.description)
+    if len(text) < DESCRIPTION_LOW:
+        text = describe(f"{example.title}. {text}".rstrip(". ") + "." if text else example.title)
+    return text
+
+
+def picture_alt(example: Example) -> str:
+    """What the picture shows, for a reader who cannot see it: the example's title and the first sentence about it."""
+    first = describe(example.description, low=0, high=110) if example.description else ""
+    return f"{example.title}. {first}" if first else example.title
+
+
 def example_page(example: Example, funground: Path, runnable: bool = False, area_name: str | None = None,
                  previous: Example | None = None, following: Example | None = None,
                  guide_places: list[Place] | None = None) -> str:
@@ -557,6 +747,9 @@ def example_page(example: Example, funground: Path, runnable: bool = False, area
         "---",
         "hide:",
         "  - navigation",
+        f"title: {json.dumps(attr_safe(gallery_title(example)), ensure_ascii=False)}",
+        f"description: {json.dumps(attr_safe(gallery_description(example)), ensure_ascii=False)}",
+        f"image: gallery/images/{example.id}.png",          # the link preview's picture (overrides/main.html)
         "---",
         "",
         '<nav class="fg-walk fg-walk--crumb" aria-label="Breadcrumb" markdown>',
@@ -572,7 +765,7 @@ def example_page(example: Example, funground: Path, runnable: bool = False, area
     lines += [
         f"# {example.title}",
         "",
-        f"![{example.title}](../images/{example.id}.png)",
+        f"![{md_text(picture_alt(example))}](../images/{example.id}.png)",
         "",
     ]
     # Plain HTML: a markdown link to play/?example= would be checked as a file. The page's address is
@@ -952,6 +1145,7 @@ def main(argv: list[str]) -> int:
     EDIT_SOURCES.parent.mkdir(parents=True, exist_ok=True)
     EDIT_SOURCES.write_text(json.dumps(edit_sources(funground, copies), indent=1), encoding="utf-8", newline="\n")
     playable = write_play(runner, docs, entries, funground, lessons) if runner else 0
+    add_search_meta(docs)
 
     print(f"copied {len(copies)} files, wrote {count} gallery pages, {playable} examples on the Play page, "
           f"{counted} sketches counted for the add list -> {docs}")

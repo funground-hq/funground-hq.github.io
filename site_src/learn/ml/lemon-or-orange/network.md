@@ -1,5 +1,5 @@
 ---
-title: "Step 6: Many neurons working together (neural network)"
+title: "Step 6: Many neurons together (neural network)"
 ---
 
 <div class="fg-lemon"><p class="lm-eyebrow">Step 6 of 9 · Lemon or orange?</p></div>
