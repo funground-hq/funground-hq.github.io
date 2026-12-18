@@ -452,7 +452,7 @@ body:has(.fg-play.fg-phone) .md-header { display: none; }
 .fg-play.fg-phone .fg-lesson, .fg-play.fg-phone .fg-play__files { max-height: 30dvh; overflow: auto; }
 /* Help over the screen, as a sheet that scrolls, since the page cannot. */
 .fg-play.fg-phone .fg-play__help { position: absolute; top: 56px; left: 8px; right: 8px; max-width: none; max-height: calc(100% - 64px); overflow: auto; margin: 0; z-index: 30; }
-/* The canvas folds: ▴ Canvas in the thin line folds it away, ▾ Canvas brings it back. */
+/* The canvas folds: Minimise in the thin line folds it away, Restore brings it back (S-434). */
 .fg-play.fg-phone .fg-play__picture { padding: 4px 8px 0; }
 .fg-play.fg-phone .fg-play__stage.is-folded .fg-play__picture { display: none; }
 .fg-play.fg-phone .fg-play__caption { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px; padding: 4px 8px; border-bottom: var(--outline-width) solid var(--ink); }
@@ -463,7 +463,16 @@ body:has(.fg-play.fg-phone) .md-header { display: none; }
 .fg-play__chip { -webkit-tap-highlight-color: transparent; }
 .fg-play__chip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .fg-play__sheetcount { padding: 2px 6px; font: 700 11px/1.2 var(--font-body); color: #fff; background: var(--tomato); border-radius: 9px; }
-.fg-play.fg-phone .fg-play__canvaschip { order: 1; }
+.fg-play.fg-phone .fg-play__canvaschip { order: 1; gap: 0; padding: 0 2px; cursor: default; }
+/* The canvas's three sizes (S-434): minimise, restore, full screen, in one chip; the icon for the size it has now is greyed out. */
+.fg-play__viewbtn { display: inline-grid; place-items: center; width: 40px; min-height: 40px; padding: 0; color: var(--ink); background: none;
+  border: 0; border-radius: 20px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fg-play__viewbtn:disabled { opacity: 0.3; cursor: default; }
+.fg-play__viewbtn:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
+/* Full screen (S-434): the stage covers the screen, the picture takes all of it but the thin line under it. */
+.fg-play.fg-phone.fg-canvasmax .fg-play__stage { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--paper); }
+.fg-play.fg-phone.fg-canvasmax .fg-play__picture { flex: 1 1 0; min-height: 0; padding: 8px; }
+.fg-play.fg-phone.fg-canvasmax .fg-play__picture:not(.is-zoomed) { display: grid; place-items: center; }
 .fg-play.fg-phone .fg-play__zoomgroup, .fg-play.fg-phone .fg-play__size { order: 2; margin: 0 auto; }
 .fg-play.fg-phone .fg-play__size { flex: 1 1 0; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
 .fg-play.fg-phone .fg-play__stage:not(.is-folded) .fg-play__size, .fg-play.fg-phone .fg-play__stage.is-folded .fg-play__zoomgroup { display: none; }

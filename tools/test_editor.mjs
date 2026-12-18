@@ -4295,7 +4295,9 @@ print("written")
       play: box(".fg-play"), bar: box(".fg-play__bar"), picture: box(".fg-play__picture"), caption: box(".fg-play__caption"), tab: box(".fg-play__tab"),
       editor: box(".fg-play__editor"), code: box(".fg-play__code"), blocks: box(".fg-play__blocks"), hint: box(".fg-play__readhint"), sheet: box(".fg-console") };
   });
-  const canvasChip = (page) => page.locator(".fg-play__canvaschip");
+  // the canvas's size, from its three icons (S-434): "min", "normal" or "max"
+  const canvasView = (page) => page.locator(".fg-play__canvaschip").getAttribute("data-view");
+  const canvasButton = (page, name) => page.getByRole("button", { name, exact: true });
   const sheetChip = (page) => page.locator(".fg-play__sheetchip");
   const showsBlocks = (page) => page.waitForFunction(() => [...document.querySelectorAll(".fg-play__view")].some((b) => b.textContent === "Blocks"
     && b.getAttribute("aria-pressed") === "true"), null, { timeout: 90000 })
@@ -4349,7 +4351,7 @@ print("written")
     return seen.join("; ");
   });
 
-  await check(115, "the canvas folds: ▴ Canvas folds it and gives the room to the code, ▾ Canvas brings it back, Run unfolds it, the fold is kept while the page is open, and the zoom is in the thin line (BF-D-050)", async () => {
+  await check(115, "the canvas folds: Minimise folds it and gives the room to the code, Restore brings it back, Run unfolds it, the fold is kept while the page is open, and the zoom is in the thin line (BF-D-050)", async () => {
     const seen = [];
     for (const size of SIZES) {
       const where = await phoneContext(size);
@@ -4357,8 +4359,7 @@ print("written")
         const page = await openPhone(where);
         await page.addStyleTag({ content: "body { margin: 0; }" });
         await clearDrafts(page);
-        const chip = canvasChip(page);
-        assert((await chip.innerText()) === "▴ Canvas" && (await chip.getAttribute("aria-expanded")) === "true", `the chip says "${await chip.innerText()}"`);
+        assert((await canvasView(page)) === "normal" && (await canvasButton(page, "Restore the canvas").isDisabled()), `the canvas is "${await canvasView(page)}"`);
         const open = await geometry(page);
         assert(open.picture.height > 100 && open.caption.height <= 64, `the canvas is ${Math.round(open.picture.height)}px and the thin line ${Math.round(open.caption.height)}px`);
         // the zoom is in the thin line, with targets of 40 px
@@ -4376,9 +4377,9 @@ print("written")
         assert((await page.locator(".fg-play__zoomfit").getAttribute("aria-pressed")) === "true", "Fit did not come back");
         await noSidewaysScroll(page, size.width, "the thin line");
 
-        await chip.tap();
+        await canvasButton(page, "Minimise the canvas").tap();
         const folded = await geometry(page);
-        assert((await chip.innerText()) === "▾ Canvas" && (await chip.getAttribute("aria-expanded")) === "false", `the folded chip says "${await chip.innerText()}"`);
+        assert((await canvasView(page)) === "min" && (await canvasButton(page, "Minimise the canvas").isDisabled()), `the folded canvas is "${await canvasView(page)}"`);
         assert(!(await page.locator(".fg-play__picture").isVisible()), "the canvas shows folded");
         assert(folded.editor.height >= open.editor.height + open.picture.height - 4, `the editor went from ${Math.round(open.editor.height)} to ${Math.round(folded.editor.height)}px with a canvas of ${Math.round(open.picture.height)}px`);
         assert(Math.abs(folded.editor.bottom - folded.inner.height) < 1.5 && folded.scrolling.height <= folded.inner.height + 1, "the folded screen does not hold still");
@@ -4391,19 +4392,19 @@ print("written")
         const other = await page.evaluate(() => [...document.querySelectorAll(".fg-play__choose option")].find((o) => o.value !== document.querySelector(".fg-play__choose").value && o.value.includes("_")).value);
         await page.locator(".fg-play__choose").selectOption(other);
         await page.waitForFunction((id) => document.querySelector(".fg-play__choose").value === id, other);
-        assert((await chip.innerText()) === "▾ Canvas", "another example unfolded the canvas");
+        assert((await canvasView(page)) === "min", "another example unfolded the canvas");
         // Run (the bar's) unfolds it
         await page.getByRole("button", { name: "Run", exact: true }).tap();
-        assert((await chip.innerText()) === "▴ Canvas" && (await page.locator(".fg-play__picture").isVisible()), "Run did not unfold the canvas");
+        assert((await canvasView(page)) === "normal" && (await page.locator(".fg-play__picture").isVisible()), "Run did not unfold the canvas");
         await page.getByRole("button", { name: "Stop", exact: true }).tap();
         // the editing strip's Run unfolds it too, and a folded canvas is still the strip's thumbnail
-        await chip.tap();
+        await canvasButton(page, "Minimise the canvas").tap();
         await page.getByRole("button", { name: "Edit", exact: true }).tap();
         const strip = await page.locator(".fg-play__frame").boundingBox();
         assert(strip && strip.y < 60 && strip.width > 40, `the thumbnail is missing while editing with a folded canvas: ${JSON.stringify(strip)}`);
         await page.getByRole("button", { name: "▶ Run", exact: true }).tap();
         await page.getByRole("button", { name: "Done", exact: true }).tap();
-        assert((await chip.innerText()) === "▴ Canvas", "the editing strip's Run did not unfold the canvas");
+        assert((await canvasView(page)) === "normal", "the editing strip's Run did not unfold the canvas");
         seen.push(`${size.width}x${size.height}: editor ${Math.round(open.editor.height)} to ${Math.round(folded.editor.height)}px`);
         await page.close();
       } finally {
@@ -4421,30 +4422,122 @@ print("written")
         const page = await openPhone(where);
         await page.addStyleTag({ content: "body { margin: 0; }" });
         await clearDrafts(page);
-        const chip = canvasChip(page);
-        assert((await chip.innerText()) === "▴ Canvas", "the canvas does not start unfolded in Code");
+        assert((await canvasView(page)) === "normal", "the canvas does not start unfolded in Code");
         await page.getByRole("button", { name: "Blocks", exact: true }).tap();
         await showsBlocks(page);
-        assert((await chip.innerText()) === "▾ Canvas" && !(await page.locator(".fg-play__picture").isVisible()), "the canvas is not folded in Blocks");
+        assert((await canvasView(page)) === "min" && !(await page.locator(".fg-play__picture").isVisible()), "the canvas is not folded in Blocks");
         await sleep(500);
         const g = await geometry(page);
         assert(g.blocks.height > 250 && Math.abs(g.blocks.bottom - g.inner.height) < 1.5, `the blocks are ${Math.round(g.blocks.top)} to ${Math.round(g.blocks.bottom)} on a screen ${g.inner.height} tall`);
         assert(g.scrolling.height <= g.inner.height + 1, "the page scrolls in Blocks");
         await shot(page, `phone_${size.width}x${size.height}_4_blocks_folded.png`);
         await page.getByRole("button", { name: "Code", exact: true }).tap();
-        assert((await chip.innerText()) === "▴ Canvas" && (await page.locator(".fg-play__picture").isVisible()), "Code did not bring the canvas back");
+        assert((await canvasView(page)) === "normal" && (await page.locator(".fg-play__picture").isVisible()), "Code did not bring the canvas back");
         // folded before the blocks: folded after
-        await chip.tap();
+        await canvasButton(page, "Minimise the canvas").tap();
         await page.getByRole("button", { name: "Blocks", exact: true }).tap();
         await showsBlocks(page);
         await page.getByRole("button", { name: "Code", exact: true }).tap();
-        assert((await chip.innerText()) === "▾ Canvas", "Code unfolded a canvas that was folded before the blocks");
+        assert((await canvasView(page)) === "min", "Code unfolded a canvas that was folded before the blocks");
         // Run in the blocks unfolds it, and the view stays blocks
         await page.getByRole("button", { name: "Blocks", exact: true }).tap();
         await showsBlocks(page);
         await page.getByRole("button", { name: "Run", exact: true }).tap();
-        assert((await chip.innerText()) === "▴ Canvas", "Run did not unfold the canvas in Blocks");
+        assert((await canvasView(page)) === "normal", "Run did not unfold the canvas in Blocks");
         seen.push(`${size.width}x${size.height}: blocks ${Math.round(g.blocks.height)}px tall`);
+        await page.close();
+      } finally {
+        await where.close();
+      }
+    }
+    return seen.join("; ");
+  });
+
+  const TAP_SKETCH = "import funground as f\n\n\ndef setup():\n    f.size(200, 100)\n    print(\"ready\")\n\n\ndef draw():\n    f.background(\"gold\")\n\n\ndef mouse_pressed():\n    print(f\"tap {round(f.mouse_x)} {round(f.mouse_y)}\")\n\n\nf.run()\n";
+  await check(155, "full screen on a phone (S-434): the canvas has three sizes and the icon for the one it has is greyed out; Full screen fills the screen with the sketch and a touch lands where it was made; the phone's Back, Restore and Minimise come back", async () => {
+    const seen = [];
+    const greyed = (page) => page.evaluate(() => [...document.querySelectorAll(".fg-play__viewbtn")].map((b) => (b.disabled ? b.dataset.view : "")).join(""));
+    const covers = (page) => page.evaluate(() => {
+      const r = document.querySelector(".fg-play__stage").getBoundingClientRect();
+      return r.top <= 1 && r.left <= 1 && r.width >= innerWidth - 1 && r.height >= innerHeight - 1;
+    });
+    const toView = (page, view) => page.waitForFunction((v) => document.querySelector(".fg-play__canvaschip").dataset.view === v, view, { timeout: 5000 });
+    for (const size of SIZES) {
+      const where = await phoneContext(size);
+      try {
+        const page = await openPhone(where);
+        await page.addStyleTag({ content: "body { margin: 0; }" });
+        await clearDrafts(page);
+        assert((await greyed(page)) === "normal", `greyed out at the start: "${await greyed(page)}"`);
+        const open = await geometry(page);
+        for (const name of ["Minimise the canvas", "Restore the canvas", "Canvas full screen"]) {
+          const b = await canvasButton(page, name).boundingBox();
+          assert(b && b.width >= 40 && b.height >= 40 && b.y >= open.caption.top - 1 && b.y + b.height <= open.caption.bottom + 1, `${name} is not a 40 px target in the thin line: ${JSON.stringify(b)}`);
+        }
+        await noSidewaysScroll(page, size.width, "the thin line with the three sizes");
+        await typeCode(page, TAP_SKETCH);
+        await page.getByRole("button", { name: "Run", exact: true }).tap();
+        // the sketch is running when it has said "ready" (Python can take a while to start)
+        await page.waitForFunction(() => document.querySelector(".fg-play__sheetcount")?.textContent === "1", null, { timeout: 40000 });
+        await sleep(300);
+        const small = await page.locator(".fg-play__frame").boundingBox();
+        // first, at the ordinary size: a touch reaches the sketch (the count goes to 2)
+        await page.touchscreen.tap(small.x + small.width * 0.25, small.y + small.height * 0.75);
+        await page.waitForFunction(() => document.querySelector(".fg-play__sheetcount")?.textContent === "2", null, { timeout: 15000 })
+          .catch(() => { throw new Error("a touch at the ordinary size did not reach the sketch either"); });
+
+        // Full screen: the stage covers the screen, the sketch is larger, and the address is still Play's
+        const address = page.url();
+        await canvasButton(page, "Canvas full screen").tap();
+        await toView(page, "max");
+        await sleep(400);
+        assert(await covers(page), "full screen does not cover the screen");
+        assert((await greyed(page)) === "max", `greyed out in full screen: "${await greyed(page)}"`);
+        const big = await page.locator(".fg-play__frame").boundingBox();
+        assert(big.width >= size.width - 32 && big.width > small.width * 1.3, `the sketch is ${Math.round(big.width)}px wide in full screen, ${Math.round(small.width)}px before, on a ${size.width}px screen`);
+        await shot(page, `phone_${size.width}x${size.height}_5_full_screen.png`);
+        // the sketch fills its frame: the scaled iframe's box is the frame's
+        const fill = await page.evaluate(() => {
+          const frame = document.querySelector(".fg-play__frame"), iframe = frame.querySelector("iframe");
+          const a = frame.getBoundingClientRect(), b = iframe.getBoundingClientRect();
+          return { frame: [a.width, a.height].map(Math.round), iframe: [b.width, b.height].map(Math.round), transform: iframe.style.transform,
+                   size: [iframe.style.width, iframe.style.height], computed: getComputedStyle(iframe).transform, inner: [iframe.clientWidth, iframe.clientHeight] };
+        });
+        assert(Math.abs(fill.iframe[0] - fill.frame[0]) <= 4 && Math.abs(fill.iframe[1] - fill.frame[1]) <= 4, `the sketch does not fill its frame in full screen: ${JSON.stringify(fill)}`);
+
+        // a touch lands where it was made: a quarter across and three quarters down is (50, 75) of 200 x 100
+        await page.touchscreen.tap(big.x + big.width * 0.25, big.y + big.height * 0.75);
+        await page.waitForFunction(() => document.querySelector(".fg-play__sheetcount")?.textContent === "3", null, { timeout: 15000 });
+        await sheetChip(page).tap();
+        const said = (await page.locator(".fg-console").innerText()).match(/tap (\d+) (\d+)\s*$/);
+        assert(said && Math.abs(+said[1] - 50) <= 2 && Math.abs(+said[2] - 75) <= 2, `the touch landed at ${said ? said.slice(1).join(", ") : "nothing"}, not 50, 75`);
+        await page.getByRole("button", { name: "Close", exact: true }).tap();
+        assert(await covers(page), "closing Output left full screen");
+
+        // the phone's Back leaves full screen, not Play
+        await page.goBack();
+        await toView(page, "normal");
+        assert(page.url() === address && !(await covers(page)), `Back went to ${page.url()}`);
+        assert((await page.locator(".fg-play__frame").boundingBox()).width <= small.width + 1, "the sketch did not come back to its size");
+        // Restore and Minimise leave it too, and take full screen's entry off the history
+        await canvasButton(page, "Canvas full screen").tap();
+        await toView(page, "max");
+        await canvasButton(page, "Restore the canvas").tap();
+        await toView(page, "normal");
+        await page.waitForFunction(() => !history.state?.fgCanvasMax, null, { timeout: 5000 });
+        await canvasButton(page, "Canvas full screen").tap();
+        await toView(page, "max");
+        await canvasButton(page, "Minimise the canvas").tap();
+        await toView(page, "min");
+        await page.waitForFunction(() => !history.state?.fgCanvasMax, null, { timeout: 5000 });
+        assert(!(await page.locator(".fg-play__picture").isVisible()) && (await greyed(page)) === "min", "Minimise from full screen did not fold the canvas");
+        // and from minimised, full screen opens straight away
+        await canvasButton(page, "Canvas full screen").tap();
+        await toView(page, "max");
+        assert(await covers(page), "full screen from minimised does not cover the screen");
+        await page.goBack();
+        await toView(page, "normal");
+        seen.push(`${size.width}x${size.height}: ${Math.round(small.width)} to ${Math.round(big.width)}px wide, touch at ${said.slice(1).join(", ")}`);
         await page.close();
       } finally {
         await where.close();

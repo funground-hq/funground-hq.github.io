@@ -398,9 +398,25 @@ const fab = element("button", { class: "fg-play__fab", type: "button", "aria-lab
 
 // Play on a phone (BF-15): what only a phone shows. play.css hides each of these on any other screen (.fg-play__phoneonly).
 // The bar's Focus is the camera's (D-155, D-156): it shows only while the camera control does, and opens it under the picture.
-// The thin line under the canvas (BF-D-050): the chip that folds the canvas, and the chip that opens the Output sheet with its count.
-const canvasChip = element("button", { class: "fg-play__chip fg-play__phoneonly fg-play__canvaschip", type: "button", "aria-expanded": "true",
-  title: "Fold the canvas away to give the code the room" }, "▴ Canvas");
+// The thin line under the canvas (BF-D-050): the canvas's three sizes, and the chip that opens the Output sheet with its count.
+// The three sizes (S-434; maintainer, 19 Dec): minimise (the canvas folds away), restore (the canvas above the code) and full screen
+// (the sketch fills the phone's screen). All three icons are always there and the one for the size the canvas has now is greyed out,
+// so two can be pressed. The icons are the Mac's, which say what they do: a bar, two arrows pointing in, two arrows pointing out.
+const CANVAS_ICONS = {
+  min: '<path d="M3 8h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  normal: '<path d="M7.5 7.5H2.5L7.5 2.5ZM8.5 8.5H13.5L8.5 13.5Z" fill="currentColor"/>',
+  max: '<path d="M2.5 2.5H8.5L2.5 8.5ZM13.5 13.5H7.5L13.5 7.5Z" fill="currentColor"/>',
+};
+function canvasSizeButton(view, label, title) {
+  const button = element("button", { class: "fg-play__viewbtn", type: "button", "data-view": view, "aria-label": label, title });
+  button.innerHTML = `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">${CANVAS_ICONS[view]}</svg>`;
+  return button;
+}
+const canvasMin = canvasSizeButton("min", "Minimise the canvas", "Minimise: fold the canvas away to give the code the room");
+const canvasRestore = canvasSizeButton("normal", "Restore the canvas", "Restore: the canvas above the code");
+const canvasMax = canvasSizeButton("max", "Canvas full screen", "Full screen: the sketch fills the screen");
+const canvasSizes = element("span", { class: "fg-play__chip fg-play__phoneonly fg-play__canvaschip", role: "group", "aria-label": "Canvas",
+  "data-view": "normal" }, canvasMin, canvasRestore, canvasMax);
 const sheetCount = element("span", { class: "fg-play__sheetcount", hidden: "" });
 const sheetChip = element("button", { class: "fg-play__chip fg-play__phoneonly fg-play__sheetchip", type: "button", "aria-expanded": "false",
   title: "What the sketch printed" }, "Output", sheetCount);
@@ -461,7 +477,7 @@ const fileForm = element("form", { class: "fg-play__fileform", hidden: "" }, fil
 const stage = element("div", { class: "fg-play__stage" },
   outputSheet,
   picture,
-  element("div", { class: "fg-play__caption" }, canvasChip, sizeText,
+  element("div", { class: "fg-play__caption" }, canvasSizes, sizeText,
     element("span", { class: "fg-play__tools" },
       element("span", { class: "fg-play__zoom fg-play__zoomgroup", role: "group", "aria-label": "Zoom" }, zoomOut, zoomFit, zoomIn),
       element("span", { class: "fg-play__zoom" }, savePicture), focusControl),
@@ -931,6 +947,8 @@ function fitScale() {
   const roomX = picture.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 8;
   const roomY = picture.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - 8;
   const { width, height } = sketchSize;
+  // Full screen on a phone (S-434): the sketch fills the room it has, larger than 1:1 when it is small.
+  if (isPhone && canvasMaxed) return Math.max(Math.min(roomX / width, roomY / height), 0.1);
   let scale = Math.min(1, roomX / width);
   if (!phone.matches && !isPhone && roomY > 0) scale = Math.min(scale, roomY / height);
   // A phone held sideways (S-311): the page scrolls, but a picture taller than the screen cannot be seen whole, so the picture is
@@ -2984,14 +3002,55 @@ let foldedBeforeBlocks = null;              // the canvas as it was when the blo
 let sheetOpen = false;
 let sheetLines = 0;                         // lines printed since the sheet was last open: the number on its chip
 
+let canvasMaxed = false;                    // full screen (S-434): the sketch fills the phone's screen; never kept
+
+// The canvas's size shows in its three icons: the one for the size it has now is greyed out.
+function showCanvasSize() {
+  const view = canvasMaxed ? "max" : canvasFolded ? "min" : "normal";
+  canvasSizes.dataset.view = view;
+  for (const button of [canvasMin, canvasRestore, canvasMax]) {
+    const now = button.dataset.view === view;
+    button.disabled = now;
+    button.setAttribute("aria-pressed", String(now));
+  }
+}
+
 function setCanvasFolded(folded) {
+  if (folded) setCanvasMax(false);
   canvasFolded = folded;
   stage.classList.toggle("is-folded", folded);
-  canvasChip.textContent = folded ? "▾ Canvas" : "▴ Canvas";
-  canvasChip.setAttribute("aria-expanded", String(!folded));
-  canvasChip.title = folded ? "Show the canvas" : "Fold the canvas away to give the code the room";
+  showCanvasSize();
 }
-canvasChip.addEventListener("click", () => setCanvasFolded(!canvasFolded));
+
+// Full screen (S-434): the stage covers Play (play.css, .fg-canvasmax) and the picture is fitted to all of it, larger than 1:1 if it
+// fits. Where the phone allows it, the browser's own full screen hides its bars too. The way back is Restore or Minimise, or the
+// phone's Back: full screen adds an entry to the history, so Back leaves full screen and not Play, and any other way out takes that
+// entry off again. Leaving the browser's full screen (Back on some phones does only that) leaves Play's as well.
+function setCanvasMax(on) {
+  if (on === canvasMaxed) return;
+  canvasMaxed = on;
+  if (on) {
+    canvasFolded = false;
+    stage.classList.remove("is-folded");
+  }
+  play.classList.toggle("fg-canvasmax", on);
+  showCanvasSize();
+  if (on) {
+    history.pushState({ fgCanvasMax: true }, "");
+    document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
+  } else {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if (history.state?.fgCanvasMax) history.back();
+  }
+  fitPicture();
+}
+window.addEventListener("popstate", () => setCanvasMax(false));
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) setCanvasMax(false); });
+
+canvasMin.addEventListener("click", () => setCanvasFolded(true));
+canvasRestore.addEventListener("click", () => { setCanvasMax(false); setCanvasFolded(false); });
+canvasMax.addEventListener("click", () => setCanvasMax(true));
+showCanvasSize();
 
 function showSheetChip() {
   sheetCount.hidden = sheetLines === 0;
@@ -3172,7 +3231,10 @@ function showPhone() {
   const now = phoneScreen();
   if (now === isPhone) return;
   isPhone = now;
-  if (!isPhone) showEditing(false);
+  if (!isPhone) {
+    showEditing(false);
+    setCanvasMax(false);
+  }
   play.classList.toggle("fg-phone", isPhone);
   showSheet(false);
   placeLinesOption();
