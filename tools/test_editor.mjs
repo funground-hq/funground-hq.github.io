@@ -4061,7 +4061,7 @@ print("written")
 
   // ---- Play on a phone (BF-15, BF-D-049): a screen whose narrow side is under 600px is a phone
   const SIZES = [{ width: 390, height: 844 }, { width: 360, height: 720 }];
-  const phoneContext = (viewport) => newContext({ viewport, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const phoneContext = (viewport, deviceScaleFactor = 2) => newContext({ viewport, isMobile: true, hasTouch: true, deviceScaleFactor });
   const openPhone = async (where) => {
     const page = await where.newPage();
     watch(page);
@@ -4463,7 +4463,10 @@ print("written")
     });
     const toView = (page, view) => page.waitForFunction((v) => document.querySelector(".fg-play__canvaschip").dataset.view === v, view, { timeout: 5000 });
     for (const size of SIZES) {
-      const where = await phoneContext(size);
+      // Pixel ratio 1: at 2, headless Chrome's phone emulation gives the preview (another site, so its own process) half its width
+      // and height, draws the sketch in a quarter of its frame and loses the touches. Measured 19 Dec: right at 1, and right at 2
+      // with the preview kept in the page's process, so it is the emulation and not Play.
+      const where = await phoneContext(size, 1);
       try {
         const page = await openPhone(where);
         await page.addStyleTag({ content: "body { margin: 0; }" });
