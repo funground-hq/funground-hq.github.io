@@ -21,6 +21,10 @@ Eight learning paths, each with three rungs. Each cell says what the learner mak
 | Talk to a board | [A board that answers your notes](talk-to-a-board/curious-30-minutes.md). Live site | [A doorbell, a counter, a pencil knob](talk-to-a-board/tinkerer-3-hours.md). Live site; six steps new | [Your own controller](talk-to-a-board/maker-3-days.md). New draft |
 | Learn to code | [A circle that follows you](learn-to-code/curious-30-minutes.md). Live site | [Six small things, ending in a night sky](learn-to-code/tinkerer-3-hours.md). Live site | [A scene of your own](learn-to-code/maker-3-days.md). New draft, on an assumption |
 
+## After the rungs
+
+- **Creative coding, 3 weeks:** [week 1](creative-coding/three-weeks/week-1.md), [week 2](creative-coding/three-weeks/week-2.md), [week 3](creative-coding/three-weeks/week-3.md)
+
 ## For the reviewer
 
 - Each path's outline, course design, checks and review are in the repository: [ux/courses](https://github.com/funground-hq/funground-product/blob/main/ux/courses/).

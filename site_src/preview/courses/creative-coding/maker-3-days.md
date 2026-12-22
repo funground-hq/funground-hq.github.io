@@ -410,4 +410,4 @@ Before you send it on or post it online, read [Sharing your work](https://fungro
 
 **You can now:** plan a piece before coding it, build it in parts, put words on the canvas, compare versions, save your work, and say how your code makes the picture.
 
-**Next:** the 3-week step is a story of your own, as an illustrated book or an animation. It is not written yet. Until it is, [Creative practice with funground, lesson 8](https://funground-hq.github.io/course/08_poster_systems/) turns one poster into a family of posters.
+**Next:** [3 weeks · a story you tell in pictures](three-weeks/week-1.md). You tell a small story of your own in pages, as a book you can print, a story that moves, or both. It is a draft, like this page. If you would rather stay with posters, [Creative practice with funground, lesson 8](https://funground-hq.github.io/course/08_poster_systems/) turns one poster into a family of posters.
