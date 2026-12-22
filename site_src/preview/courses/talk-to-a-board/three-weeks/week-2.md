@@ -7,7 +7,7 @@ title: "Talk to a board · 3 weeks · an instrument that can teach its own tune"
 
 > **Preview on the test site only.** A draft for the founder's review. Not tried with learners, and not on the real site. [All course drafts](../../index.md).
 >
-> **For the reviewer:** all of this is NEW. **Nothing here was tried on a real Uno, opened in a browser, or heard.** Steps 16, 17 and 19 are wiring that no live lesson has, and are marked. What was read and run is in [checks](https://github.com/funground-hq/funground-product/blob/main/ux/courses/talk-to-a-board/three-weeks/checks.md).
+> **For the reviewer:** all of this is NEW. **Nothing here was tried on a real Uno, opened in a browser, or heard.** Steps 16, 17 and 19 are wiring that no live lesson has, and are marked. What was read and run is in checks.
 
 # Talk to a board · 3 weeks · an instrument that can teach its own tune
 

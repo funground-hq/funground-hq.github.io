@@ -7,7 +7,7 @@ title: "Circuits · 3 weeks · a minder: a gadget that keeps watch for you"
 
 > **Preview on the test site only.** A draft for the founder's review. Not tried with learners, and not on the real site. [All course drafts](../../index.md).
 
-> **For the reviewer.** Circuits is on the **test site only**. On 22 December 2026 an automated browser opened the five Play links, and each ran. Dragging a slider and holding a button in Play are not reported. All code was also run on a computer without a window. [checks.md](https://github.com/funground-hq/funground-product/blob/main/ux/courses/circuits/three-weeks/checks.md) has the detail.
+> **For the reviewer.** Circuits is on the **test site only**. On 22 December 2026 an automated browser opened the five Play links, and each ran. Dragging a slider and holding a button in Play are not reported. All code was also run on a computer without a window. checks.md has the detail.
 
 # Circuits · 3 weeks · a minder: a gadget that keeps watch for you
 

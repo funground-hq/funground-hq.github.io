@@ -6,7 +6,7 @@ search:
 
 # Course drafts: a preview
 
-> **Preview on the test site only.** These are drafts for the founder's review. They have not been tried with learners or on a phone, and they are not on the real site. The pages are copies: their source is the `funground-product` repository, in `ux/courses/`.
+> **Preview on the test site only.** These are drafts for the founder's review. They have not been tried with learners or on a phone, and they are not on the real site. The pages are copies: do not edit them here.
 
 Eight learning paths, each with three rungs. Each cell says what the learner makes and where the content it builds on is today. Open a cell to read the draft as a learner would.
 
@@ -33,6 +33,5 @@ Eight learning paths, each with three rungs. Each cell says what the learner mak
 
 ## For the reviewer
 
-- Each path's outline, course design, checks and review are in the repository: [ux/courses](https://github.com/funground-hq/funground-product/blob/main/ux/courses/).
-- What was run in a browser: [the Play link check of 22 December 2026](https://github.com/funground-hq/funground-product/blob/main/ux/courses/play-link-check-2026-12-22.md).
+- Each path's outline, course design, checks and review are kept with the drafts' source, and so is "the link check" that some pages mention: what was run in a browser on 22 December 2026.
 - Notes headed "For the reviewer" inside a page are for you, not for learners.
