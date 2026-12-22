@@ -29,7 +29,7 @@ The shape, the size, the word, raised or pressed letters, a hole or no hole, and
 
 **Time:** three sittings on three days, about 70, 80 and 60 minutes.
 
-> Solids are on the test site only. They are not on the real site yet. The "Open it" link goes to Play on the test site and was opened and run in the test site's Play on 22 December 2026, on a computer, by an automated browser (see [the link check](https://github.com/funground-hq/funground-product/blob/main/ux/courses/play-link-check-2026-12-22.md)). What is said about Play's File menu, Output and saved files was read in Play's code, not tried. Nothing in this project has been printed yet.
+> Solids are on the test site only. They are not on the real site yet. The "Open it" link goes to Play on the test site and was opened and run in the test site's Play on 22 December 2026, on a computer, by an automated browser (see the link check). What is said about Play's File menu, Output and saved files was read in Play's code, not tried. Nothing in this project has been printed yet.
 
 Each day is one turn of the same loop: **look, predict, make, compare, choose, extend.**
 
@@ -248,4 +248,6 @@ f.run()
 
 **You can now:** plan an object from measurements, build it, put a word on it, read a print check, and save a file for a printer. You can say how your code makes your tag.
 
-**Next:** these pages are also on the test site only. Where a page asks you to install something, use its "Open in Play" link: the install does not work yet. To design a cup and test it, see [the ladder: one cup, three rungs](https://funground-hq-test.github.io/new/solids/ladder/). To make parts that fit together, see [a phone stand in parts that fit](https://funground-hq-test.github.io/new/solids/shape_to_print/3_days/).
+**Next:** [3 weeks · a box with a lid, made to fit something of yours](three-weeks/week-1.md). You design a tray for one thing you own and a lid that fits the tray, over nine sittings. It is a draft, like this page.
+
+**More to try:** these pages are also on the test site only. Where a page asks you to install something, use its "Open in Play" link: the install does not work yet. To design a cup and test it, see [the ladder: one cup, three rungs](https://funground-hq-test.github.io/new/solids/ladder/). To make parts that fit together, see [a phone stand in parts that fit](https://funground-hq-test.github.io/new/solids/shape_to_print/3_days/).

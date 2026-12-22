@@ -7,7 +7,7 @@ title: "Circuits · Maker · 3 days"
 
 > **Preview on the test site only.** A draft for the founder's review. Not tried with learners, and not on the real site. [All course drafts](../index.md).
 
-> **For the reviewer: what runs in Play today.** Circuits is on the **test site only**, and not on PyPI. The starter sketch below has a link that carries its code to the test site's Play. Play's own code says it loads the circuits library for any sketch that imports it, and it does: the link was opened and run in the test site's Play on 22 December 2026, on a computer, by an automated browser (see [the link check](https://github.com/funground-hq/funground-product/blob/main/ux/courses/play-link-check-2026-12-22.md)). Both sliders, the button card and "level 0" appeared. Dragging the sliders and holding the button were not tried. The printed case on day 3 is optional: it needs the install, the Solids path, a 3D printer and real parts. The starter and every recipe were run on a computer with the simulator built from the repository.
+> **For the reviewer: what runs in Play today.** Circuits is on the **test site only**, and not on PyPI. The starter sketch below has a link that carries its code to the test site's Play. Play's own code says it loads the circuits library for any sketch that imports it, and it does: the link was opened and run in the test site's Play on 22 December 2026, on a computer, by an automated browser (see the link check). Both sliders, the button card and "level 0" appeared. Dragging the sliders and holding the button were not tried. The printed case on day 3 is optional: it needs the install, the Solids path, a 3D printer and real parts. The starter and every recipe were run on a computer with the simulator built from the repository.
 
 # Circuits · Maker · 3 days
 
@@ -289,4 +289,6 @@ Put the body, the card and the running bench side by side, and show them to some
 
 **You can now:** take a small gadget from an idea to a simulation you can show. You can choose what it senses, write its rules, test it against what it should do, check it is safe, and say which parts of your work are simulated and which are real.
 
-**Next:** go deeper with the same parts in the circuits lessons on the test site: [Dimming with PWM](https://funground-hq-test.github.io/new/circuits/10_dimming_with_pwm/), [Power and safety](https://funground-hq-test.github.io/new/circuits/15_power_and_safety/) and [Is my program right?](https://funground-hq-test.github.io/new/circuits/13_is_my_program_right/). Those lessons need funground installed on a computer. Or give your light a printed body with the Solids path.
+**Next:** [3 weeks · a minder: a gadget that keeps watch for you](three-weeks/week-1.md). It senses more than one thing, decides, and acts with a light, a motor and words on a small screen. It is a draft, like this page, and it is simulated to the end.
+
+**More to try:** go deeper with the same parts in the circuits lessons on the test site: [Dimming with PWM](https://funground-hq-test.github.io/new/circuits/10_dimming_with_pwm/), [Power and safety](https://funground-hq-test.github.io/new/circuits/15_power_and_safety/) and [Is my program right?](https://funground-hq-test.github.io/new/circuits/13_is_my_program_right/). Those lessons need funground installed on a computer. Or give your light a printed body with the Solids path.

@@ -17,7 +17,7 @@ title: "Solids · Tinkerer · 3 hours"
 
 **Keeping your work:** a sketch you opened from a link is not kept for long. To keep one, open **File** in Play and choose **Keep as my sketch**. Play keeps it in this browser, under "My sketches", and calls it "Shared sketch". Choose **File**, **Rename** to give it a name. **File**, **Duplicate** makes a copy and opens the copy, so you can change the copy and still have the first one. On a computer you share, also choose **File**, **Download .py**.
 
-> Solids are on the test site only. They are not on the real site yet. The "Open it" links go to Play on the test site and hold the code shown here. They were opened and run in the test site's Play on 22 December 2026, on a computer, by an automated browser (see [the link check](https://github.com/funground-hq/funground-product/blob/main/ux/courses/play-link-check-2026-12-22.md)). What is said about Play's File menu was read in Play's code, not tried.
+> Solids are on the test site only. They are not on the real site yet. The "Open it" links go to Play on the test site and hold the code shown here. They were opened and run in the test site's Play on 22 December 2026, on a computer, by an automated browser (see the link check). What is said about Play's File menu was read in Play's code, not tried.
 
 There are 16 steps in five parts. Take a break between parts. Every step follows the same loop: **look, predict, make, compare, choose, extend.** In a step, "Guess first" is where you predict, and "Look and choose" is where you compare and choose.
 
