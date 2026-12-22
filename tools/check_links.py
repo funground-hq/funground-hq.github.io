@@ -47,7 +47,8 @@ def page_links(docs: Path, page: Path) -> list[str]:
 
 
 # Pages with no file to edit (S-391): made from docstrings, or written by assemble.py itself.
-NO_EDIT = ("reference/API.md", "reference/api/", "gallery/index.md")
+NO_EDIT = ("reference/API.md", "reference/api/", "gallery/index.md",
+           "preview/")       # preview pages are copies made in another repository (see assemble.py)
 
 
 def edit_problems(docs: Path, funground: Path | None) -> list[str]:
