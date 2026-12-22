@@ -248,4 +248,6 @@ f.run()
 
 **You can now:** plan an object from measurements, build it, put a word on it, read a print check, and save a file for a printer. You can say how your code makes your tag.
 
-**Next:** these pages are also on the test site only. Where a page asks you to install something, use its "Open in Play" link: the install does not work yet. To design a cup and test it, see [the ladder: one cup, three rungs](https://funground-hq-test.github.io/new/solids/ladder/). To make parts that fit together, see [a phone stand in parts that fit](https://funground-hq-test.github.io/new/solids/shape_to_print/3_days/).
+**Next:** [3 weeks · a box with a lid, made to fit something of yours](three-weeks/week-1.md). You design a tray for one thing you own and a lid that fits the tray, over nine sittings. It is a draft, like this page.
+
+**More to try:** these pages are also on the test site only. Where a page asks you to install something, use its "Open in Play" link: the install does not work yet. To design a cup and test it, see [the ladder: one cup, three rungs](https://funground-hq-test.github.io/new/solids/ladder/). To make parts that fit together, see [a phone stand in parts that fit](https://funground-hq-test.github.io/new/solids/shape_to_print/3_days/).

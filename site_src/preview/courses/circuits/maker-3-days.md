@@ -289,4 +289,6 @@ Put the body, the card and the running bench side by side, and show them to some
 
 **You can now:** take a small gadget from an idea to a simulation you can show. You can choose what it senses, write its rules, test it against what it should do, check it is safe, and say which parts of your work are simulated and which are real.
 
-**Next:** go deeper with the same parts in the circuits lessons on the test site: [Dimming with PWM](https://funground-hq-test.github.io/new/circuits/10_dimming_with_pwm/), [Power and safety](https://funground-hq-test.github.io/new/circuits/15_power_and_safety/) and [Is my program right?](https://funground-hq-test.github.io/new/circuits/13_is_my_program_right/). Those lessons need funground installed on a computer. Or give your light a printed body with the Solids path.
+**Next:** [3 weeks · a minder: a gadget that keeps watch for you](three-weeks/week-1.md). It senses more than one thing, decides, and acts with a light, a motor and words on a small screen. It is a draft, like this page, and it is simulated to the end.
+
+**More to try:** go deeper with the same parts in the circuits lessons on the test site: [Dimming with PWM](https://funground-hq-test.github.io/new/circuits/10_dimming_with_pwm/), [Power and safety](https://funground-hq-test.github.io/new/circuits/15_power_and_safety/) and [Is my program right?](https://funground-hq-test.github.io/new/circuits/13_is_my_program_right/). Those lessons need funground installed on a computer. Or give your light a printed body with the Solids path.

@@ -332,5 +332,6 @@ A box that fits one thing you own, designed, measured and cut by you.
 
 ## Next
 
+- [3 weeks · a case for a real device, with a hole for every plug](three-weeks/week-1.md): the next step on this path. You measure a device you own, and make a case that it works inside. It is a draft, like this page.
 - [Talk to a board](https://funground-hq.github.io/learn/board/): the other half of Make it physical. A box is a good home for a board.
 - [Creative coding](https://funground-hq.github.io/learn/creative/): patterns and letters for the next lid.

@@ -258,7 +258,9 @@ Show your sketch to someone. Let them try to make it go wrong. Then say how it w
 
 **You can now:** teach a model by example, test it fairly, mend a mistake by changing its examples, and say what it cannot do.
 
-**Next:** see what several neurons can do together that one cannot, in [Many neurons working together](https://funground-hq.github.io/learn/ml/lemon-or-orange/network/). Or use a model that is ready-made: [Body as instrument](https://funground-hq.github.io/gallery/models/11_body_as_instrument/) and [Mirror puppet](https://funground-hq.github.io/gallery/models/15_mirror_puppet/) need a camera. The guide chapter [Models](https://funground-hq.github.io/guide/20_models/#test-what-you-taught) has a test you can build into a camera sketch.
+**Next:** [3 weeks · a game that reads your signs](three-weeks/week-1.md). You invent signs, draw them with the mouse, teach a reader to tell them apart, test it fairly, mend it, and build a game that other people play. It needs no camera. It is a draft, like this page.
+
+**More to try:** see what several neurons can do together that one cannot, in [Many neurons working together](https://funground-hq.github.io/learn/ml/lemon-or-orange/network/). Or use a model that is ready-made: [Body as instrument](https://funground-hq.github.io/gallery/models/11_body_as_instrument/) and [Mirror puppet](https://funground-hq.github.io/gallery/models/15_mirror_puppet/) need a camera. The guide chapter [Models](https://funground-hq.github.io/guide/20_models/#test-what-you-taught) has a test you can build into a camera sketch.
 
 ---
 

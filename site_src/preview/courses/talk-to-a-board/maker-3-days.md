@@ -313,7 +313,9 @@ For "it is switched on", write `board.send("LED 1" if on else "LED 0")` on the l
 
 **You made:** a controller of your own design, with a knob you drew, a button and a light, a sketch that it plays, and a card that says how it works.
 **You can now:** plan a piece, give a knob, a button and a light a job each, test and fix a circuit, and explain how your sketch and your board talk.
-**Next:** the other half of Make it physical is [Make it in 2D](https://funground-hq.github.io/learn/make-2d/), where a sketch becomes a box you cut from card. More board steps are listed as "Coming" on the [path page](https://funground-hq.github.io/learn/board/#coming).
+**Next:** [3 weeks · an instrument that can teach its own tune](three-weeks/week-1.md). Your switch and your pencil line become an instrument: a pluck plays a note, the pencil strip chooses it, and the sketch teaches a tune with the board's light. It is a draft, like this page, and it needs an adult.
+
+**More to try:** the other half of Make it physical is [Make it in 2D](https://funground-hq.github.io/learn/make-2d/), where a sketch becomes a box you cut from card. More board steps are listed as "Coming" on the [path page](https://funground-hq.github.io/learn/board/#coming).
 
 The three days add up to 210 minutes.
 

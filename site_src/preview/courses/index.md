@@ -24,6 +24,12 @@ Eight learning paths, each with three rungs. Each cell says what the learner mak
 ## After the rungs
 
 - **Creative coding, 3 weeks:** [week 1](creative-coding/three-weeks/week-1.md), [week 2](creative-coding/three-weeks/week-2.md), [week 3](creative-coding/three-weeks/week-3.md)
+- **Solids, 3 weeks:** [week 1](solids/three-weeks/week-1.md), [week 2](solids/three-weeks/week-2.md), [week 3](solids/three-weeks/week-3.md)
+- **Physics, 3 weeks:** [week 1](physics/three-weeks/week-1.md), [week 2](physics/three-weeks/week-2.md), [week 3](physics/three-weeks/week-3.md)
+- **Circuits, 3 weeks:** [week 1](circuits/three-weeks/week-1.md), [week 2](circuits/three-weeks/week-2.md), [week 3](circuits/three-weeks/week-3.md)
+- **Machine learning and AI, 3 weeks:** [week 1](machine-learning/three-weeks/week-1.md), [week 2](machine-learning/three-weeks/week-2.md), [week 3](machine-learning/three-weeks/week-3.md)
+- **Make it in 2D, 3 weeks:** [week 1](make-it-in-2d/three-weeks/week-1.md), [week 2](make-it-in-2d/three-weeks/week-2.md), [week 3](make-it-in-2d/three-weeks/week-3.md)
+- **Talk to a board, 3 weeks:** [week 1](talk-to-a-board/three-weeks/week-1.md), [week 2](talk-to-a-board/three-weeks/week-2.md), [week 3](talk-to-a-board/three-weeks/week-3.md)
 
 ## For the reviewer
 
