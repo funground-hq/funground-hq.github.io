@@ -76,8 +76,8 @@ FILES = [
 # tools/check_links.py. Pages generated from docstrings (the API reference) or by this script (the gallery index) have none.
 EDIT_SOURCES = HERE / "build" / "edit_sources.json"
 
-# Preview pages: drafts that only the test site may show (site_src/preview/). They are copies, written by
-# funground-product's ux/courses/tools/make_preview.py; their source is that repository, so they get no Edit button.
+# Preview pages: drafts that only the test site may show (site_src/preview/). They are copies, written by a
+# tool of the private repository that is their source, so they get no Edit button.
 # main() removes the folder from every build but these three: the test site's (its workflow runs in the organisation
 # funground-hq-test), a pull request's check (which publishes nothing), and a build that asks for it with
 # FUNGROUND_PREVIEW=1. So a release of the real site never has them, whatever commit of this repository it is built from.
