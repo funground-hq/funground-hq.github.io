@@ -40,6 +40,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import os
 import posixpath
 import re
 import shutil
@@ -74,6 +75,14 @@ FILES = [
 # Each page's true source, for its Edit button (S-391): written by assemble, read by tools/edit_links.py and checked by
 # tools/check_links.py. Pages generated from docstrings (the API reference) or by this script (the gallery index) have none.
 EDIT_SOURCES = HERE / "build" / "edit_sources.json"
+
+# Preview pages: drafts that only the test site may show (site_src/preview/). They are copies, written by
+# funground-product's ux/courses/tools/make_preview.py; their source is that repository, so they get no Edit button.
+# main() removes the folder from every build but these three: the test site's (its workflow runs in the organisation
+# funground-hq-test), a pull request's check (which publishes nothing), and a build that asks for it with
+# FUNGROUND_PREVIEW=1. So a release of the real site never has them, whatever commit of this repository it is built from.
+PREVIEW = "preview"
+TEST_SITE_OWNER = "funground-hq-test"
 GENERATED_SOURCES = ("docs/reference/API.md", "docs/reference/api/")
 
 # The browser runner's own files (funground-web runner/), named one by one; runtime/ is copied whole. A script the runner
@@ -124,11 +133,17 @@ def plan_copies(funground: Path) -> dict[str, str]:
     return copies
 
 
+def keeps_preview(env) -> bool:
+    """Whether this build may hold the preview pages: the test site's, a pull request's check, or one that asks for them."""
+    return (env.get("FUNGROUND_PREVIEW") == "1" or env.get("GITHUB_EVENT_NAME") == "pull_request"
+            or env.get("GITHUB_REPOSITORY", "").startswith(TEST_SITE_OWNER + "/"))
+
+
 def edit_sources(funground: Path, copies: dict[str, str]) -> dict[str, list[str]]:
     """{page on the site: [repository, path in it]} for every page that has a file to edit (S-391): the site's own pages
     (site_src/), the pages copied from funground, and each gallery page's example .py, whose docstring is its text."""
     sources = {page.relative_to(SITE_SRC).as_posix(): ["site", f"site_src/{page.relative_to(SITE_SRC).as_posix()}"]
-               for page in SITE_SRC.rglob("*.md")}
+               for page in SITE_SRC.rglob("*.md") if page.relative_to(SITE_SRC).parts[0] != PREVIEW}
     for source, page in copies.items():
         if source.endswith(".md") and not source.startswith(GENERATED_SOURCES):
             sources[page] = ["funground", source]
@@ -1128,6 +1143,9 @@ def main(argv: list[str]) -> int:
     if docs.exists():
         shutil.rmtree(docs)                              # always build from nothing
     shutil.copytree(SITE_SRC, docs)
+    preview = keeps_preview(os.environ)
+    if not preview and (docs / PREVIEW).exists():
+        shutil.rmtree(docs / PREVIEW)                    # drafts for the test site: never in a build of the real site
 
     copies = plan_copies(funground)
     link_map = dict(copies)
@@ -1148,7 +1166,7 @@ def main(argv: list[str]) -> int:
     add_search_meta(docs)
 
     print(f"copied {len(copies)} files, wrote {count} gallery pages, {playable} examples on the Play page, "
-          f"{counted} sketches counted for the add list -> {docs}")
+          f"{counted} sketches counted for the add list, preview pages {'kept' if preview else 'left out'} -> {docs}")
     return 0
 
 

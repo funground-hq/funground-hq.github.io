@@ -62,6 +62,20 @@ it does not copy them.
   its *Run in Play* button opens Play with the program in the link (D-188 b). Their code is MPL-2.0 and their text CC BY
   4.0, credited to funground (D-206).
 
+## Drafts that only the test site shows
+
+`site_src/preview/` holds pages for review that must not reach learners. Today it has one set: the course drafts of the
+eight learning paths, at <https://funground-hq-test.github.io/preview/courses/>.
+
+- **They never reach the real site.** `tools/assemble.py` removes `preview/` from every build except three: the test
+  site's (its workflow runs in the organisation `funground-hq-test`), a pull request's check, which publishes nothing, and
+  a build on your own computer that asks for them with `FUNGROUND_PREVIEW=1`. A release builds here on a push, so it
+  never has them. `tools/test_preview.py` checks this rule.
+- **They are copies.** The course drafts are written in the private repository funground-product, in `ux/courses/`. Its
+  `ux/courses/tools/make_preview.py <this checkout>` writes `site_src/preview/courses/` again from nothing. Do not edit
+  the copies here. They have no Edit button and no place in the menu, and they ask search engines not to list them.
+- **To take them away,** delete `site_src/preview/courses/`.
+
 ## Preview
 
 Open the **Actions** tab, pick a run of "Deploy site", and download the `github-pages` artifact: it is

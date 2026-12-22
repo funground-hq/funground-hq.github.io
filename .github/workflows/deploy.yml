@@ -42,7 +42,7 @@ jobs:
           fetch-depth: 2             # a pull request's merge commit and its parents, to see whether live.json changed
 
       - name: Test the release tool
-        run: python3 -m unittest tools/test_live_release.py
+        run: python3 -m unittest tools/test_live_release.py tools/test_preview.py
 
       - name: Does this change the release?
         id: changed

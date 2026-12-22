@@ -76,6 +76,8 @@ extra:
 
 # Gallery example pages (one per example) are generated and reachable from the gallery index.
 # They are left out of the navigation on purpose: there are about ninety of them.
+# preview/ holds drafts that only the test site shows (tools/assemble.py leaves them out of the real site); they have
+# no place in the menu and are reached from preview/courses/.
 not_in_nav: |
   /gallery/*/*.md
   /about.md
@@ -84,6 +86,7 @@ not_in_nav: |
   /notices.md
   /changelog.md
   /reference/api/*.md
+  /preview/**/*.md
 
 # Seven tabs: Learn holds the four paths (learn/), Get started, the Guide and the course; Games holds the games (S-413); Teach is for teachers.
 # About and the Changelog are linked from the footer (D-099).
