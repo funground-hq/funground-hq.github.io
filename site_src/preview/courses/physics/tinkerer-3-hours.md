@@ -7,7 +7,7 @@ title: "Physics · Tinkerer · 3 hours: worlds that fall, slide, swing and turn"
 
 > **Preview on the test site only.** A draft for the founder's review. Not tried with learners, and not on the real site. [All course drafts](../index.md).
 >
-> **For the reviewer:** Physics is on the test site only. Step 12 opens the bridge, which the test site's Play is known to run. All 13 Play links on this page were opened and run in the test site's Play on 22 December 2026, on a computer, by an automated browser (see [the link check](https://github.com/funground-hq/funground-product/blob/main/ux/courses/play-link-check-2026-12-22.md)). All ran with no error. Not seen there: the flipper rising in step 14 (the pictures were taken after the key was let go), and the slider in step 12 being moved. The names of Play's controls (Run, Share) and "click the picture to give it the keys" are read from the live site's Play page, not from the test site's.
+> **For the reviewer:** Physics is on the test site only. Step 12 opens the bridge, which the test site's Play is known to run. All 13 Play links on this page were opened and run in the test site's Play on 22 December 2026, on a computer, by an automated browser (see the link check). All ran with no error. Not seen there: the flipper rising in step 14 (the pictures were taken after the key was let go), and the slider in step 12 being moved. The names of Play's controls (Run, Share) and "click the picture to give it the keys" are read from the live site's Play page, not from the test site's.
 
 # Physics · Tinkerer · 3 hours: worlds that fall, slide, swing and turn
 
