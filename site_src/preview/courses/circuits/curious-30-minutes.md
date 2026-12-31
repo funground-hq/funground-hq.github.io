@@ -7,7 +7,7 @@ title: "Circuits · Curious · 30 minutes"
 
 > **Preview on the test site only.** A draft for the founder's review. Not tried with learners, and not on the real site. [All course drafts](../index.md).
 
-> **For the reviewer.** Circuits is on the **test site only**: not on the live site, not on PyPI. The link in step 1 holds the same code as the test site's own "Open in Play" link for the night light. It was opened and run in the test site's Play on 22 December 2026, on a computer, by an automated browser (see [the link check](https://github.com/funground-hq/funground-product/blob/main/ux/courses/play-link-check-2026-12-22.md)). The bench, the slider under LDR1 and the text "A0 reads 937: light enough" appeared. The slider was drawn but the browser tool could not drag it, so moving it was not tried.
+> **For the reviewer.** Circuits is on the **test site only**: not on the live site, not on PyPI. The link in step 1 holds the same code as the test site's own "Open in Play" link for the night light. It was opened and run in the test site's Play on 22 December 2026, on a computer, by an automated browser (see the link check). The bench, the slider under LDR1 and the text "A0 reads 937: light enough" appeared. The slider was drawn but the browser tool could not drag it, so moving it was not tried.
 
 # Circuits · Curious · 30 minutes
 

@@ -15,7 +15,7 @@ title: "Solids · Curious · 30 minutes"
 
 **Who it is for:** learners of 12 and over. If you are younger, do it with an adult.
 
-> Solids are on the test site only, not on the real site. The two "Open it" links go to Play on the test site and hold the code shown here. They were opened and run in the test site's Play on 22 December 2026, on a computer, by an automated browser (see [the link check](https://github.com/funground-hq/funground-product/blob/main/ux/courses/play-link-check-2026-12-22.md)).
+> Solids are on the test site only, not on the real site. The two "Open it" links go to Play on the test site and hold the code shown here. They were opened and run in the test site's Play on 22 December 2026, on a computer, by an automated browser (see the link check).
 
 You will go round one loop four times: **run it, change it, see it, ask why.**
 

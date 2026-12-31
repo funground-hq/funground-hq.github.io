@@ -29,7 +29,7 @@ The shape, the size, the word, raised or pressed letters, a hole or no hole, and
 
 **Time:** three sittings on three days, about 70, 80 and 60 minutes.
 
-> Solids are on the test site only. They are not on the real site yet. The "Open it" link goes to Play on the test site and was opened and run in the test site's Play on 22 December 2026, on a computer, by an automated browser (see [the link check](https://github.com/funground-hq/funground-product/blob/main/ux/courses/play-link-check-2026-12-22.md)). What is said about Play's File menu, Output and saved files was read in Play's code, not tried. Nothing in this project has been printed yet.
+> Solids are on the test site only. They are not on the real site yet. The "Open it" link goes to Play on the test site and was opened and run in the test site's Play on 22 December 2026, on a computer, by an automated browser (see the link check). What is said about Play's File menu, Output and saved files was read in Play's code, not tried. Nothing in this project has been printed yet.
 
 Each day is one turn of the same loop: **look, predict, make, compare, choose, extend.**
 

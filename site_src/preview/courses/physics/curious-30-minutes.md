@@ -7,7 +7,7 @@ title: "Physics · Curious · 30 minutes: a planet of your own"
 
 > **Preview on the test site only.** A draft for the founder's review. Not tried with learners, and not on the real site. [All course drafts](../index.md).
 >
-> **For the reviewer:** Physics is on the test site only. This rung uses one sketch, the falling ball, which the test site's Play is known to run. The link holds example 01 of funground-physics unchanged. It was opened and run in the test site's Play on 22 December 2026, on a computer, by an automated browser (see [the link check](https://github.com/funground-hq/funground-product/blob/main/ux/courses/play-link-check-2026-12-22.md)): the ball fell, and each click added a ball. Nothing was checked on a phone. The names of Play's controls (Run, Edit, Done, More, Share) are read from the live site's Play page, not from the test site's.
+> **For the reviewer:** Physics is on the test site only. This rung uses one sketch, the falling ball, which the test site's Play is known to run. The link holds example 01 of funground-physics unchanged. It was opened and run in the test site's Play on 22 December 2026, on a computer, by an automated browser (see the link check): the ball fell, and each click added a ball. Nothing was checked on a phone. The names of Play's controls (Run, Edit, Done, More, Share) are read from the live site's Play page, not from the test site's.
 
 # Physics · Curious · 30 minutes: a planet of your own
 

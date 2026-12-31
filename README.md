@@ -71,9 +71,9 @@ eight learning paths, at <https://funground-hq-test.github.io/preview/courses/>.
   site's (its workflow runs in the organisation `funground-hq-test`), a pull request's check, which publishes nothing, and
   a build on your own computer that asks for them with `FUNGROUND_PREVIEW=1`. A release builds here on a push, so it
   never has them. `tools/test_preview.py` checks this rule.
-- **They are copies.** The course drafts are written in the private repository funground-product, in `ux/courses/`. Its
-  `ux/courses/tools/make_preview.py <this checkout>` writes `site_src/preview/courses/` again from nothing. Do not edit
-  the copies here. They have no Edit button and no place in the menu, and they ask search engines not to list them.
+- **They are copies.** The course drafts are written in a private repository, whose tool (`make_preview.py <this checkout>`)
+  writes `site_src/preview/courses/` again from nothing. Do not edit the copies here. They have no Edit
+  button and no place in the menu, and they ask search engines not to list them.
 - **To take them away,** delete `site_src/preview/courses/`.
 
 ## Preview
